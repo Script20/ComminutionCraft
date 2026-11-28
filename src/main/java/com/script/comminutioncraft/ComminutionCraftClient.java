@@ -3,6 +3,7 @@ package com.script.comminutioncraft;
 import com.script.comminutioncraft.client.ClientConfig;
 import com.script.comminutioncraft.client.ModKeyMappings;
 import com.script.comminutioncraft.client.ModTooltips;
+import com.script.comminutioncraft.client.gui.ConfigSectionScreen;
 import com.script.comminutioncraft.client.registry.ClientRegistries;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -21,8 +22,9 @@ public class ComminutionCraftClient {
         ClientRegistries.register(modEventBus);
 
         // Mods menu > Comminution Craft > Config: NeoForge's generated screen for our config spec.
-        // PORT (stage 2): ConfigSectionScreen (section titles without "...") and the datagen listener.
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        // Section titles without "..." (see ConfigSectionScreen).
+        modContainer.registerExtensionPoint(IConfigScreenFactory.class,
+                (container, parent) -> new ConfigurationScreen(container, parent, ConfigSectionScreen::new));
         // per-player settings (machine sound volume)
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 

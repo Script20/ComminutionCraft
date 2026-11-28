@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "wrench": {
+      "conditions": {
+        "items": [
+          {
+            "items": "comminutioncraft:wrench"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "comminutioncraft:textures/gui/advancements/backgrounds/chassis.png",
+    "description": {
+      "translate": "advancements.comminutioncraft.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "comminutioncraft:wrench"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.comminutioncraft.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "wrench"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

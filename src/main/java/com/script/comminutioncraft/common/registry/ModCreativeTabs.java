@@ -1,0 +1,64 @@
+package com.script.comminutioncraft.common.registry;
+
+import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.data.ProcessedMetal;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** PORT: the order matches 26.1's tab; entries of later stages come back where the 26.1 tab has them. */
+public final class ModCreativeTabs {
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ComminutionCraft.MODID);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = CREATIVE_MODE_TABS.register("main",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.comminutioncraft"))
+                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
+                    .icon(() -> new ItemStack(ModItems.WRENCH.get()))
+                    .displayItems((parameters, output) -> {
+                        // Tools
+                        output.accept(ModItems.WRENCH.get());
+                        output.accept(ModItems.TINY_COAL.get());
+                        // Processing, by tier
+                        output.accept(ModItems.COAL_GRANULATOR.get());
+                        output.accept(ModItems.COAL_SMELTER.get());
+                        output.accept(ModItems.ELECTRIC_GRANULATOR.get());
+                        output.accept(ModItems.ELECTRIC_SMELTER.get());
+                        // Power
+                        output.accept(ModItems.ELECTRIC_GENERATOR.get());
+                        // Storage
+                        output.accept(ModItems.ENERGY_BATTERY.get());
+                        // Cables and pipes
+                        output.accept(ModItems.ENERGY_CABLE.get());
+                        // Items
+                        output.accept(ModItems.ELECTRONIC_CIRCUIT.get());
+                        output.accept(ModItems.PLASMA_CIRCUIT.get());
+                        output.accept(ModItems.FUSION_CIRCUIT.get());
+                        output.accept(ModItems.ANTIMATTER_CIRCUIT.get());
+                        output.accept(ModItems.SINGULARITY_CIRCUIT.get());
+                        output.accept(ModItems.SINGULARITY_SHARD.get());
+                        output.accept(ModItems.REACTOR_PLATING.get());
+                        output.accept(ModItems.FUSION_FUEL_PELLET.get());
+                        output.accept(ModItems.SPEED_UPGRADE.get());
+                        output.accept(ModItems.ENERGY_UPGRADE.get());
+                        output.accept(ModItems.GAS_UPGRADE.get());
+                        output.accept(ModItems.LIQUID_UPGRADE.get());
+                        // Ores: washed, purified, granulated per metal. Other mods' metals only appear when some installed mod adds them.
+                        ProcessedMetal.ALL.stream()
+                                .filter(ProcessedMetal::isAvailable)
+                                .forEach(metal -> {
+                                    output.accept(metal.concentrate().get());
+                                    output.accept(metal.washed().get());
+                                    output.accept(metal.purified().get());
+                                    output.accept(metal.granulated().get());
+                                });
+                    })
+                    .build());
+
+    private ModCreativeTabs() {}
+}

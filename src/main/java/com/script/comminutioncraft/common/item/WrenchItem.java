@@ -17,6 +17,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -50,6 +51,8 @@ import org.jetbrains.annotations.Nullable;
 public class WrenchItem extends Item {
     /** Key mapping name (registered on the client), also used for the "press V" tooltip. */
     public static final String MODE_KEY = "key.comminutioncraft.wrench_mode";
+    /** Item property the wrench's model overrides read (the mode's ordinal; see ClientRegistries). */
+    public static final ResourceLocation MODE_PROPERTY = ComminutionCraft.id("wrench_mode");
 
     public WrenchItem(Properties properties) {
         super(properties);

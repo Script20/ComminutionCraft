@@ -1,0 +1,57 @@
+package com.script.comminutioncraft.common.registry;
+
+import com.mojang.serialization.MapCodec;
+import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
+import com.script.comminutioncraft.common.recipe.TagBlastingRecipe;
+import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * PORT: stage 2 has granulating and the tag smelting/blasting results; assembling, washing (3), purifying, pressing (4),
+ * flotation (5), singularity processing (6), drill bit + tool upgrade (7) come back with their stages.
+ */
+public final class ModRecipes {
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+            DeferredRegister.create(Registries.RECIPE_TYPE, ComminutionCraft.MODID);
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, ComminutionCraft.MODID);
+
+    /** "comminutioncraft:granulating" — used by the Coal Granulator (and future granulators). */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<GranulatingRecipe>> GRANULATING_TYPE =
+            RECIPE_TYPES.register("granulating", () -> RecipeType.simple(ComminutionCraft.id("granulating")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GranulatingRecipe>> GRANULATING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("granulating", () -> serializer(GranulatingRecipe.CODEC, GranulatingRecipe.STREAM_CODEC));
+
+    /** Smelting / blasting whose result is an item tag, for other mods' metals (see TagResult). */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TagSmeltingRecipe>> TAG_SMELTING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("tag_smelting", () -> serializer(TagSmeltingRecipe.MAP_CODEC, TagSmeltingRecipe.STREAM_CODEC));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TagBlastingRecipe>> TAG_BLASTING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("tag_blasting", () -> serializer(TagBlastingRecipe.MAP_CODEC, TagBlastingRecipe.STREAM_CODEC));
+
+    /** 1.21.1's RecipeSerializer is an interface (26.1's is a record of the two codecs). */
+    public static <T extends Recipe<?>> RecipeSerializer<T> serializer(MapCodec<T> codec, StreamCodec<RegistryFriendlyByteBuf, T> streamCodec) {
+        return new RecipeSerializer<>() {
+            @Override
+            public MapCodec<T> codec() {
+                return codec;
+            }
+
+            @Override
+            public StreamCodec<RegistryFriendlyByteBuf, T> streamCodec() {
+                return streamCodec;
+            }
+        };
+    }
+
+    private ModRecipes() {}
+}

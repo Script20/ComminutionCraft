@@ -1,0 +1,47 @@
+package com.script.comminutioncraft.common.data;
+
+import com.script.comminutioncraft.common.registry.ModBlocks;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.loot.BlockLootSubProvider;
+import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+/**
+ * Block drops. Machines drop themselves as a plain item (mining forgets FE and settings; the wrench keeps them).
+ * <p>PORT: the later stages' blocks (stone and wood sets with their silk-touch / door / leaves tables) come back with
+ * their stages.
+ */
+public class ModLootTableProvider extends LootTableProvider {
+    public ModLootTableProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Set.of(), List.of(new SubProviderEntry(BlockLoot::new, LootContextParamSets.BLOCK)), lookupProvider);
+    }
+
+    private static class BlockLoot extends BlockLootSubProvider {
+        BlockLoot(HolderLookup.Provider registries) {
+            super(Set.of(), FeatureFlags.VANILLA_SET, registries);
+        }
+
+        @Override
+        protected void generate() {
+            dropSelf(ModBlocks.COAL_GRANULATOR.get());
+            dropSelf(ModBlocks.COAL_SMELTER.get());
+            dropSelf(ModBlocks.ELECTRIC_GRANULATOR.get());
+            dropSelf(ModBlocks.ELECTRIC_SMELTER.get());
+            dropSelf(ModBlocks.ELECTRIC_GENERATOR.get());
+            dropSelf(ModBlocks.ENERGY_CABLE.get());
+            dropSelf(ModBlocks.ENERGY_BATTERY.get());
+        }
+
+        @Override
+        protected Iterable<Block> getKnownBlocks() {
+            return ModBlocks.BLOCKS.getEntries().stream().<Block>map(DeferredHolder::get).toList();
+        }
+    }
+}

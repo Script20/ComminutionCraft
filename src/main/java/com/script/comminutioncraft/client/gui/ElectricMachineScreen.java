@@ -1,0 +1,47 @@
+package com.script.comminutioncraft.client.gui;
+
+import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.machine.ElectricMachineMenu;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+
+/** GUI for the FE processing machines (tier 2, and tier 3 without plasma): energy bar, input, progress arrow, output. */
+public class ElectricMachineScreen extends MachineScreen<ElectricMachineMenu> {
+    public ElectricMachineScreen(ElectricMachineMenu menu, Inventory inventory, Component title, ResourceLocation texture) {
+        this(menu, inventory, title, texture, Tier.ELECTRIC);
+    }
+
+    public ElectricMachineScreen(ElectricMachineMenu menu, Inventory inventory, Component title, ResourceLocation texture, Tier tier) {
+        super(menu, inventory, title, texture, tier);
+    }
+
+    // PORT (stages 3/5): plasmaGranulator / plasmaSmelter / antimatterGranulator / antimatterSmelter.
+
+    public static ElectricMachineScreen granulator(ElectricMachineMenu menu, Inventory inventory, Component title) {
+        return new ElectricMachineScreen(menu, inventory, title, ComminutionCraft.id("textures/gui/container/electric_granulator.png"));
+    }
+
+    public static ElectricMachineScreen smelter(ElectricMachineMenu menu, Inventory inventory, Component title) {
+        return new ElectricMachineScreen(menu, inventory, title, ComminutionCraft.id("textures/gui/container/electric_smelter.png"));
+    }
+
+    @Override
+    protected boolean isActive() {
+        return menu.isWorking();
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        super.renderBg(graphics, partialTick, mouseX, mouseY);
+        drawEnergyBar(graphics, menu.getEnergy(), menu.getEnergyCapacity());
+        drawArrow(graphics, 79, 34, menu.getProgress());
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderTooltip(graphics, mouseX, mouseY);
+        energyTooltip(graphics, mouseX, mouseY, menu.getEnergy(), menu.getEnergyCapacity());
+    }
+}

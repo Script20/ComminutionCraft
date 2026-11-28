@@ -1,5 +1,7 @@
 package com.script.comminutioncraft.client;
 
+import com.script.comminutioncraft.common.cable.EnergyCableBlock;
+import com.script.comminutioncraft.common.item.EnergyBatteryItem;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.item.WrenchMode;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
@@ -10,7 +12,9 @@ import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
@@ -19,7 +23,7 @@ import net.neoforged.neoforge.fluids.SimpleFluidContent;
  * Every tooltip line the mod adds, kept behind Shift: without it an item with details shows only
  * "Hold Shift for Details". Covers the wrench, upgrades and anything picked up with the wrench (stored FE / fluid,
  * kept settings).
- * <p>PORT: the block and tool lines (batteries, cables/pipes, tanks, creative blocks, factories, miners, tools...)
+ * <p>PORT: the block and tool lines (pipes, tanks, creative blocks, factories, miners, tools...)
  * come back with their stages, from {@code port/java/.../client/ModTooltips.java}.
  */
 public final class ModTooltips {
@@ -55,11 +59,20 @@ public final class ModTooltips {
             lines.add(Component.translatable("tooltip.comminutioncraft.upgrade." + upgrade.id()).withColor(upgrade.colour()));
             return lines;
         }
+        Block block = stack.getItem() instanceof BlockItem item ? item.getBlock() : null;
         SimpleFluidContent fluid = stack.get(ModDataComponents.STORED_FLUID.get());
         FluidStack contents = fluid == null ? FluidStack.EMPTY : fluid.copy();
 
+        // PORT: ore miners, factories (7), item/fluid pipes (3/7), tanks (3), creative blocks (7), Soaryn Chest (7),
+        // accelerator / horizon ports (5/6) add their lines here.
+        if (block instanceof EnergyCableBlock cable) {
+            lines.add(gray("tooltip.comminutioncraft.cable_rate", number(cable.getTransferRate())));
+        }
+
         Integer energy = stack.get(ModDataComponents.STORED_ENERGY.get());
-        if (energy != null) {
+        if (stack.getItem() instanceof EnergyBatteryItem battery) {
+            lines.add(gray("gui.comminutioncraft.energy", number(EnergyBatteryItem.stored(stack)), number(battery.capacity())));
+        } else if (energy != null) {
             lines.add(gray("gui.comminutioncraft.battery.stored", number(energy)));
         }
         if (!contents.isEmpty()) {

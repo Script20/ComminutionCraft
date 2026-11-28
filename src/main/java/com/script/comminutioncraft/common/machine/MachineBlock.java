@@ -97,6 +97,15 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         };
     }
 
+    /** Breaking (not just re-lighting) the machine: its block entity drops what it holds first (see {@link BlockRemoval}). */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BlockRemoval blockEntity) {
+            blockEntity.preRemoveSideEffects(pos, state);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     /** Smoke and flame at the front while burning, plus the furnace crackle. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {

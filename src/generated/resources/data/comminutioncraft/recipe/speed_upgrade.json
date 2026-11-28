@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "comminutioncraft:electronic_circuit"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "X": {
+      "item": "minecraft:sugar"
+    }
+  },
+  "pattern": [
+    "RXR",
+    "XCX",
+    "RXR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:speed_upgrade"
+  }
+}
