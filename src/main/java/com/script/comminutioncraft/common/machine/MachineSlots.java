@@ -2,7 +2,6 @@ package com.script.comminutioncraft.common.machine;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 
 /** Small inventory helpers shared by every machine. */
 public final class MachineSlots {
@@ -32,10 +31,10 @@ public final class MachineSlots {
     public static void consumeFuel(NonNullList<ItemStack> items, int slot) {
         ItemStack fuel = items.get(slot);
         // Grab the remainder before shrinking.
-        ItemStackTemplate remainder = fuel.getCraftingRemainder();
+        ItemStack remainder = fuel.getCraftingRemainingItem();
         fuel.shrink(1);
         if (fuel.isEmpty()) {
-            items.set(slot, remainder != null ? remainder.create() : ItemStack.EMPTY);
+            items.set(slot, remainder);
         }
     }
 

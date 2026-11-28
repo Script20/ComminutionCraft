@@ -2,16 +2,13 @@ package com.script.comminutioncraft.common.cable;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -60,7 +57,7 @@ public abstract class ConduitBlock extends Block {
             Direction.DOWN, Block.box(4, 0, 4, 12, 1, 12),
             Direction.UP, Block.box(4, 15, 4, 12, 16, 12)));
 
-    private final Function<BlockState, VoxelShape> shapes;
+    private final Map<BlockState, VoxelShape> shapes;
 
     protected ConduitBlock(Properties properties) {
         super(properties);
@@ -107,7 +104,7 @@ public abstract class ConduitBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shapes.apply(state);
+        return shapes.get(state);
     }
 
     // ---- Connections ----
@@ -123,9 +120,8 @@ public abstract class ConduitBlock extends Block {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
-                                     Direction directionToNeighbour, BlockPos neighbourPos, BlockState neighbourState,
-                                     RandomSource random) {
+    protected BlockState updateShape(BlockState state, Direction directionToNeighbour, BlockState neighbourState,
+                                     LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
         EnumProperty<CableConnection> property = CONNECTIONS.get(directionToNeighbour);
         CableConnection updated = connectionTo(level, pos, directionToNeighbour, state.getValue(property));
         if (updated != state.getValue(property)) {
@@ -219,8 +215,8 @@ public abstract class ConduitBlock extends Block {
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
         CableNetworks.invalidate(level);
     }
 }

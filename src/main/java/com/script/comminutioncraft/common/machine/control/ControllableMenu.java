@@ -1,7 +1,7 @@
 package com.script.comminutioncraft.common.machine.control;
 
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** A machine menu that exposes the synced redstone and side settings to its screen. */
 public interface ControllableMenu {

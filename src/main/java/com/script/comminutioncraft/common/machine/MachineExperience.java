@@ -1,22 +1,21 @@
 package com.script.comminutioncraft.common.machine;
 
 import com.mojang.serialization.Codec;
-import it.unimi.dsi.fastutil.objects.Reference2IntMap;
-import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -24,10 +23,10 @@ import net.minecraft.world.phys.Vec3;
  * Only cooking recipes carry XP; others are still recorded so the player unlocks them.
  */
 public final class MachineExperience {
-    private static final Codec<Map<ResourceKey<Recipe<?>>, Integer>> CODEC = Codec.unboundedMap(Recipe.KEY_CODEC, Codec.INT);
+    private static final Codec<Map<ResourceLocation, Integer>> CODEC = Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT);
     private static final String KEY = "recipes_used";
 
-    private final Reference2IntOpenHashMap<ResourceKey<Recipe<?>>> recipesUsed = new Reference2IntOpenHashMap<>();
+    private final Object2IntOpenHashMap<ResourceLocation> recipesUsed = new Object2IntOpenHashMap<>();
 
     public void recordRecipe(RecipeHolder<?> recipe) {
         recipesUsed.addTo(recipe.id(), 1);
@@ -35,7 +34,7 @@ public final class MachineExperience {
 
     /** Called when a player takes from the output slot: unlocks the recipes and drops their XP at the player. */
     public void award(ServerPlayer player, List<ItemStack> machineItems) {
-        List<RecipeHolder<?>> recipes = pop(player.level(), player.position());
+        List<RecipeHolder<?>> recipes = pop(player.serverLevel(), player.position());
         player.awardRecipes(recipes);
         for (RecipeHolder<?> recipe : recipes) {
             player.triggerRecipeCrafted(recipe, machineItems);
@@ -45,11 +44,11 @@ public final class MachineExperience {
     /** Drops XP for every recipe finished since the last pop (also used when the machine is broken). */
     public List<RecipeHolder<?>> pop(ServerLevel level, Vec3 position) {
         List<RecipeHolder<?>> recipes = new ArrayList<>();
-        for (Reference2IntMap.Entry<ResourceKey<Recipe<?>>> entry : recipesUsed.reference2IntEntrySet()) {
-            level.recipeAccess().byKey(entry.getKey()).ifPresent(recipe -> {
+        for (Object2IntMap.Entry<ResourceLocation> entry : recipesUsed.object2IntEntrySet()) {
+            level.getRecipeManager().byKey(entry.getKey()).ifPresent(recipe -> {
                 recipes.add(recipe);
                 if (recipe.value() instanceof AbstractCookingRecipe cooking) {
-                    awardExperience(level, position, entry.getIntValue(), cooking.experience());
+                    awardExperience(level, position, entry.getIntValue(), cooking.getExperience());
                 }
             });
         }
@@ -67,13 +66,15 @@ public final class MachineExperience {
         ExperienceOrb.award(level, position, xp);
     }
 
-    public void load(ValueInput input) {
+    public void load(CompoundTag tag) {
         recipesUsed.clear();
-        recipesUsed.putAll(input.read(KEY, CODEC).orElse(Map.of()));
+        if (tag.contains(KEY)) {
+            CODEC.parse(NbtOps.INSTANCE, tag.get(KEY)).result().ifPresent(recipesUsed::putAll);
+        }
     }
 
-    public void save(ValueOutput output) {
-        output.store(KEY, CODEC, recipesUsed);
+    public void save(CompoundTag tag) {
+        CODEC.encodeStart(NbtOps.INSTANCE, recipesUsed).result().ifPresent(encoded -> tag.put(KEY, encoded));
     }
 
     /** Implemented by machine block entities so {@link MachineOutputSlot} can pay out their XP. */

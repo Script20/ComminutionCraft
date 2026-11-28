@@ -7,18 +7,18 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A machine's upgrade slots: one per {@link UpgradeType}, up to {@link UpgradeType#MAX} each, and what they do.
@@ -166,13 +166,13 @@ public class MachineUpgrades extends SimpleContainer {
 
     // ---- Saving, and the item a machine becomes when picked up with the wrench ----
 
-    public void save(ValueOutput output) {
-        ContainerHelper.saveAllItems(output.child("upgrades"), getItems());
+    public void save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.put("upgrades", ContainerHelper.saveAllItems(new CompoundTag(), getItems(), registries));
     }
 
-    public void load(ValueInput input) {
+    public void load(CompoundTag tag, HolderLookup.Provider registries) {
         NonNullList<ItemStack> stacks = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(input.childOrEmpty("upgrades"), stacks);
+        ContainerHelper.loadAllItems(tag.getCompound("upgrades"), stacks, registries);
         for (int i = 0; i < stacks.size(); i++) {
             super.setItem(i, stacks.get(i));
         }
@@ -190,8 +190,8 @@ public class MachineUpgrades extends SimpleContainer {
         }
     }
 
-    public void loadFrom(DataComponentGetter components) {
-        List<Integer> counts = components.get(ModDataComponents.UPGRADES.get());
+    /** From the placed item's {@code comminutioncraft:upgrades}, if it has them. */
+    public void loadFrom(@Nullable List<Integer> counts) {
         if (counts == null) {
             return;
         }

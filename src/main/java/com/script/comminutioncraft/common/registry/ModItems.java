@@ -1,0 +1,88 @@
+package com.script.comminutioncraft.common.registry;
+
+import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.item.WrenchItem;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** PORT: stage 1 has the plain items and the wrench; tools, block items and the rest come back with their stages. */
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ComminutionCraft.MODID);
+
+    // Granulated ores (2 per raw ore from the granulator, smelt into 1 ingot each)
+    public static final DeferredItem<Item> GRANULATED_IRON = ITEMS.registerSimpleItem("granulated_iron");
+    public static final DeferredItem<Item> GRANULATED_COPPER = ITEMS.registerSimpleItem("granulated_copper");
+    public static final DeferredItem<Item> GRANULATED_GOLD = ITEMS.registerSimpleItem("granulated_gold");
+    // Other mods' metals: always registered, only shown/used when some mod adds that metal (see ProcessedMetal)
+    public static final DeferredItem<Item> GRANULATED_TIN = ITEMS.registerSimpleItem("granulated_tin");
+    public static final DeferredItem<Item> GRANULATED_LEAD = ITEMS.registerSimpleItem("granulated_lead");
+    public static final DeferredItem<Item> GRANULATED_SILVER = ITEMS.registerSimpleItem("granulated_silver");
+    public static final DeferredItem<Item> GRANULATED_NICKEL = ITEMS.registerSimpleItem("granulated_nickel");
+    public static final DeferredItem<Item> GRANULATED_ZINC = ITEMS.registerSimpleItem("granulated_zinc");
+    public static final DeferredItem<Item> GRANULATED_ALUMINUM = ITEMS.registerSimpleItem("granulated_aluminum");
+    public static final DeferredItem<Item> GRANULATED_OSMIUM = ITEMS.registerSimpleItem("granulated_osmium");
+    public static final DeferredItem<Item> GRANULATED_URANIUM = ITEMS.registerSimpleItem("granulated_uranium");
+
+    // Washed ores (3 per raw ore or ore block from the Ore Washer; an Electric or Plasma Granulator makes each one granulated)
+    public static final DeferredItem<Item> WASHED_IRON = ITEMS.registerSimpleItem("washed_iron");
+    public static final DeferredItem<Item> WASHED_COPPER = ITEMS.registerSimpleItem("washed_copper");
+    public static final DeferredItem<Item> WASHED_GOLD = ITEMS.registerSimpleItem("washed_gold");
+    public static final DeferredItem<Item> WASHED_TIN = ITEMS.registerSimpleItem("washed_tin");
+    public static final DeferredItem<Item> WASHED_LEAD = ITEMS.registerSimpleItem("washed_lead");
+    public static final DeferredItem<Item> WASHED_SILVER = ITEMS.registerSimpleItem("washed_silver");
+    public static final DeferredItem<Item> WASHED_NICKEL = ITEMS.registerSimpleItem("washed_nickel");
+    public static final DeferredItem<Item> WASHED_ZINC = ITEMS.registerSimpleItem("washed_zinc");
+    public static final DeferredItem<Item> WASHED_ALUMINUM = ITEMS.registerSimpleItem("washed_aluminum");
+    public static final DeferredItem<Item> WASHED_OSMIUM = ITEMS.registerSimpleItem("washed_osmium");
+    public static final DeferredItem<Item> WASHED_URANIUM = ITEMS.registerSimpleItem("washed_uranium");
+
+    // Purified ores (Ore Purifier: 1 washed -> 1 purified, sometimes a by-product; granulate like washed ore)
+    public static final DeferredItem<Item> PURIFIED_IRON = ITEMS.registerSimpleItem("purified_iron");
+    public static final DeferredItem<Item> PURIFIED_COPPER = ITEMS.registerSimpleItem("purified_copper");
+    public static final DeferredItem<Item> PURIFIED_GOLD = ITEMS.registerSimpleItem("purified_gold");
+    public static final DeferredItem<Item> PURIFIED_TIN = ITEMS.registerSimpleItem("purified_tin");
+    public static final DeferredItem<Item> PURIFIED_LEAD = ITEMS.registerSimpleItem("purified_lead");
+    public static final DeferredItem<Item> PURIFIED_SILVER = ITEMS.registerSimpleItem("purified_silver");
+    public static final DeferredItem<Item> PURIFIED_NICKEL = ITEMS.registerSimpleItem("purified_nickel");
+    public static final DeferredItem<Item> PURIFIED_ZINC = ITEMS.registerSimpleItem("purified_zinc");
+    public static final DeferredItem<Item> PURIFIED_ALUMINUM = ITEMS.registerSimpleItem("purified_aluminum");
+    public static final DeferredItem<Item> PURIFIED_OSMIUM = ITEMS.registerSimpleItem("purified_osmium");
+    public static final DeferredItem<Item> PURIFIED_URANIUM = ITEMS.registerSimpleItem("purified_uranium");
+    // Tier 5: Ore Concentrate from the Froth Flotation Cell (4 per raw ore)
+    public static final DeferredItem<Item> CONCENTRATE_IRON = ITEMS.registerSimpleItem("concentrate_iron");
+    public static final DeferredItem<Item> CONCENTRATE_COPPER = ITEMS.registerSimpleItem("concentrate_copper");
+    public static final DeferredItem<Item> CONCENTRATE_GOLD = ITEMS.registerSimpleItem("concentrate_gold");
+    public static final DeferredItem<Item> CONCENTRATE_TIN = ITEMS.registerSimpleItem("concentrate_tin");
+    public static final DeferredItem<Item> CONCENTRATE_LEAD = ITEMS.registerSimpleItem("concentrate_lead");
+    public static final DeferredItem<Item> CONCENTRATE_SILVER = ITEMS.registerSimpleItem("concentrate_silver");
+    public static final DeferredItem<Item> CONCENTRATE_NICKEL = ITEMS.registerSimpleItem("concentrate_nickel");
+    public static final DeferredItem<Item> CONCENTRATE_ZINC = ITEMS.registerSimpleItem("concentrate_zinc");
+    public static final DeferredItem<Item> CONCENTRATE_ALUMINUM = ITEMS.registerSimpleItem("concentrate_aluminum");
+    public static final DeferredItem<Item> CONCENTRATE_OSMIUM = ITEMS.registerSimpleItem("concentrate_osmium");
+    public static final DeferredItem<Item> CONCENTRATE_URANIUM = ITEMS.registerSimpleItem("concentrate_uranium");
+
+    // Crafting components
+    public static final DeferredItem<Item> ELECTRONIC_CIRCUIT = ITEMS.registerSimpleItem("electronic_circuit");
+    /** Tier-3 recipes use it; the Circuit Assembler makes it from an Electronic Circuit and plasma. */
+    public static final DeferredItem<Item> PLASMA_CIRCUIT = ITEMS.registerSimpleItem("plasma_circuit");
+    // Tier 4: the "plasma-forged parts" (Circuit Assembler) and the reactor's fuel (Pellet Press)
+    public static final DeferredItem<Item> FUSION_CIRCUIT = ITEMS.registerSimpleItem("fusion_circuit");
+    public static final DeferredItem<Item> ANTIMATTER_CIRCUIT = ITEMS.registerSimpleItem("antimatter_circuit");
+    public static final DeferredItem<Item> SINGULARITY_CIRCUIT = ITEMS.registerSimpleItem("singularity_circuit");
+    public static final DeferredItem<Item> SINGULARITY_SHARD = ITEMS.registerSimpleItem("singularity_shard");
+    // Machine upgrades (the Upgrades tab of every FE machine; see common/machine/upgrade)
+    public static final DeferredItem<Item> SPEED_UPGRADE = ITEMS.registerSimpleItem("speed_upgrade");
+    public static final DeferredItem<Item> ENERGY_UPGRADE = ITEMS.registerSimpleItem("energy_upgrade");
+    public static final DeferredItem<Item> GAS_UPGRADE = ITEMS.registerSimpleItem("gas_upgrade");
+    public static final DeferredItem<Item> LIQUID_UPGRADE = ITEMS.registerSimpleItem("liquid_upgrade");
+    public static final DeferredItem<Item> REACTOR_PLATING = ITEMS.registerSimpleItem("reactor_plating");
+    public static final DeferredItem<Item> FUSION_FUEL_PELLET = ITEMS.registerSimpleItem("fusion_fuel_pellet");
+    /** Tiny Coal: 1 coal crafts 8, each burns 200 ticks = one item in a furnace (fuel value: ModDataMapProvider). */
+    public static final DeferredItem<Item> TINY_COAL = ITEMS.registerSimpleItem("tiny_coal");
+
+    // Tools
+    public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem("wrench", WrenchItem::new, new Item.Properties().stacksTo(1));
+
+    private ModItems() {}
+}

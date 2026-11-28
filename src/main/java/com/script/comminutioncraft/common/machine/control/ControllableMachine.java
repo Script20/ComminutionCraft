@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.machine.control;
 
 import com.script.comminutioncraft.common.machine.MachineBlock;
+import com.script.comminutioncraft.common.util.Transfer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -8,9 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /** A machine block entity with redstone and side settings (all our machines). */
 public interface ControllableMachine {
@@ -44,10 +43,10 @@ public interface ControllableMachine {
             if (sideMode(direction) != SideMode.OUTPUT) {
                 continue;
             }
-            ResourceHandler<ItemResource> from = level.getCapability(Capabilities.Item.BLOCK, pos, direction);
-            ResourceHandler<ItemResource> to = level.getCapability(Capabilities.Item.BLOCK, pos.relative(direction), direction.getOpposite());
+            IItemHandler from = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, direction);
+            IItemHandler to = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(direction), direction.getOpposite());
             if (from != null && to != null) {
-                ResourceHandlerUtil.move(from, to, resource -> true, 64, null);
+                Transfer.items(from, to, 64);
             }
         }
     }

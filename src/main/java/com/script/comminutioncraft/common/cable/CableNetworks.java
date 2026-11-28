@@ -14,8 +14,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * Finds and caches groups of connected conduits (cables or pipes; a network is one conduit block). A network is rebuilt lazily the next time power flows through it;
@@ -46,11 +44,8 @@ public final class CableNetworks {
         }
     }
 
-    /**
-     * Amount moved through a network during one game tick. It's a transaction journal, so a simulated or cancelled
-     * insert gives its share back.
-     */
-    public static final class TickBudget extends SnapshotJournal<long[]> {
+    /** Amount moved through a network during one game tick. Only real (not simulated) transfers count. */
+    public static final class TickBudget {
         private long tick = Long.MIN_VALUE;
         private int used;
 
@@ -59,27 +54,15 @@ public final class CableNetworks {
             return tick == gameTime ? Math.max(0, limit - used) : limit;
         }
 
-        public void use(long gameTime, int amount, TransactionContext transaction) {
+        public void use(long gameTime, int amount) {
             if (amount <= 0) {
                 return;
             }
-            updateSnapshots(transaction);
             if (tick != gameTime) {
                 tick = gameTime;
                 used = 0;
             }
             used += amount;
-        }
-
-        @Override
-        protected long[] createSnapshot() {
-            return new long[] {tick, used};
-        }
-
-        @Override
-        protected void revertToSnapshot(long[] snapshot) {
-            tick = snapshot[0];
-            used = (int) snapshot[1];
         }
     }
 

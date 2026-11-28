@@ -1,15 +1,16 @@
 package com.script.comminutioncraft.common.energy;
 
 import com.script.comminutioncraft.common.registry.ModDataComponents;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.energy.EnergyStorage;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * FE buffer for a machine. Other blocks go through {@link #insert}/{@link #extract} (with their per-call limits);
- * the machine itself uses {@link #consume}/{@link #generate}, which ignore those limits.
+ * FE buffer for a machine. Other blocks go through {@link #receiveEnergy}/{@link #extractEnergy} (with their per-call
+ * limits); the machine itself uses {@link #consume}/{@link #generate}, which ignore those limits.
  */
-public class MachineEnergyStorage extends SimpleEnergyHandler {
+public class MachineEnergyStorage extends EnergyStorage {
     private final Runnable onChanged;
 
     private final int baseCapacity;
@@ -25,15 +26,37 @@ public class MachineEnergyStorage extends SimpleEnergyHandler {
     /** Scales the buffer and the per-insert limit from the values it was made with (machine upgrades). */
     public void scale(double capacityFactor, double insertFactor) {
         capacity = (int) Math.min(Integer.MAX_VALUE, Math.round(baseCapacity * capacityFactor));
-        maxInsert = (int) Math.min(Integer.MAX_VALUE, Math.round(baseMaxInsert * insertFactor));
+        maxReceive = (int) Math.min(Integer.MAX_VALUE, Math.round(baseMaxInsert * insertFactor));
         if (energy > capacity) {
             set(capacity);
         }
     }
 
     @Override
-    protected void onEnergyChanged(int previousAmount) {
-        onChanged.run();
+    public int receiveEnergy(int toReceive, boolean simulate) {
+        int received = super.receiveEnergy(toReceive, simulate);
+        if (received > 0 && !simulate) {
+            onChanged.run();
+        }
+        return received;
+    }
+
+    @Override
+    public int extractEnergy(int toExtract, boolean simulate) {
+        int extracted = super.extractEnergy(toExtract, simulate);
+        if (extracted > 0 && !simulate) {
+            onChanged.run();
+        }
+        return extracted;
+    }
+
+    /** Sets the stored FE directly (loading, the machine's own bookkeeping). */
+    public void set(int amount) {
+        int clamped = Mth.clamp(amount, 0, capacity);
+        if (clamped != energy) {
+            energy = clamped;
+            onChanged.run();
+        }
     }
 
     public int getEnergy() {
@@ -48,6 +71,11 @@ public class MachineEnergyStorage extends SimpleEnergyHandler {
         return capacity - energy;
     }
 
+    /** Most FE other blocks can put in with one call. */
+    public int getMaxInsert() {
+        return maxReceive;
+    }
+
     /** Most FE other blocks can take out in one go. */
     public int getMaxExtract() {
         return maxExtract;
@@ -60,15 +88,14 @@ public class MachineEnergyStorage extends SimpleEnergyHandler {
         }
     }
 
-    /** Restores the FE from the item the machine was placed from, if it has any. */
-    public void loadFrom(DataComponentGetter components) {
-        Integer saved = components.get(ModDataComponents.STORED_ENERGY.get());
+    /** Restores the FE from the item the machine was placed from ({@code comminutioncraft:stored_energy}), if it has any. */
+    public void loadFrom(@Nullable Integer saved) {
         if (saved != null) {
-            set(Math.clamp(saved, 0, capacity));
+            set(saved);
         }
     }
 
-    /** Uses {@code amount} FE if it's all there; otherwise uses nothing. Call outside of transactions (e.g. in a tick). */
+    /** Uses {@code amount} FE if it's all there; otherwise uses nothing. */
     public boolean consume(int amount) {
         if (energy < amount) {
             return false;
@@ -77,7 +104,7 @@ public class MachineEnergyStorage extends SimpleEnergyHandler {
         return true;
     }
 
-    /** Adds up to {@code amount} FE, returning how much fit. Call outside of transactions (e.g. in a tick). */
+    /** Adds up to {@code amount} FE, returning how much fit. */
     public int generate(int amount) {
         int added = Math.min(getSpace(), amount);
         if (added > 0) {

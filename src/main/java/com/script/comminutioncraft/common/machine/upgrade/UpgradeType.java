@@ -4,7 +4,7 @@ import com.script.comminutioncraft.common.registry.ModItems;
 import java.util.function.Supplier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** The four machine upgrades, in their slot order (owner-approved 2026-11-13, design/previews/upgrades.png). */
 public enum UpgradeType {

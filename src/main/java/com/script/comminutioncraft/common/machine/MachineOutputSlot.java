@@ -43,7 +43,7 @@ public class MachineOutputSlot extends Slot {
 
     @Override
     protected void checkTakeAchievements(ItemStack carried) {
-        carried.onCraftedBy(player, removeCount);
+        carried.onCraftedBy(player.level(), player, removeCount);
         if (player instanceof ServerPlayer serverPlayer && container instanceof MachineExperience.Holder machine) {
             machine.awardUsedRecipesAndPopExperience(serverPlayer);
         }

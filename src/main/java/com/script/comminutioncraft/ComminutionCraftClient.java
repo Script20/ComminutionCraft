@@ -1,0 +1,33 @@
+package com.script.comminutioncraft;
+
+import com.script.comminutioncraft.client.ClientConfig;
+import com.script.comminutioncraft.client.ModKeyMappings;
+import com.script.comminutioncraft.client.ModTooltips;
+import com.script.comminutioncraft.client.registry.ClientRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** Client-only entrypoint. Only loaded on the physical client (and for the data run). */
+@Mod(value = ComminutionCraft.MODID, dist = Dist.CLIENT)
+public class ComminutionCraftClient {
+    public ComminutionCraftClient(IEventBus modEventBus, ModContainer modContainer) {
+        // Screens, renderers, fluid models, key mappings (see ClientRegistries)
+        ClientRegistries.register(modEventBus);
+
+        // Mods menu > Comminution Craft > Config: NeoForge's generated screen for our config spec.
+        // PORT (stage 2): ConfigSectionScreen (section titles without "...") and the datagen listener.
+        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        // per-player settings (machine sound volume)
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+
+        // Game events. PORT: machine sounds (stage 2+).
+        NeoForge.EVENT_BUS.addListener(ModKeyMappings::onClientTick);
+        NeoForge.EVENT_BUS.addListener(ModTooltips::onTooltip);
+    }
+}

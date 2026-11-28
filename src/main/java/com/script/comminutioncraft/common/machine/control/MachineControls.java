@@ -5,12 +5,12 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A machine's player settings: its {@link RedstoneMode} and a {@link SideMode} per {@link RelativeSide}.
@@ -145,8 +145,7 @@ public final class MachineControls {
     }
 
     /** Restores the settings from the item the machine was placed from, if it has any. */
-    public void loadFrom(DataComponentGetter components) {
-        MachineSettings saved = components.get(ModDataComponents.MACHINE_SETTINGS.get());
+    public void loadFrom(@Nullable MachineSettings saved) {
         if (saved != null) {
             redstone = saved.redstone();
             unpackSides(saved.sides());
@@ -156,14 +155,16 @@ public final class MachineControls {
 
     // ---- Saving ----
 
-    public void save(ValueOutput output) {
-        output.putInt("redstone_mode", redstone.ordinal());
-        output.putInt("side_config", packSides());
+    public void save(CompoundTag tag) {
+        tag.putInt("redstone_mode", redstone.ordinal());
+        tag.putInt("side_config", packSides());
     }
 
-    public void load(ValueInput input) {
-        redstone = RedstoneMode.byOrdinal(input.getIntOr("redstone_mode", 0));
+    public void load(CompoundTag tag) {
+        redstone = RedstoneMode.byOrdinal(tag.getInt("redstone_mode"));
         sides.putAll(defaults);
-        input.getInt("side_config").ifPresent(this::unpackSides);
+        if (tag.contains("side_config", Tag.TAG_INT)) {
+            unpackSides(tag.getInt("side_config"));
+        }
     }
 }

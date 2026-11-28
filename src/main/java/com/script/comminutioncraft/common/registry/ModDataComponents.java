@@ -9,10 +9,10 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public final class ModDataComponents {
     public static final DeferredRegister.DataComponents DATA_COMPONENTS =
@@ -54,11 +54,11 @@ public final class ModDataComponents {
                     .persistent(SimpleFluidContent.CODEC)
                     .networkSynchronized(SimpleFluidContent.STREAM_CODEC));
 
-    /** The item a Creative Chest gives, when picked up with the wrench; placing the item puts it back. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemResource>> CREATIVE_ITEM =
+    /** The item a Creative Chest gives (one of it), when picked up with the wrench; placing the item puts it back. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStack>> CREATIVE_ITEM =
             DATA_COMPONENTS.registerComponentType("creative_item", builder -> builder
-                    .persistent(ItemResource.CODEC)
-                    .networkSynchronized(ItemResource.STREAM_CODEC));
+                    .persistent(ItemStack.SINGLE_ITEM_CODEC)
+                    .networkSynchronized(ItemStack.STREAM_CODEC));
 
     private ModDataComponents() {}
 }
