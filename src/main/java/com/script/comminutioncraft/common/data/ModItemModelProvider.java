@@ -4,6 +4,8 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.item.WrenchMode;
 import com.script.comminutioncraft.common.registry.ModItems;
+import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
@@ -15,8 +17,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /**
  * Plain items (flat, one texture each) and the wrench. Block items' models come from {@link ModBlockStateProvider}.
- * <p>PORT: tools (7), boats / spawn egg (7) come back with
- * their stages.
+ * <p>PORT: boats / spawn egg (7e) come back with their stage.
  */
 public class ModItemModelProvider extends ItemModelProvider {
     public ModItemModelProvider(PackOutput output, ExistingFileHelper files) {
@@ -40,6 +41,11 @@ public class ModItemModelProvider extends ItemModelProvider {
             basicItem(metal.purified().get());
         }
         wrench();
+        // Tools: the bit is a flat item, everything you swing is held like a vanilla tool
+        basicItem(ModItems.DRILL_BIT.get());
+        handheldItem(ModItems.ORE_HAMMER.get());
+        Stream.of(ModItems.DRILLS, ModItems.CHAINSAWS, ModItems.REACTOR_PLATING_TOOLS.all(), ModItems.SINGULARITY_TOOLS.all())
+                .flatMap(List::stream).forEach(tool -> handheldItem(tool.get()));
         tankItem("fluid_tank");
         tankItem("containment_cell");
         // the Soaryn Chest item is drawn by SoarynChestItemRenderer, held like a vanilla chest

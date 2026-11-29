@@ -5,8 +5,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.SimpleTier;
 
 /** The two tool sets (Reactor Plating, Singularity) and the tags the tools mine with. */
 public final class ModToolMaterials {
@@ -23,9 +25,11 @@ public final class ModToolMaterials {
     public static final TagKey<Block> MINEABLE_PAXEL = TagKey.create(Registries.BLOCK, ComminutionCraft.id("mineable/paxel"));
 
     /** Between diamond (1,561 uses, speed 8) and netherite (2,031, speed 9). */
-    public static final ToolMaterial PLATING = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 1_800, 8.5F, 3.5F, 12, PLATING_REPAIR);
+    public static final Tier PLATING = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 1_800, 8.5F, 3.5F, 12,
+            () -> Ingredient.of(PLATING_REPAIR));
     /** Beyond netherite. */
-    public static final ToolMaterial SINGULARITY = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 4_000, 12.0F, 5.0F, 20, SINGULARITY_REPAIR);
+    public static final Tier SINGULARITY = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 4_000, 12.0F, 5.0F, 20,
+            () -> Ingredient.of(SINGULARITY_REPAIR));
 
     private ModToolMaterials() {}
 }

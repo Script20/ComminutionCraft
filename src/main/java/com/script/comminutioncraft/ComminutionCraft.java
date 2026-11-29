@@ -3,12 +3,15 @@ package com.script.comminutioncraft;
 import com.script.comminutioncraft.common.config.ComminutionConfig;
 import com.script.comminutioncraft.common.config.MachineConfig;
 import com.script.comminutioncraft.common.data.ModDataGenerators;
+import com.script.comminutioncraft.common.item.tool.AreaBreaker;
+import com.script.comminutioncraft.common.item.tool.OreHammer;
 import com.script.comminutioncraft.common.registry.ModRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(ComminutionCraft.MODID)
 public class ComminutionCraft {
@@ -25,7 +28,9 @@ public class ComminutionCraft {
         // Data generation (./gradlew runData). 1.21.1's data run fires GatherDataEvent once, for client and server data.
         modEventBus.addListener(ModDataGenerators::gatherData);
 
-        // PORT: game-bus listeners come back with their stages (guide book 8, ore hammer + area breaker 7).
+        // Game events (PORT (stage 8): the guide book on first join)
+        NeoForge.EVENT_BUS.addListener(OreHammer::onBlockDrops);
+        NeoForge.EVENT_BUS.addListener(AreaBreaker::onBlockDrops);
         // RecipeSync is gone: 1.21.1 still sends recipes to clients itself.
     }
 

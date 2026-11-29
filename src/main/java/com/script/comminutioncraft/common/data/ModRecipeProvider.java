@@ -3,6 +3,7 @@ package com.script.comminutioncraft.common.data;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.machine.Factories;
 import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
+import com.script.comminutioncraft.common.recipe.DrillBitRecipe;
 import com.script.comminutioncraft.common.recipe.FlotationRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
 import com.script.comminutioncraft.common.recipe.PressingRecipe;
@@ -11,9 +12,12 @@ import com.script.comminutioncraft.common.recipe.SingularityRecipe;
 import com.script.comminutioncraft.common.recipe.TagBlastingRecipe;
 import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
+import com.script.comminutioncraft.common.recipe.ToolUpgradeRecipe;
 import com.script.comminutioncraft.common.recipe.WashingRecipe;
 import com.script.comminutioncraft.common.registry.ModItems;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,23 +27,28 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.conditions.AndCondition;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
  * Crafting, machine and smelting recipes.
- * <p>PORT: stone, wood and tools come back with their stages (from
+ * <p>PORT: stone and wood come back with their stage (from
  * {@code port/java/.../common/data/ModRecipeProvider.java}).
  */
 public class ModRecipeProvider extends RecipeProvider {
@@ -767,6 +776,103 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(Items.COAL)
                 .unlockedBy("has_coal", has(Items.COAL))
                 .save(output, key("tiny_coal"));
+        toolRecipes(output);
+    }
+
+    // ---- Tools (owner, 2026-11-16) ----
+
+    private static void toolRecipes(RecipeOutput output) {
+        Ingredient iron = Ingredient.of(ProcessedMetal.commonItemTag("ingots/iron"));
+        Ingredient stick = Ingredient.of(Items.STICK);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.ORE_HAMMER.get())
+                .pattern("IBI").pattern(" S ").pattern(" S ")
+                .define('I', iron).define('B', ProcessedMetal.commonItemTag("storage_blocks/iron")).define('S', stick)
+                .unlockedBy("has_iron", has(Items.IRON_INGOT))
+                .save(output, key("ore_hammer"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.DRILL_BIT.get())
+                .pattern(" I ").pattern("IFI").pattern(" I ")
+                .define('I', iron).define('F', Items.FLINT)
+                .unlockedBy("has_iron", has(Items.IRON_INGOT))
+                .save(output, key("drill_bit"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.COAL_DRILL.get())
+                .pattern(" IB").pattern("IPI").pattern("SI ")
+                .define('I', iron).define('B', ModItems.DRILL_BIT.get()).define('P', Items.PISTON).define('S', stick)
+                .unlockedBy("has_drill_bit", has(ModItems.DRILL_BIT.get()))
+                .save(output, key("coal_drill"));
+        SpecialRecipeBuilder.special(DrillBitRecipe::new).save(output, key("coal_drill_new_bit"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.PLASMA_CHAINSAW.get())
+                .pattern(" IP").pattern("IXI").pattern("GI ")
+                .define('I', iron).define('P', ModItems.PLASMA_CIRCUIT.get()).define('X', Items.IRON_AXE)
+                .define('G', ProcessedMetal.commonItemTag("ingots/gold"))
+                .unlockedBy("has_plasma_circuit", has(ModItems.PLASMA_CIRCUIT.get()))
+                .save(output, key("plasma_chainsaw"));
+
+        // each tier: the tool below in the middle, that tier's circuit and parts round it (FE carries over)
+        Ingredient electronic = Ingredient.of(ModItems.ELECTRONIC_CIRCUIT.get());
+        Ingredient plasma = Ingredient.of(ModItems.PLASMA_CIRCUIT.get());
+        Ingredient fusion = Ingredient.of(ModItems.FUSION_CIRCUIT.get());
+        Ingredient antimatter = Ingredient.of(ModItems.ANTIMATTER_CIRCUIT.get());
+        Ingredient singularity = Ingredient.of(ModItems.SINGULARITY_CIRCUIT.get());
+        Ingredient plating = Ingredient.of(ModItems.REACTOR_PLATING.get());
+        Ingredient diamondBlock = Ingredient.of(ProcessedMetal.commonItemTag("storage_blocks/diamond"));
+        Ingredient shard = Ingredient.of(ModItems.SINGULARITY_SHARD.get());
+        toolUpgrade(output, ModItems.ELECTRIC_DRILL.get(), ModItems.COAL_DRILL.get(), Map.of('E', electronic,
+                'C', Ingredient.of(ProcessedMetal.commonItemTag("ingots/copper")),
+                'R', Ingredient.of(ProcessedMetal.commonItemTag("storage_blocks/redstone"))),
+                " E ", "CDC", " R ");
+        toolUpgrade(output, ModItems.PLASMA_DRILL.get(), ModItems.ELECTRIC_DRILL.get(), Map.of('P', plasma,
+                'G', Ingredient.of(ProcessedMetal.commonItemTag("ingots/gold")), 'X', Ingredient.of(ProcessedMetal.commonItemTag("gems/diamond"))),
+                " P ", "GDG", " X ");
+        for (var pair : List.of(List.of(ModItems.FUSION_DRILL, ModItems.PLASMA_DRILL), List.of(ModItems.FUSION_CHAINSAW, ModItems.PLASMA_CHAINSAW))) {
+            toolUpgrade(output, pair.get(0).get(), pair.get(1).get(), Map.of('R', plating, 'F', fusion), "RFR", "FDF", "RFR");
+        }
+        for (var pair : List.of(List.of(ModItems.ANTIMATTER_DRILL, ModItems.FUSION_DRILL), List.of(ModItems.ANTIMATTER_CHAINSAW, ModItems.FUSION_CHAINSAW))) {
+            toolUpgrade(output, pair.get(0).get(), pair.get(1).get(), Map.of('X', diamondBlock, 'A', antimatter), "XAX", "ADA", "XAX");
+        }
+        for (var pair : List.of(List.of(ModItems.SINGULARITY_DRILL, ModItems.ANTIMATTER_DRILL),
+                List.of(ModItems.SINGULARITY_CHAINSAW, ModItems.ANTIMATTER_CHAINSAW))) {
+            toolUpgrade(output, pair.get(0).get(), pair.get(1).get(), Map.of('H', shard, 'S', singularity), "HSH", "SDS", "HSH");
+        }
+
+        // Reactor Plating tools: the vanilla shapes; the paxel from the four tools
+        ModItems.ToolSet set = ModItems.REACTOR_PLATING_TOOLS;
+        Item platingItem = ModItems.REACTOR_PLATING.get();
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, set.pickaxe().get()).pattern("XXX").pattern(" S ").pattern(" S ")
+                .define('X', plating).define('S', stick).unlockedBy("has_reactor_plating", has(platingItem))
+                .save(output, key("reactor_plating_pickaxe"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, set.axe().get()).pattern("XX").pattern("XS").pattern(" S")
+                .define('X', plating).define('S', stick).unlockedBy("has_reactor_plating", has(platingItem))
+                .save(output, key("reactor_plating_axe"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, set.shovel().get()).pattern("X").pattern("S").pattern("S")
+                .define('X', plating).define('S', stick).unlockedBy("has_reactor_plating", has(platingItem))
+                .save(output, key("reactor_plating_shovel"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, set.hoe().get()).pattern("XX").pattern(" S").pattern(" S")
+                .define('X', plating).define('S', stick).unlockedBy("has_reactor_plating", has(platingItem))
+                .save(output, key("reactor_plating_hoe"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, set.sword().get()).pattern("X").pattern("X").pattern("S")
+                .define('X', plating).define('S', stick).unlockedBy("has_reactor_plating", has(platingItem))
+                .save(output, key("reactor_plating_sword"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, set.paxel().get())
+                .requires(set.pickaxe().get()).requires(set.axe().get()).requires(set.shovel().get()).requires(set.hoe().get())
+                .unlockedBy("has_reactor_plating", has(platingItem))
+                .save(output, key("reactor_plating_paxel"));
+
+        // Singularity tools: a Reactor Plating tool + a Singularity Shard in a smithing table, no template (keeps its enchantments)
+        List<DeferredItem<? extends Item>> from = ModItems.REACTOR_PLATING_TOOLS.all();
+        List<DeferredItem<? extends Item>> to = ModItems.SINGULARITY_TOOLS.all();
+        for (int i = 0; i < from.size(); i++) {
+            String name = to.get(i).getId().getPath();
+            output.accept(key(name + "_smithing"), new SmithingTransformRecipe(Ingredient.EMPTY, Ingredient.of(from.get(i).get()),
+                    shard, new ItemStack(to.get(i).get())), null);
+        }
+    }
+
+    /** A {@link ToolUpgradeRecipe}: shaped, 'D' = the tool below; the result keeps its FE. */
+    private static void toolUpgrade(RecipeOutput output, Item result, Item previous, Map<Character, Ingredient> key, String... rows) {
+        Map<Character, Ingredient> all = new HashMap<>(key);
+        all.put('D', Ingredient.of(previous));
+        output.accept(key(BuiltInRegistries.ITEM.getKey(result).getPath()), new ToolUpgradeRecipe("", CraftingBookCategory.EQUIPMENT,
+                ShapedRecipePattern.of(all, rows), new ItemStack(result), true), null);
     }
 
     /** IEI / CMC / IRI: iron, an Electronic Circuit, copper, the coal machine, redstone dust. */

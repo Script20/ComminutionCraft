@@ -14,19 +14,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.Tags;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The drill: a pickaxe and a shovel in one. Fusion and up mine 3x3 (the plane facing the player), Antimatter and up
@@ -38,7 +36,7 @@ public class DrillItem extends PoweredTool {
     public DrillItem(ToolTier tier, Properties properties) {
         // Fortune III is a real enchantment (so loot tables use it), but its vanilla tooltip line is hidden: ours says it
         super(tier, ModToolMaterials.MINEABLE_DRILL, 2.0F + tier.level * 0.5F, -2.8F, tier.level >= 5
-                ? properties.component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.ENCHANTMENTS, true))
+                ? properties.component(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY.withTooltip(false))
                 : properties);
     }
 
@@ -61,7 +59,7 @@ public class DrillItem extends PoweredTool {
     public static void switchMode(Level level, Player player, ItemStack stack) {
         boolean area = !stack.getOrDefault(ModDataComponents.DRILL_AREA.get(), true);
         stack.set(ModDataComponents.DRILL_AREA.get(), area);
-        player.sendOverlayMessage(Component.translatable(area ? "tooltip.comminutioncraft.drill_mode.area" : "tooltip.comminutioncraft.drill_mode.single"));
+        player.displayClientMessage(Component.translatable(area ? "tooltip.comminutioncraft.drill_mode.area" : "tooltip.comminutioncraft.drill_mode.single"), true);
         level.playSound(null, player.blockPosition(), SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.PLAYERS, 0.6F, 1.2F);
     }
 
@@ -123,11 +121,12 @@ public class DrillItem extends PoweredTool {
 
     /** Antimatter and Singularity Drills carry Fortune III (put back if it's ever taken off). */
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-        super.inventoryTick(stack, level, owner, slot);
-        if (tier.level >= 5) {
+    public void inventoryTick(ItemStack stack, Level level, Entity owner, int slot, boolean selected) {
+        super.inventoryTick(stack, level, owner, slot, selected);
+        if (tier.level >= 5 && !level.isClientSide()) {
             Holder<Enchantment> fortune = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
             if (EnchantmentHelper.getItemEnchantmentLevel(fortune, stack) < 3) {
+                // (the Mutable keeps show_in_tooltip = false from the item's default component)
                 EnchantmentHelper.updateEnchantments(stack, enchantments -> enchantments.set(fortune, 3));
             }
         }

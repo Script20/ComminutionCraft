@@ -3,6 +3,7 @@ package com.script.comminutioncraft.common.network;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.item.tool.DrillItem;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
@@ -15,7 +16,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record SwitchDrillModePayload(InteractionHand hand) implements CustomPacketPayload {
     public static final Type<SwitchDrillModePayload> TYPE = new Type<>(ComminutionCraft.id("switch_drill_mode"));
     public static final StreamCodec<ByteBuf, SwitchDrillModePayload> STREAM_CODEC =
-            InteractionHand.STREAM_CODEC.map(SwitchDrillModePayload::new, SwitchDrillModePayload::hand);
+            ByteBufCodecs.BOOL.map(main -> new SwitchDrillModePayload(main ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND),
+                    payload -> payload.hand() == InteractionHand.MAIN_HAND);
 
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToServer(TYPE, STREAM_CODEC, SwitchDrillModePayload::handle);

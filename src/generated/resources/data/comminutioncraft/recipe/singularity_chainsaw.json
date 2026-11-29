@@ -1,0 +1,24 @@
+{
+  "type": "comminutioncraft:tool_upgrade",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "item": "comminutioncraft:antimatter_chainsaw"
+    },
+    "H": {
+      "item": "comminutioncraft:singularity_shard"
+    },
+    "S": {
+      "item": "comminutioncraft:singularity_circuit"
+    }
+  },
+  "pattern": [
+    "HSH",
+    "SDS",
+    "HSH"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:singularity_chainsaw"
+  }
+}

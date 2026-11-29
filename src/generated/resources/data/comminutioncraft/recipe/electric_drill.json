@@ -1,0 +1,27 @@
+{
+  "type": "comminutioncraft:tool_upgrade",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "D": {
+      "item": "comminutioncraft:coal_drill"
+    },
+    "E": {
+      "item": "comminutioncraft:electronic_circuit"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    }
+  },
+  "pattern": [
+    " E ",
+    "CDC",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:electric_drill"
+  }
+}

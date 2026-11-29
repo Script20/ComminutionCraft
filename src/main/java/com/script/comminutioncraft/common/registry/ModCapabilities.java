@@ -6,6 +6,8 @@ import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
 import com.script.comminutioncraft.common.cable.FluidPipeBlock;
 import com.script.comminutioncraft.common.cable.PipeFluidHandler;
+import com.script.comminutioncraft.common.item.tool.PoweredTool;
+import com.script.comminutioncraft.common.item.tool.ToolTier;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlockEntity;
 import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.CreativeChestBlockEntity;
@@ -23,13 +25,16 @@ import com.script.comminutioncraft.common.machine.PelletPressBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.energy.ComponentEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
  * Who exposes what to hoppers, pipes, cables and other mods.
@@ -37,8 +42,6 @@ import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
  * configuration (default bottom = output, every other side = input); the generator takes fuel from any side.
  * Energy: FE machines accept it; generators give it on every side; batteries take it on Input faces and give it on Output
  * faces (none on None faces); cables on every side except ones cut with the wrench.
- * <p>PORT: tools (7), come back
- * with their stages (full list in {@code port/java/.../common/registry/ModCapabilities.java}).
  */
 public final class ModCapabilities {
     private ModCapabilities() {
@@ -55,6 +58,18 @@ public final class ModCapabilities {
         creative(event);
         factories(event);
         oreMiners(event);
+        tools(event);
+    }
+
+    /** Drills and chainsaws (tiers 2-6) hold FE, so an Energy Battery's charge slot (or another mod's charger) fills them. */
+    private static void tools(RegisterCapabilitiesEvent event) {
+        for (DeferredItem<? extends PoweredTool> tool : Stream.concat(ModItems.DRILLS.stream(), ModItems.CHAINSAWS.stream()).toList()) {
+            ToolTier tier = tool.get().tier();
+            if (tier.powered()) {
+                event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, context) -> new ComponentEnergyStorage(stack,
+                        ModDataComponents.STORED_ENERGY.get(), tier.capacity()), tool.get());
+            }
+        }
     }
 
     private static void tier1(RegisterCapabilitiesEvent event) {

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "comminutioncraft:reactor_plating_pickaxe"
+    },
+    {
+      "item": "comminutioncraft:reactor_plating_axe"
+    },
+    {
+      "item": "comminutioncraft:reactor_plating_shovel"
+    },
+    {
+      "item": "comminutioncraft:reactor_plating_hoe"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:reactor_plating_paxel"
+  }
+}

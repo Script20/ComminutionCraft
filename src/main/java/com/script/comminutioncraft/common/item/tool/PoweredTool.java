@@ -4,9 +4,7 @@ import com.script.comminutioncraft.common.registry.ModDataComponents;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -21,7 +19,7 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A drill or chainsaw of one {@link ToolTier}. Tier 1 wears its bit (the item's durability, which stops one short of
@@ -38,9 +36,8 @@ public abstract class PoweredTool extends Item {
     }
 
     private static Properties toolProperties(Properties properties, ToolTier tier, TagKey<Block> mineable, float damage, float speed) {
-        HolderGetter<Block> blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
-        Tool tool = new Tool(List.of(Tool.Rule.deniesDrops(blocks.getOrThrow(tier.incorrectForDrops)),
-                Tool.Rule.minesAndDrops(blocks.getOrThrow(mineable), tier.speed)), 1.0F, tier.powered() ? 0 : 1, true);
+        Tool tool = new Tool(List.of(Tool.Rule.deniesDrops(tier.incorrectForDrops), Tool.Rule.minesAndDrops(mineable, tier.speed)),
+                1.0F, tier.powered() ? 0 : 1);
         ItemAttributeModifiers attributes = ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, damage, AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)

@@ -2,6 +2,7 @@ package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.common.machine.miner.OreMinerBlockEntity;
 import com.script.comminutioncraft.common.network.SetGhostItemPayload;
+import com.script.comminutioncraft.common.network.SwitchDrillModePayload;
 import com.script.comminutioncraft.common.network.SwitchWrenchModePayload;
 import net.neoforged.bus.api.IEventBus;
 
@@ -34,6 +35,7 @@ public final class ModRegistries {
         modEventBus.addListener(OreMinerBlockEntity::registerTickets); // the miners' chunk loading
 
         modEventBus.addListener(SwitchWrenchModePayload::register);
+        modEventBus.addListener(SwitchDrillModePayload::register);
         modEventBus.addListener(SetGhostItemPayload::register);
     }
 }

@@ -1,0 +1,27 @@
+{
+  "type": "comminutioncraft:tool_upgrade",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "item": "comminutioncraft:electric_drill"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "P": {
+      "item": "comminutioncraft:plasma_circuit"
+    },
+    "X": {
+      "tag": "c:gems/diamond"
+    }
+  },
+  "pattern": [
+    " P ",
+    "GDG",
+    " X "
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:plasma_drill"
+  }
+}

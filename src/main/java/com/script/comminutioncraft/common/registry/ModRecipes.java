@@ -3,6 +3,7 @@ package com.script.comminutioncraft.common.registry;
 import com.mojang.serialization.MapCodec;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
+import com.script.comminutioncraft.common.recipe.DrillBitRecipe;
 import com.script.comminutioncraft.common.recipe.FlotationRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
 import com.script.comminutioncraft.common.recipe.PressingRecipe;
@@ -10,6 +11,7 @@ import com.script.comminutioncraft.common.recipe.PurifyingRecipe;
 import com.script.comminutioncraft.common.recipe.SingularityRecipe;
 import com.script.comminutioncraft.common.recipe.TagBlastingRecipe;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
+import com.script.comminutioncraft.common.recipe.ToolUpgradeRecipe;
 import com.script.comminutioncraft.common.recipe.WashingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -17,12 +19,13 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * PORT: stages 2-6 have granulating, assembling, washing, pressing, purifying, flotation, singularity processing and the tag smelting/blasting results;
- * flotation (5), singularity processing (6), drill bit + tool upgrade (7) come back with their stages.
+ * plus the drill bit and tool upgrade crafting recipes.
  */
 public final class ModRecipes {
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
@@ -36,6 +39,14 @@ public final class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GranulatingRecipe>> GRANULATING_SERIALIZER =
             RECIPE_SERIALIZERS.register("granulating", () -> serializer(GranulatingRecipe.CODEC, GranulatingRecipe.STREAM_CODEC));
+
+    /** "comminutioncraft:drill_bit" — a Coal Drill + a Drill Bit = the drill with a fresh bit. */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<DrillBitRecipe>> DRILL_BIT_SERIALIZER =
+            RECIPE_SERIALIZERS.register("drill_bit", () -> new SimpleCraftingRecipeSerializer<>(DrillBitRecipe::new));
+
+    /** "comminutioncraft:tool_upgrade" — shaped; the next tier's drill / chainsaw keeps the old one's FE. */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ToolUpgradeRecipe>> TOOL_UPGRADE_SERIALIZER =
+            RECIPE_SERIALIZERS.register("tool_upgrade", () -> serializer(ToolUpgradeRecipe.MAP_CODEC, ToolUpgradeRecipe.STREAM_CODEC));
 
     /** "comminutioncraft:assembling" — Circuit Assembler. */
     public static final DeferredHolder<RecipeType<?>, RecipeType<AssemblingRecipe>> ASSEMBLING_TYPE =

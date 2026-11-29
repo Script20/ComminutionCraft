@@ -8,10 +8,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemInstance;
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -24,17 +25,17 @@ import net.neoforged.neoforge.common.ItemAbility;
  * Pickaxe, axe, shovel and hoe in one. Right-click strips / scrapes / unwaxes like an axe; on dirt or grass it makes a
  * path like a shovel, or tills like a hoe while sneaking.
  */
-public class PaxelItem extends Item {
+public class PaxelItem extends DiggerItem {
     private static final List<ItemAbility> AXE = List.of(ItemAbilities.AXE_STRIP, ItemAbilities.AXE_SCRAPE, ItemAbilities.AXE_WAX_OFF);
 
-    public PaxelItem(ToolMaterial material, float attackDamage, float attackSpeed, Properties properties) {
-        super(properties.tool(material, ModToolMaterials.MINEABLE_PAXEL, attackDamage, attackSpeed, 5.0F));
+    public PaxelItem(Tier tier, float attackDamage, float attackSpeed, Properties properties) {
+        super(tier, ModToolMaterials.MINEABLE_PAXEL, properties.attributes(DiggerItem.createAttributes(tier, attackDamage, attackSpeed)));
     }
 
     @Override
-    public boolean canPerformAction(ItemInstance stack, ItemAbility ability) {
+    public boolean canPerformAction(ItemStack stack, ItemAbility ability) {
         // (what it mines comes from its tool component: the mineable/paxel tag)
-        return ItemAbilities.DEFAULT_AXE_ACTIONS.contains(ability) || ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(ability)
+        return ItemAbilities.DEFAULT_PICKAXE_ACTIONS.contains(ability) || ItemAbilities.DEFAULT_AXE_ACTIONS.contains(ability) || ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(ability)
                 || ItemAbilities.DEFAULT_HOE_ACTIONS.contains(ability);
     }
 
@@ -61,7 +62,7 @@ public class PaxelItem extends Item {
                 level.setBlock(pos, changed, Block.UPDATE_ALL_IMMEDIATE);
                 level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, changed));
                 if (player != null) {
-                    context.getItemInHand().hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
+                    context.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
                 }
             }
             return InteractionResult.SUCCESS;

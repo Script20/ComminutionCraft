@@ -6,7 +6,7 @@ import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The drill and chainsaw tiers (owner, 2026-11-16). Tier 1 runs on a Drill Bit that wears out; tiers 2-6 run on FE and

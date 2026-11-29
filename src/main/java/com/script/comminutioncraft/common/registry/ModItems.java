@@ -4,14 +4,28 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.item.EnergyBatteryItem;
 import com.script.comminutioncraft.common.item.FactoryKitItem;
 import com.script.comminutioncraft.common.item.WrenchItem;
+import com.script.comminutioncraft.common.item.tool.ChainsawItem;
+import com.script.comminutioncraft.common.item.tool.DrillItem;
+import com.script.comminutioncraft.common.item.tool.ModToolMaterials;
+import com.script.comminutioncraft.common.item.tool.PaxelItem;
+import com.script.comminutioncraft.common.item.tool.ToolTier;
 import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
+import java.util.List;
+import java.util.function.UnaryOperator;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.Tiers;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-6 have the plain items, the wrench and the tier 1-6 block items; tools and the rest come back with their stages. */
+/** PORT: stages 2-6 have the plain items, the wrench and the tier 1-6 block items; the rest come back with their stages. */
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ComminutionCraft.MODID);
 
@@ -85,6 +99,63 @@ public final class ModItems {
     public static final DeferredItem<Item> FUSION_FUEL_PELLET = ITEMS.registerSimpleItem("fusion_fuel_pellet");
     /** Tiny Coal: 1 coal crafts 8, each burns 200 ticks = one item in a furnace (fuel value: ModDataMapProvider). */
     public static final DeferredItem<Item> TINY_COAL = ITEMS.registerSimpleItem("tiny_coal");
+
+    // ---- Tools (owner, 2026-11-16) ----
+    /** Mines like an iron pickaxe; ores drop 2 granulated ore per raw ore (OreHammer). */
+    public static final DeferredItem<PickaxeItem> ORE_HAMMER = ITEMS.registerItem("ore_hammer",
+            properties -> new PickaxeItem(Tiers.IRON, properties.attributes(PickaxeItem.createAttributes(Tiers.IRON, 1.5F, -3.0F))));
+    /** The Coal Drill's replaceable bit. */
+    public static final DeferredItem<Item> DRILL_BIT = ITEMS.registerSimpleItem("drill_bit");
+    public static final DeferredItem<DrillItem> COAL_DRILL = drill(ToolTier.COAL);
+    public static final DeferredItem<DrillItem> ELECTRIC_DRILL = drill(ToolTier.ELECTRIC);
+    public static final DeferredItem<DrillItem> PLASMA_DRILL = drill(ToolTier.PLASMA);
+    public static final DeferredItem<DrillItem> FUSION_DRILL = drill(ToolTier.FUSION);
+    public static final DeferredItem<DrillItem> ANTIMATTER_DRILL = drill(ToolTier.ANTIMATTER);
+    public static final DeferredItem<DrillItem> SINGULARITY_DRILL = drill(ToolTier.SINGULARITY);
+    public static final DeferredItem<ChainsawItem> PLASMA_CHAINSAW = chainsaw(ToolTier.PLASMA);
+    public static final DeferredItem<ChainsawItem> FUSION_CHAINSAW = chainsaw(ToolTier.FUSION);
+    public static final DeferredItem<ChainsawItem> ANTIMATTER_CHAINSAW = chainsaw(ToolTier.ANTIMATTER);
+    public static final DeferredItem<ChainsawItem> SINGULARITY_CHAINSAW = chainsaw(ToolTier.SINGULARITY);
+    public static final List<DeferredItem<DrillItem>> DRILLS = List.of(COAL_DRILL, ELECTRIC_DRILL, PLASMA_DRILL, FUSION_DRILL,
+            ANTIMATTER_DRILL, SINGULARITY_DRILL);
+    public static final List<DeferredItem<ChainsawItem>> CHAINSAWS = List.of(PLASMA_CHAINSAW, FUSION_CHAINSAW, ANTIMATTER_CHAINSAW,
+            SINGULARITY_CHAINSAW);
+
+    public static final ToolSet REACTOR_PLATING_TOOLS = toolSet("reactor_plating", ModToolMaterials.PLATING, false);
+    public static final ToolSet SINGULARITY_TOOLS = toolSet("singularity", ModToolMaterials.SINGULARITY, true);
+
+    /** One material's pickaxe, axe, shovel, hoe, sword and paxel. */
+    public record ToolSet(DeferredItem<PickaxeItem> pickaxe, DeferredItem<AxeItem> axe, DeferredItem<ShovelItem> shovel,
+                          DeferredItem<HoeItem> hoe, DeferredItem<SwordItem> sword, DeferredItem<PaxelItem> paxel) {
+        public List<DeferredItem<? extends Item>> all() {
+            return List.of(pickaxe, axe, shovel, hoe, sword, paxel);
+        }
+    }
+
+    private static DeferredItem<DrillItem> drill(ToolTier tier) {
+        return ITEMS.registerItem(tier.id + "_drill", properties -> new DrillItem(tier, properties));
+    }
+
+    private static DeferredItem<ChainsawItem> chainsaw(ToolTier tier) {
+        return ITEMS.registerItem(tier.id + "_chainsaw", properties -> new ChainsawItem(tier, properties));
+    }
+
+    /** 26.1's Item.Properties.pickaxe / sword / tool(...) = the 1.21.1 tool classes with their attribute helpers. */
+    private static ToolSet toolSet(String name, Tier tier, boolean fireResistant) {
+        UnaryOperator<Item.Properties> extra = properties -> fireResistant ? properties.fireResistant() : properties;
+        return new ToolSet(
+                ITEMS.registerItem(name + "_pickaxe", properties -> new PickaxeItem(tier,
+                        extra.apply(properties).attributes(PickaxeItem.createAttributes(tier, 1.0F, -2.8F)))),
+                ITEMS.registerItem(name + "_axe", properties -> new AxeItem(tier,
+                        extra.apply(properties).attributes(AxeItem.createAttributes(tier, 5.0F, -3.0F)))),
+                ITEMS.registerItem(name + "_shovel", properties -> new ShovelItem(tier,
+                        extra.apply(properties).attributes(ShovelItem.createAttributes(tier, 1.5F, -3.0F)))),
+                ITEMS.registerItem(name + "_hoe", properties -> new HoeItem(tier,
+                        extra.apply(properties).attributes(HoeItem.createAttributes(tier, -3.0F, 0.0F)))),
+                ITEMS.registerItem(name + "_sword", properties -> new SwordItem(tier,
+                        extra.apply(properties).attributes(SwordItem.createAttributes(tier, 3, -2.4F)))),
+                ITEMS.registerItem(name + "_paxel", properties -> new PaxelItem(tier, 5.0F, -3.0F, extra.apply(properties))));
+    }
 
     // Machines (block items)
     public static final DeferredItem<BlockItem> COAL_GRANULATOR = ITEMS.registerSimpleBlockItem("coal_granulator", ModBlocks.COAL_GRANULATOR);

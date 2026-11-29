@@ -2,19 +2,22 @@ package com.script.comminutioncraft.common.data;
 
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.config.MachineConfig;
+import com.script.comminutioncraft.common.item.tool.DrillItem;
 import com.script.comminutioncraft.common.registry.ModBlocks;
 import com.script.comminutioncraft.common.registry.ModEntities;
 import com.script.comminutioncraft.common.registry.ModItems;
 import com.script.comminutioncraft.common.registry.ModSounds;
 import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
 /**
  * English names and every UI string. Plain-string keys are all here already; names of blocks, items and entities
  * come back with their stages.
- * <p>PORT: later stages' block / item / entity names, tools (7), stone and wood (7).
+ * <p>PORT: later stages' block / item / entity names, stone and wood (7e).
  */
 public class ModLanguageProvider extends LanguageProvider {
     public ModLanguageProvider(PackOutput output) {
@@ -297,6 +300,11 @@ public class ModLanguageProvider extends LanguageProvider {
                 "If on, placing a Soaryn Chest also takes your hotbar, not just the main inventory.");
         add(ModItems.AIR_FILTER.get(), "Air Filter");
         add(ModItems.TINY_COAL.get(), "Tiny Coal");
+        add(ModItems.ORE_HAMMER.get(), "Ore Hammer");
+        add(ModItems.DRILL_BIT.get(), "Drill Bit");
+        Stream.of(ModItems.DRILLS, ModItems.CHAINSAWS, ModItems.REACTOR_PLATING_TOOLS.all(), ModItems.SINGULARITY_TOOLS.all())
+                .flatMap(List::stream).forEach(tool -> add(tool.get(), titleCase(tool.getId().getPath())));
+        add(DrillItem.MODE_KEY, "Switch Drill Mode");
         add("tooltip.comminutioncraft.ore_hammer", "Ores drop 2 granulated ore for each raw ore");
         add("tooltip.comminutioncraft.drill_bit", "Fits a Coal Drill: craft them together to replace a worn bit");
         add("tooltip.comminutioncraft.paxel", "Pickaxe, axe, shovel and hoe in one; sneak to till instead of making a path");

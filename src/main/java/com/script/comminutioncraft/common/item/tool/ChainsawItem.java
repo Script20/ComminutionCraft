@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -18,7 +18,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The chainsaw: an axe that also cuts leaves. Fusion and up fell every log of a tree in one swing; the Singularity
@@ -127,7 +127,7 @@ public class ChainsawItem extends PoweredTool {
 
     /** The sapling that grows this log: oak_log -> oak_sapling, mangrove_log -> mangrove_propagule, crimson_stem -> crimson_fungus. */
     static @Nullable Block saplingFor(Block log) {
-        Identifier id = BuiltInRegistries.BLOCK.getKey(log);
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(log);
         String path = id.getPath();
         String sapling;
         if (path.equals("mangrove_log")) {
@@ -139,7 +139,7 @@ public class ChainsawItem extends PoweredTool {
         } else {
             return null;
         }
-        Identifier saplingId = id.withPath(sapling);
-        return BuiltInRegistries.BLOCK.containsKey(saplingId) ? BuiltInRegistries.BLOCK.getValue(saplingId) : null;
+        ResourceLocation saplingId = id.withPath(sapling);
+        return BuiltInRegistries.BLOCK.containsKey(saplingId) ? BuiltInRegistries.BLOCK.get(saplingId) : null;
     }
 }

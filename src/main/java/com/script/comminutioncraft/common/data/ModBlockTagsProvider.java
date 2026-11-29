@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.data;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.item.tool.ModToolMaterials;
 import com.script.comminutioncraft.common.registry.ModBlocks;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -10,7 +11,7 @@ import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
-/** PORT: the later stages' blocks, stone sets, Purpleheart and the tool mineable tags come back with their stages. */
+/** PORT: the later stages' blocks, stone sets and Purpleheart come back with their stages. */
 public class ModBlockTagsProvider extends BlockTagsProvider {
     public ModBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper files) {
         super(output, lookupProvider, ComminutionCraft.MODID, files);
@@ -18,6 +19,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        // Tools: a drill mines like a pickaxe and a shovel, a chainsaw like an axe (and leaves), a paxel like all four
+        tag(ModToolMaterials.MINEABLE_DRILL).addTag(BlockTags.MINEABLE_WITH_PICKAXE).addTag(BlockTags.MINEABLE_WITH_SHOVEL);
+        tag(ModToolMaterials.MINEABLE_CHAINSAW).addTag(BlockTags.MINEABLE_WITH_AXE).addTag(BlockTags.LEAVES);
+        tag(ModToolMaterials.MINEABLE_PAXEL).addTag(BlockTags.MINEABLE_WITH_PICKAXE).addTag(BlockTags.MINEABLE_WITH_AXE)
+                .addTag(BlockTags.MINEABLE_WITH_SHOVEL).addTag(BlockTags.MINEABLE_WITH_HOE);
         tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.SOARYN_CHEST.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(ModBlocks.COAL_GRANULATOR.get())

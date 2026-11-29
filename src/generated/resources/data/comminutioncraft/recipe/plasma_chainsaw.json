@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "P": {
+      "item": "comminutioncraft:plasma_circuit"
+    },
+    "X": {
+      "item": "minecraft:iron_axe"
+    }
+  },
+  "pattern": [
+    " IP",
+    "IXI",
+    "GI "
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:plasma_chainsaw"
+  }
+}

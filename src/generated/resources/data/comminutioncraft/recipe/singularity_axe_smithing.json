@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "comminutioncraft:singularity_shard"
+  },
+  "base": {
+    "item": "comminutioncraft:reactor_plating_axe"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:singularity_axe"
+  },
+  "template": []
+}

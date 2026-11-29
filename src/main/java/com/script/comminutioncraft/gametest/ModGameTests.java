@@ -11,6 +11,9 @@ import com.script.comminutioncraft.common.data.ProcessedMetal;
 import com.script.comminutioncraft.common.energy.MachineEnergyStorage;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.item.WrenchMode;
+import com.script.comminutioncraft.common.item.tool.DrillItem;
+import com.script.comminutioncraft.common.item.tool.PoweredTool;
+import com.script.comminutioncraft.common.item.tool.ToolTier;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
 import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.AntimatterPurifierBlockEntity;
@@ -57,6 +60,7 @@ import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlockEntity;
 import com.script.comminutioncraft.common.pipe.ItemPipeMenu;
+import com.script.comminutioncraft.common.recipe.DrillBitRecipe;
 import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.registry.ModBlocks;
@@ -90,11 +94,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -2038,7 +2044,249 @@ public final class ModGameTests {
         });
     }
 
+    /** Iron ore broken with the Ore Hammer drops 2 granulated iron (not raw iron). */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void oreHammerDropsGranulated(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, Blocks.IRON_ORE);
+        ServerPlayer player = toolPlayer(helper, new ItemStack(ModItems.ORE_HAMMER.get()));
+        player.gameMode.destroyBlock(helper.absolutePos(pos));
+        helper.assertBlockPresent(Blocks.AIR, pos);
+        helper.assertTrue(itemsAround(helper, pos, ModItems.GRANULATED_IRON.get()) == 2, "The hammer should drop 2 granulated iron");
+        helper.assertTrue(itemsAround(helper, pos, Items.RAW_IRON) == 0, "The hammer shouldn't drop raw iron");
+        helper.succeed();
+    }
+
+    /** A charged Fusion Drill breaks the 3x3 of stone facing the player, using FE for each block. */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void fusionDrillMines3x3(GameTestHelper helper) {
+        int z = 4;
+        for (int x = 3; x <= 5; x++) {
+            for (int y = 2; y <= 4; y++) {
+                helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+            }
+        }
+        ItemStack drill = charged(ModItems.FUSION_DRILL.get());
+        int before = PoweredTool.energy(drill);
+        ServerPlayer player = toolPlayer(helper, drill);
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(4, 3, z)));
+        for (int x = 3; x <= 5; x++) {
+            for (int y = 2; y <= 4; y++) {
+                helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, y, z));
+            }
+        }
+        int used = before - PoweredTool.energy(player.getMainHandItem());
+        int expected = 9 * ToolTier.FUSION.energyPerBlock();
+        helper.assertTrue(used == expected, "9 blocks should cost " + expected + " FE, used " + used);
+        helper.succeed();
+    }
+
+    /** With no FE a drill mines like a bare hand and gets no drops (stone gives no cobblestone). */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void drillWithoutPowerIsAHand(GameTestHelper helper) {
+        ItemStack empty = new ItemStack(ModItems.ELECTRIC_DRILL.get());
+        ItemStack charged = charged(ModItems.ELECTRIC_DRILL.get());
+        var stone = Blocks.STONE.defaultBlockState();
+        helper.assertTrue(empty.getDestroySpeed(stone) == 1.0F && !empty.isCorrectToolForDrops(stone),
+                "An empty drill should be like a bare hand");
+        helper.assertTrue(charged.getDestroySpeed(stone) > 1.0F && charged.isCorrectToolForDrops(stone), "A charged drill should mine stone");
+        helper.succeed();
+    }
+
+    /** The Coal Drill's bit wears down to its last use without breaking; crafting it with a new Drill Bit restores it. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void coalDrillBitWearsAndSwaps(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, Blocks.STONE);
+        ItemStack drill = new ItemStack(ModItems.COAL_DRILL.get());
+        drill.setDamageValue(drill.getMaxDamage() - 2); // one use left
+        ServerPlayer player = toolPlayer(helper, drill);
+        player.gameMode.destroyBlock(helper.absolutePos(pos));
+        ItemStack worn = player.getMainHandItem();
+        helper.assertTrue(worn.is(ModItems.COAL_DRILL.get()), "The drill broke instead of keeping a worn bit");
+        helper.assertTrue(((PoweredTool) worn.getItem()).bitWorn(worn), "The bit should be worn out now");
+        var input = CraftingInput.of(2, 1, List.of(worn, new ItemStack(ModItems.DRILL_BIT.get())));
+        DrillBitRecipe bitRecipe = new DrillBitRecipe(CraftingBookCategory.EQUIPMENT);
+        helper.assertTrue(bitRecipe.matches(input, helper.getLevel()), "Drill + bit should be a recipe");
+        ItemStack fixed = bitRecipe.assemble(input, helper.getLevel().registryAccess());
+        helper.assertTrue(fixed.is(ModItems.COAL_DRILL.get()) && fixed.getDamageValue() == 0, "The new bit should be fresh: " + fixed);
+        helper.succeed();
+    }
+
+    /** One swing of a Fusion Chainsaw takes a whole tree (logs with leaves), but only one log of a leafless log pillar. */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void fusionChainsawFellsTreesOnly(GameTestHelper helper) {
+        BlockPos tree = new BlockPos(2, 2, 2);
+        BlockPos pillar = new BlockPos(6, 2, 6);
+        for (int y = 0; y < 5; y++) {
+            helper.setBlock(tree.above(y), Blocks.OAK_LOG);
+            helper.setBlock(pillar.above(y), Blocks.OAK_LOG);
+        }
+        helper.setBlock(tree.above(5), Blocks.OAK_LEAVES);
+        helper.setBlock(tree.above(4).east(), Blocks.OAK_LEAVES);
+        ServerPlayer player = toolPlayer(helper, charged(ModItems.FUSION_CHAINSAW.get()));
+        player.gameMode.destroyBlock(helper.absolutePos(tree));
+        player.gameMode.destroyBlock(helper.absolutePos(pillar));
+        for (int y = 0; y < 5; y++) {
+            helper.assertBlockPresent(Blocks.AIR, tree.above(y));
+        }
+        helper.assertBlockPresent(Blocks.AIR, pillar);
+        helper.assertBlockPresent(Blocks.OAK_LOG, pillar.above());
+        helper.assertTrue(itemsAround(helper, tree.above(2), Items.OAK_LOG) == 5, "The tree's 5 logs should drop");
+        helper.succeed();
+    }
+
+    /** Right-clicking a tree with the Singularity Chainsaw clears logs and leaves, plants a sapling and drops sticks. */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void singularityChainsawClearsAndReplants(GameTestHelper helper) {
+        BlockPos base = new BlockPos(4, 2, 4);
+        helper.setBlock(base.below(), Blocks.DIRT);
+        for (int y = 0; y < 4; y++) {
+            helper.setBlock(base.above(y), Blocks.OAK_LOG);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(base.above(3).offset(-1, 0, -1), base.above(4).offset(1, 0, 1))) {
+            if (helper.getBlockState(p.immutable()).isAir()) {
+                helper.setBlock(p.immutable(), Blocks.OAK_LEAVES);
+            }
+        }
+        ServerPlayer player = toolPlayer(helper, charged(ModItems.SINGULARITY_CHAINSAW.get()));
+        BlockPos clicked = helper.absolutePos(base.above());
+        player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(clicked), Direction.NORTH, clicked, false));
+        helper.assertBlockPresent(Blocks.OAK_SAPLING, base);
+        for (BlockPos p : BlockPos.betweenClosed(base.above().offset(-1, 0, -1), base.above(4).offset(1, 0, 1))) {
+            helper.assertBlockPresent(Blocks.AIR, p.immutable());
+        }
+        helper.assertTrue(itemsAround(helper, base, Items.STICK) > 0, "Clearing the leaves should give some sticks");
+        helper.assertTrue(itemsAround(helper, base.above(2), Items.OAK_LOG) == 4, "The 4 logs should drop");
+        helper.succeed();
+    }
+
+    /** Right-clicking an ore with the Singularity Drill takes the whole connected vein. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void singularityDrillVeinMines(GameTestHelper helper) {
+        List<BlockPos> vein = List.of(new BlockPos(1, 2, 1), new BlockPos(2, 2, 1), new BlockPos(2, 3, 2), new BlockPos(3, 2, 2), new BlockPos(3, 3, 3));
+        vein.forEach(p -> helper.setBlock(p, Blocks.IRON_ORE));
+        helper.setBlock(new BlockPos(0, 2, 4), Blocks.IRON_ORE); // not touching: stays
+        ServerPlayer player = toolPlayer(helper, charged(ModItems.SINGULARITY_DRILL.get()));
+        BlockPos clicked = helper.absolutePos(vein.get(0));
+        player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false));
+        vein.forEach(p -> helper.assertBlockPresent(Blocks.AIR, p));
+        helper.assertBlockPresent(Blocks.IRON_ORE, new BlockPos(0, 2, 4));
+        // the drops land on the player's head (raw iron, with Fortune III often more than one each)
+        int atPlayer = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(player.blockPosition()).inflate(1.5))
+                .stream().filter(e -> e.getItem().is(Items.RAW_IRON)).mapToInt(e -> e.getItem().getCount()).sum();
+        helper.assertTrue(atPlayer >= vein.size(), "The vein's raw iron should land on the player, found " + atPlayer);
+        helper.succeed();
+    }
+
+    /** Switched to 1x1, a Fusion Drill breaks only the block it hits. */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void drillSingleModeMinesOne(GameTestHelper helper) {
+        int z = 4;
+        for (int x = 3; x <= 5; x++) {
+            for (int y = 2; y <= 4; y++) {
+                helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+            }
+        }
+        ItemStack drill = charged(ModItems.FUSION_DRILL.get());
+        ServerPlayer player = toolPlayer(helper, drill);
+        DrillItem.switchMode(helper.getLevel(), player, player.getMainHandItem());
+        helper.assertFalse(((DrillItem) drill.getItem()).minesArea(player.getMainHandItem()), "It should be in 1x1 mode now");
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(4, 3, z)));
+        helper.assertBlockPresent(Blocks.AIR, new BlockPos(4, 3, z));
+        helper.assertBlockPresent(Blocks.STONE, new BlockPos(3, 3, z));
+        helper.assertBlockPresent(Blocks.STONE, new BlockPos(4, 4, z));
+        helper.succeed();
+    }
+
+    /** The paxel strips a log, makes a path on grass, and tills grass when sneaking. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void paxelStripsPathsAndTills(GameTestHelper helper) {
+        BlockPos log = new BlockPos(1, 2, 1);
+        BlockPos path = new BlockPos(2, 2, 3);
+        BlockPos field = new BlockPos(3, 2, 3);
+        helper.setBlock(log, Blocks.OAK_LOG);
+        helper.setBlock(path, Blocks.GRASS_BLOCK);
+        helper.setBlock(field, Blocks.GRASS_BLOCK);
+        ServerPlayer player = toolPlayer(helper, new ItemStack(ModItems.REACTOR_PLATING_TOOLS.paxel().get()));
+        for (BlockPos pos : List.of(log, path, field)) {
+            player.setShiftKeyDown(pos == field);
+            BlockPos abs = helper.absolutePos(pos);
+            player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(abs).add(0, 0.5, 0), Direction.UP, abs, false));
+        }
+        helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, log);
+        helper.assertBlockPresent(Blocks.DIRT_PATH, path);
+        helper.assertBlockPresent(Blocks.FARMLAND, field);
+        helper.succeed();
+    }
+
+    /** An Energy Battery fills a drill in its charge slot; upgrading the drill keeps the FE it held. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void batteryChargesDrillAndUpgradeKeepsFe(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.ENERGY_BATTERY.get());
+        EnergyBatteryBlockEntity battery = be(helper, pos, EnergyBatteryBlockEntity.class);
+        battery.setEnergy(100_000);
+        battery.getChargeSlot().setItem(0, new ItemStack(ModItems.ELECTRIC_DRILL.get()));
+        helper.runAfterDelay(10, () -> {
+            ItemStack drill = battery.getChargeSlot().getItem(0);
+            int stored = PoweredTool.energy(drill);
+            helper.assertTrue(stored > 0, "The battery should have charged the drill");
+            var recipes = helper.getLevel().getServer().getRecipeManager();
+            var holder = recipes.byKey(ComminutionCraft.id("plasma_drill"));
+            helper.assertTrue(holder.isPresent(), "The Plasma Drill upgrade recipe didn't load");
+            ItemStack plasma = new ItemStack(ModItems.PLASMA_CIRCUIT.get());
+            ItemStack gold = new ItemStack(Items.GOLD_INGOT);
+            var input = CraftingInput.of(3, 3, List.of(
+                    ItemStack.EMPTY, plasma, ItemStack.EMPTY, gold, drill, gold, ItemStack.EMPTY, new ItemStack(Items.DIAMOND), ItemStack.EMPTY));
+            var recipe = (CraftingRecipe) holder.get().value();
+            helper.assertTrue(recipe.matches(input, helper.getLevel()), "The upgrade recipe should match");
+            ItemStack upgraded = recipe.assemble(input, helper.getLevel().registryAccess());
+            helper.assertTrue(upgraded.is(ModItems.PLASMA_DRILL.get()) && PoweredTool.energy(upgraded) == stored,
+                    "The Plasma Drill should keep the " + stored + " FE, has " + PoweredTool.energy(upgraded));
+            helper.succeed();
+        });
+    }
+
+    /** A Reactor Plating pickaxe + a Singularity Shard in a smithing table (no template) make the Singularity Pickaxe. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void singularityToolsFromSmithing(GameTestHelper helper) {
+        var input = new SmithingRecipeInput(ItemStack.EMPTY, new ItemStack(ModItems.REACTOR_PLATING_TOOLS.pickaxe().get()),
+                new ItemStack(ModItems.SINGULARITY_SHARD.get()));
+        var match = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMITHING, input, helper.getLevel());
+        helper.assertTrue(match.isPresent(), "No smithing recipe for plating pickaxe + shard");
+        ItemStack result = match.get().value().assemble(input, helper.getLevel().registryAccess());
+        helper.assertTrue(result.is(ModItems.SINGULARITY_TOOLS.pickaxe().get()), "Should make a Singularity Pickaxe, made " + result);
+        helper.succeed();
+    }
+
     // ---- Helpers ----
+
+    /** A survival player at the test's north-west corner, facing north, holding {@code tool}. */
+    private static ServerPlayer toolPlayer(GameTestHelper helper, ItemStack tool) {
+        ServerPlayer player = serverPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        Vec3 at = helper.absoluteVec(new Vec3(0.5, 2.0, 0.5));
+        player.moveTo(at.x, at.y, at.z, 180, 0);
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        return player;
+    }
+
+    private static ItemStack charged(Item tool) {
+        ItemStack stack = new ItemStack(tool);
+        stack.set(ModDataComponents.STORED_ENERGY.get(), ((PoweredTool) tool).tier().capacity());
+        return stack;
+    }
+
+    private static int itemsAround(GameTestHelper helper, BlockPos pos, Item item) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                        new AABB(helper.absolutePos(pos)).inflate(3))
+                .stream().filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
 
     private static int smelted(ElectricMachineBlockEntity factory) {
         int count = 0;

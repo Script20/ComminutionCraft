@@ -1,0 +1,24 @@
+{
+  "type": "comminutioncraft:tool_upgrade",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "item": "comminutioncraft:plasma_chainsaw"
+    },
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "R": {
+      "item": "comminutioncraft:reactor_plating"
+    }
+  },
+  "pattern": [
+    "RFR",
+    "FDF",
+    "RFR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:fusion_chainsaw"
+  }
+}
