@@ -1,0 +1,59 @@
+package com.script.comminutioncraft.client.registry;
+
+import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.client.render.FluidTankRenderer;
+import com.script.comminutioncraft.client.render.TankItemRenderer;
+import com.script.comminutioncraft.common.registry.ModBlockEntities;
+import com.script.comminutioncraft.common.registry.ModFluids;
+import com.script.comminutioncraft.common.registry.ModItems;
+import java.util.function.Supplier;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.fluids.FluidType;
+
+/**
+ * Everything drawn by our own code: block entity renderers, our fluids' textures and the tank items' renderer.
+ * <p>PORT: the Containment Cell (5), Creative Fluid Tank and Item Pipe (7), Fusion Reactor core (4), black hole (6),
+ * Fennec Fox and wood renderers (7) and the 3D multiblock GUI renderer (8) come back with their stages.
+ */
+public final class ModRenderers {
+    private ModRenderers() {
+    }
+
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        // tanks draw their inner walls and contents
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_TANK.get(), context -> new FluidTankRenderer());
+    }
+
+    /**
+     * Our fluids' textures (they have no world blocks, but tanks, GUIs and JEI draw them), and the tank items, which draw
+     * the fluid they hold (wrench pickup). 26.1 does these with fluid models and a special item model renderer.
+     */
+    public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        fluid(event, "plasma", ModFluids.PLASMA_TYPE);
+        fluid(event, "hydrogen", ModFluids.HYDROGEN_TYPE);
+        fluid(event, "oxygen", ModFluids.OXYGEN_TYPE);
+        fluid(event, "deuterium", ModFluids.DEUTERIUM_TYPE);
+        fluid(event, "tritium", ModFluids.TRITIUM_TYPE);
+        fluid(event, "antimatter", ModFluids.ANTIMATTER_TYPE);
+        event.registerItem(TankItemRenderer.fluidTank(), ModItems.FLUID_TANK.get());
+    }
+
+    private static void fluid(RegisterClientExtensionsEvent event, String name, Supplier<FluidType> type) {
+        ResourceLocation still = ComminutionCraft.id("block/" + name + "_still");
+        ResourceLocation flowing = ComminutionCraft.id("block/" + name + "_flow");
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            @Override
+            public ResourceLocation getStillTexture() {
+                return still;
+            }
+
+            @Override
+            public ResourceLocation getFlowingTexture() {
+                return flowing;
+            }
+        }, type.get());
+    }
+}

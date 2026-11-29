@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "comminutioncraft:fluid_pipe"
+    },
+    "P": {
+      "item": "comminutioncraft:plasma_circuit"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "CPC",
+    "CCC"
+  ],
+  "result": {
+    "count": 8,
+    "id": "comminutioncraft:plasma_cable"
+  }
+}

@@ -22,7 +22,11 @@ public class EnergyBatteryScreen extends MachineScreen<EnergyBatteryMenu> {
         return new EnergyBatteryScreen(menu, inventory, title, Tier.ELECTRIC);
     }
 
-    // PORT (stages 3-6): plasma / fusion / antimatter / singularity factories (their Tier seams).
+    public static EnergyBatteryScreen plasma(EnergyBatteryMenu menu, Inventory inventory, Component title) {
+        return new EnergyBatteryScreen(menu, inventory, title, Tier.PLASMA);
+    }
+
+    // PORT (stages 4-6): fusion / antimatter / singularity factories (their Tier seams).
 
     @Override
     protected boolean isActive() {

@@ -2,12 +2,24 @@ package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.common.cable.CableConnection;
 import com.script.comminutioncraft.common.cable.CableEnergyHandler;
+import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
+import com.script.comminutioncraft.common.cable.FluidPipeBlock;
+import com.script.comminutioncraft.common.cable.PipeFluidHandler;
+import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
+import com.script.comminutioncraft.common.machine.FluidMachineBlockEntity;
+import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.OreWasherBlockEntity;
+import com.script.comminutioncraft.common.machine.PlasmaMachineBlockEntity;
+import java.util.List;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 
 /**
@@ -16,7 +28,7 @@ import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
  * configuration (default bottom = output, every other side = input); the generator takes fuel from any side.
  * Energy: FE machines accept it; generators give it on every side; batteries take it on Input faces and give it on Output
  * faces (none on None faces); cables on every side except ones cut with the wrench.
- * <p>PORT: tools (7), tiers 3-6, factories (7), ore miners (7), fluid/item pipes (3/7) and creative blocks (7) come back
+ * <p>PORT: tools (7), tiers 4-6, factories (7), ore miners (7), item pipes (7) and creative blocks (7) come back
  * with their stages (full list in {@code port/java/.../common/registry/ModCapabilities.java}).
  */
 public final class ModCapabilities {
@@ -26,6 +38,7 @@ public final class ModCapabilities {
     public static void register(RegisterCapabilitiesEvent event) {
         tier1(event);
         tier2(event);
+        tier3(event);
         conduits(event);
     }
 
@@ -41,8 +54,33 @@ public final class ModCapabilities {
         battery(event, ModBlockEntities.ENERGY_BATTERY.get());
     }
 
-    /** Cables store nothing: their handlers route straight to the network (not through a cut arm). */
+    /**
+     * Plasma machines, the tier-3 power chain (water generator: filters in, water out; electrolyser / plasma generator:
+     * FE in, fluids in and out by face; MHD generator: plasma in, FE out) and the Fluid Tank.
+     * PORT (stages 4/5): the Isotope Separator, Tritium Breeder and Annihilation Generator join the fluid machine list.
+     */
+    private static void tier3(RegisterCapabilitiesEvent event) {
+        processing(event, ModBlockEntities.PLASMA_GRANULATOR.get(), ModBlockEntities.PLASMA_SMELTER.get());
+        processing(event, ModBlockEntities.CIRCUIT_ASSEMBLER.get(), PlasmaMachineBlockEntity::getFluidHandler);
+        processing(event, ModBlockEntities.ORE_WASHER.get(), OreWasherBlockEntity::getFluidHandler);
+        battery(event, ModBlockEntities.PLASMA_ENERGY_BATTERY.get());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.ATMOSPHERIC_WATER_GENERATOR.get(), SidedInvWrapper::new);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.ATMOSPHERIC_WATER_GENERATOR.get(),
+                AtmosphericWaterGeneratorBlockEntity::getFluidHandler);
+        for (BlockEntityType<? extends FluidMachineBlockEntity> type : List.of(ModBlockEntities.ELECTROLYSER.get(),
+                ModBlockEntities.PLASMA_GENERATOR.get(), ModBlockEntities.MHD_GENERATOR.get())) {
+            event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type, (machine, side) -> machine.getEnergyHandler());
+            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, FluidMachineBlockEntity::getFluidHandler);
+        }
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.FLUID_TANK.get(), FluidTankBlockEntity::getFluidHandler);
+    }
+
+    /** Pipes and cables store nothing: their handlers route straight to the network (not through a cut arm). */
     private static void conduits(RegisterCapabilitiesEvent event) {
+        event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, blockEntity, side) ->
+                side != null && state.getValue(ConduitBlock.CONNECTIONS.get(side)) == CableConnection.DISABLED
+                        ? null : new PipeFluidHandler(level, pos, side, (FluidPipeBlock) state.getBlock()),
+                ModBlocks.FLUID_PIPE.get(), ModBlocks.PLASMA_CABLE.get());
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, blockEntity, side) ->
                 side != null && state.getValue(EnergyCableBlock.CONNECTIONS.get(side)) == CableConnection.DISABLED
                         ? null : new CableEnergyHandler(level, pos, side, ((EnergyCableBlock) state.getBlock()).getTransferRate()),
@@ -58,6 +96,13 @@ public final class ModCapabilities {
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, SidedInvWrapper::new);
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type, (machine, side) -> machine.getEnergyHandler());
         }
+    }
+
+    /** A processing machine with tanks (water, oxygen, plasma...) filled through its Input faces. */
+    private static <T extends ElectricMachineBlockEntity> void processing(RegisterCapabilitiesEvent event, BlockEntityType<T> type,
+                                                                          ICapabilityProvider<? super T, Direction, IFluidHandler> fluids) {
+        processing(event, type);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, fluids);
     }
 
     private static void battery(RegisterCapabilitiesEvent event, BlockEntityType<EnergyBatteryBlockEntity> type) {

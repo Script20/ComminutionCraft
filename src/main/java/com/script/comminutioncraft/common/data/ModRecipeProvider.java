@@ -1,10 +1,12 @@
 package com.script.comminutioncraft.common.data;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
 import com.script.comminutioncraft.common.recipe.TagBlastingRecipe;
 import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
+import com.script.comminutioncraft.common.recipe.WashingRecipe;
 import com.script.comminutioncraft.common.registry.ModItems;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -29,8 +31,8 @@ import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 
 /**
  * Crafting, machine and smelting recipes.
- * <p>PORT: washing, flotation, singularity and purifying recipes per metal (stages 3-6), the tier 3-6 machines, the
- * assembler and press recipes, factory kits, Soaryn Chest, stone, wood and tools come back with their stages (from
+ * <p>PORT: flotation, singularity and purifying recipes per metal (stages 4-6), the tier 4-6 machines, the later
+ * assembler and the press recipes, factory kits, Soaryn Chest, stone, wood and tools come back with their stages (from
  * {@code port/java/.../common/data/ModRecipeProvider.java}).
  */
 public class ModRecipeProvider extends RecipeProvider {
@@ -56,6 +58,14 @@ public class ModRecipeProvider extends RecipeProvider {
                     new GranulatingRecipe(Ingredient.of(metal.rawTag()), new ItemStack(metal.granulated().get(), 2)),
                     null);
             // washed ore -> 1 granulated ore, Electric and Plasma Granulators only (tier 2+); purified ore the same
+            // raw ore or ore block -> 3 washed ore (Ore Washer); ore blocks only count when some mod has them
+            out.accept(key("washing/raw_" + metal.name()),
+                    new WashingRecipe(Ingredient.of(metal.rawTag()), new ItemStack(metal.washed().get(), 3)),
+                    null);
+            out.withConditions(new NotCondition(new TagEmptyCondition(metal.oreTag()))).accept(key("washing/ore_" + metal.name()),
+                    new WashingRecipe(Ingredient.of(metal.oreTag()), new ItemStack(metal.washed().get(), 3)),
+                    null);
+            // PORT (stages 4-6): purifying, flotation (+ concentrate -> washed) and singularity recipes per metal.
             out.accept(key("granulating/washed_" + metal.name()),
                     new GranulatingRecipe(Ingredient.of(metal.washed().get()), new ItemStack(metal.granulated().get()), 2),
                     null);
@@ -149,6 +159,137 @@ public class ModRecipeProvider extends RecipeProvider {
         electricMachine(output, ModItems.ELECTRIC_GRANULATOR.get(), ModItems.COAL_GRANULATOR.get(), "has_coal_granulator");
         electricMachine(output, ModItems.ELECTRIC_SMELTER.get(), ModItems.COAL_SMELTER.get(), "has_coal_smelter");
 
+        // ---- Tier 3 ----
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PLASMA_GENERATOR.get())
+                .pattern("IGI")
+                .pattern("EXE")
+                .pattern("ICI")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .define('E', ModItems.ELECTRONIC_CIRCUIT.get())
+                .define('X', ModItems.ELECTRIC_GENERATOR.get())
+                .define('C', ProcessedMetal.commonItemTag("ingots/copper"))
+                .unlockedBy("has_electric_generator", has(ModItems.ELECTRIC_GENERATOR.get()))
+                .save(output, key("plasma_generator"));
+
+        // The power chain. Everything up to the plasma is buildable with Electronic Circuits (an Electric Generator
+        // powers it at first); the MHD Generator, which pays it back, needs Plasma Circuits.
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ATMOSPHERIC_WATER_GENERATOR.get())
+                .pattern("IGI")
+                .pattern("EBE")
+                .pattern("ICI")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .define('E', ModItems.ELECTRONIC_CIRCUIT.get())
+                .define('B', Items.BUCKET)
+                .define('C', ProcessedMetal.commonItemTag("ingots/copper"))
+                .unlockedBy("has_electronic_circuit", has(ModItems.ELECTRONIC_CIRCUIT.get()))
+                .save(output, key("atmospheric_water_generator"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ELECTROLYSER.get())
+                .pattern("IEI")
+                .pattern("CWC")
+                .pattern("IGI")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('E', ModItems.ELECTRONIC_CIRCUIT.get())
+                .define('C', ProcessedMetal.commonItemTag("ingots/copper"))
+                .define('W', Items.WATER_BUCKET)
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .unlockedBy("has_electronic_circuit", has(ModItems.ELECTRONIC_CIRCUIT.get()))
+                .save(output, key("electrolyser"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.MHD_GENERATOR.get())
+                .pattern("IPI")
+                .pattern("CXC")
+                .pattern("IPI")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('P', ModItems.PLASMA_CIRCUIT.get())
+                .define('C', ProcessedMetal.commonItemTag("storage_blocks/copper"))
+                .define('X', ModItems.ELECTRIC_GENERATOR.get())
+                .unlockedBy("has_plasma_circuit", has(ModItems.PLASMA_CIRCUIT.get()))
+                .save(output, key("mhd_generator"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CIRCUIT_ASSEMBLER.get())
+                .pattern("IPI")
+                .pattern("EXE")
+                .pattern("IGI")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('P', Items.PISTON)
+                .define('E', ModItems.ELECTRONIC_CIRCUIT.get())
+                .define('X', Items.CRAFTING_TABLE)
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .unlockedBy("has_plasma_generator", has(ModItems.PLASMA_GENERATOR.get()))
+                .save(output, key("circuit_assembler"));
+
+        // The Circuit Assembler makes Plasma Circuits, so it can't need one itself.
+        output.accept(key("assembling/plasma_circuit"),
+                new AssemblingRecipe(Ingredient.of(ModItems.ELECTRONIC_CIRCUIT.get()), new ItemStack(ModItems.PLASMA_CIRCUIT.get())),
+                null);
+        // PORT (stages 4-6): the assembler's Reactor Plating, Fusion / Antimatter / Singularity Circuit recipes.
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ORE_WASHER.get())
+                .pattern("IBI")
+                .pattern("PMP")
+                .pattern("III")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('B', Items.WATER_BUCKET)
+                .define('P', ModItems.PLASMA_CIRCUIT.get())
+                .define('M', ModItems.PLASMA_GRANULATOR.get())
+                .unlockedBy("has_plasma_granulator", has(ModItems.PLASMA_GRANULATOR.get()))
+                .save(output, key("ore_washer"));
+
+        plasmaMachine(output, ModItems.PLASMA_GRANULATOR.get(), ModItems.ELECTRIC_GRANULATOR.get());
+        plasmaMachine(output, ModItems.PLASMA_SMELTER.get(), ModItems.ELECTRIC_SMELTER.get());
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PLASMA_ENERGY_BATTERY.get())
+                .pattern("BPB")
+                .pattern("DXD")
+                .pattern("BPB")
+                .define('D', ModItems.ENERGY_BATTERY.get())
+                .define('P', ModItems.PLASMA_CIRCUIT.get())
+                .define('B', ProcessedMetal.commonItemTag("gems/diamond"))
+                .define('X', ProcessedMetal.commonItemTag("storage_blocks/redstone"))
+                .unlockedBy("has_plasma_circuit", has(ModItems.PLASMA_CIRCUIT.get()))
+                .save(output, key("plasma_energy_battery"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PLASMA_CABLE.get(), 8)
+                .pattern("CCC")
+                .pattern("CPC")
+                .pattern("CCC")
+                .define('C', ModItems.FLUID_PIPE.get())
+                .define('P', ModItems.PLASMA_CIRCUIT.get())
+                .unlockedBy("has_plasma_circuit", has(ModItems.PLASMA_CIRCUIT.get()))
+                .save(output, key("plasma_cable"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.AIR_FILTER.get())
+                .pattern(" P ")
+                .pattern("PCP")
+                .pattern(" P ")
+                .define('P', Items.PAPER)
+                .define('C', Items.CHARCOAL)
+                .unlockedBy("has_charcoal", has(Items.CHARCOAL))
+                .save(output, key("air_filter"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.FLUID_PIPE.get(), 8)
+                .pattern("III")
+                .pattern("GGG")
+                .pattern("III")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .unlockedBy("has_plasma_generator", has(ModItems.PLASMA_GENERATOR.get()))
+                .save(output, key("fluid_pipe"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.FLUID_TANK.get())
+                .pattern("IGI")
+                .pattern("GBG")
+                .pattern("IGI")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .define('B', Items.BUCKET)
+                .unlockedBy("has_bucket", has(Items.BUCKET))
+                .save(output, key("fluid_tank"));
+
         // ---- Parts and tools ----
 
         upgrade(output, ModItems.SPEED_UPGRADE.get(), Items.SUGAR, "speed_upgrade");
@@ -183,6 +324,20 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('M', coalMachine)
                 .define('R', ProcessedMetal.commonItemTag("dusts/redstone"))
                 .unlockedBy(criterion, has(coalMachine))
+                .save(output, key(BuiltInRegistries.ITEM.getKey(result).getPath()));
+    }
+
+    /** IPI / GMG / IPI: iron, Plasma Circuits, gold, the electric machine. */
+    private static void plasmaMachine(RecipeOutput output, Item result, Item electricMachine) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result)
+                .pattern("IPI")
+                .pattern("GMG")
+                .pattern("IPI")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('P', ModItems.PLASMA_CIRCUIT.get())
+                .define('G', ProcessedMetal.commonItemTag("ingots/gold"))
+                .define('M', electricMachine)
+                .unlockedBy("has_plasma_circuit", has(ModItems.PLASMA_CIRCUIT.get()))
                 .save(output, key(BuiltInRegistries.ITEM.getKey(result).getPath()));
     }
 

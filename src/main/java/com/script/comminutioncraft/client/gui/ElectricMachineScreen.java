@@ -17,7 +17,15 @@ public class ElectricMachineScreen extends MachineScreen<ElectricMachineMenu> {
         super(menu, inventory, title, texture, tier);
     }
 
-    // PORT (stages 3/5): plasmaGranulator / plasmaSmelter / antimatterGranulator / antimatterSmelter.
+    public static ElectricMachineScreen plasmaGranulator(ElectricMachineMenu menu, Inventory inventory, Component title) {
+        return new ElectricMachineScreen(menu, inventory, title, ComminutionCraft.id("textures/gui/container/plasma_granulator.png"), Tier.PLASMA);
+    }
+
+    public static ElectricMachineScreen plasmaSmelter(ElectricMachineMenu menu, Inventory inventory, Component title) {
+        return new ElectricMachineScreen(menu, inventory, title, ComminutionCraft.id("textures/gui/container/plasma_smelter.png"), Tier.PLASMA);
+    }
+
+    // PORT (stage 5): antimatterGranulator / antimatterSmelter.
 
     public static ElectricMachineScreen granulator(ElectricMachineMenu menu, Inventory inventory, Component title) {
         return new ElectricMachineScreen(menu, inventory, title, ComminutionCraft.id("textures/gui/container/electric_granulator.png"));

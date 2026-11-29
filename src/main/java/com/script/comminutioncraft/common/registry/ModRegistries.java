@@ -6,7 +6,7 @@ import net.neoforged.bus.api.IEventBus;
 
 /**
  * Everything the mod registers on the mod event bus: the deferred registers and the registration events.
- * <p>PORT: fluids, entities, sounds, triggers, data maps, chunk tickets, the fox and the woods come back with their stages (full list in
+ * <p>PORT: entities, sounds, triggers, data maps, chunk tickets, the fox and the woods come back with their stages (full list in
  * {@code port/java/.../common/registry/ModRegistries.java}).
  */
 public final class ModRegistries {
@@ -14,6 +14,8 @@ public final class ModRegistries {
     }
 
     public static void register(IEventBus modEventBus) {
+        ModFluids.FLUID_TYPES.register(modEventBus);
+        ModFluids.FLUIDS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);

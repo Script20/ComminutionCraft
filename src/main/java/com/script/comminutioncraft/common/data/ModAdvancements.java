@@ -26,7 +26,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
  * one tree per tier for the ore processing progression; a Special Parts tree (circuits, Reactor Plating, Fusion Fuel
  * Pellet, Singularity Shard). Most are "have the item"; the machine moments use MachineEventTrigger. Titles
  * and descriptions are lang keys ({@link #LANG}, written by ModLanguageProvider).
- * <p>PORT: the tier 3-6 trees, the rest of Special Parts and the machine-event ones (MachineEventTrigger, stages 4-6)
+ * <p>PORT: the tier 4-6 trees, the rest of Special Parts and the machine-event ones (MachineEventTrigger, stages 4-6)
  * come back with their stages (from {@code port/java/.../common/data/ModAdvancements.java}).
  */
 public class ModAdvancements implements AdvancementProvider.AdvancementGenerator {
@@ -67,11 +67,23 @@ public class ModAdvancements implements AdvancementProvider.AdvancementGenerator
         item(electricGranulator, "electric_smelter", ModItems.ELECTRIC_SMELTER.get(), "Current Events", "Build an Electric Smelter");
         item(generator, "energy_battery", ModItems.ENERGY_BATTERY.get(), "Charged Up", "Build an Energy Battery");
 
-        // PORT (stages 3-6): the Plasma, Fusion, Antimatter and Singularity trees.
+        // Tier 3 - Plasma
+        AdvancementHolder water = item(root, "atmospheric_water_generator", ModItems.ATMOSPHERIC_WATER_GENERATOR.get(), "Out of Thin Air", "Build an Atmospheric Water Generator");
+        AdvancementHolder electrolyser = item(water, "electrolyser", ModItems.ELECTROLYSER.get(), "Split Decision", "Build an Electrolyser");
+        AdvancementHolder plasmaGenerator = item(electrolyser, "plasma_generator", ModItems.PLASMA_GENERATOR.get(), "The Fourth State", "Build a Plasma Generator");
+        item(plasmaGenerator, "mhd_generator", ModItems.MHD_GENERATOR.get(), "Plasma Power", "Build an MHD Generator");
+        AdvancementHolder washer = item(plasmaGenerator, "ore_washer", ModItems.ORE_WASHER.get(), "Squeaky Clean", "Build an Ore Washer");
+        AdvancementHolder washed = any(washer, "triple_threat", ModItems.WASHED_IRON.get(), AdvancementType.GOAL,
+                "Triple Threat", "Wash raw ore into three", ProcessedMetal::washed);
+        AdvancementHolder plasmaGranulator = item(washed, "plasma_granulator", ModItems.PLASMA_GRANULATOR.get(), "Finer Grit", "Build a Plasma Granulator");
+        item(plasmaGranulator, "plasma_smelter", ModItems.PLASMA_SMELTER.get(), "White Hot", "Build a Plasma Smelter");
+
+        // PORT (stages 4-6): the Fusion, Antimatter and Singularity trees.
 
         // Special parts
-        item(root, "electronic_circuit", ModItems.ELECTRONIC_CIRCUIT.get(), "Circuitry", "Craft an Electronic Circuit");
-        // PORT (stages 3-6): plasma -> fusion -> antimatter -> singularity circuits, the shard, plating and the pellet.
+        AdvancementHolder electronic = item(root, "electronic_circuit", ModItems.ELECTRONIC_CIRCUIT.get(), "Circuitry", "Craft an Electronic Circuit");
+        item(electronic, "plasma_circuit", ModItems.PLASMA_CIRCUIT.get(), "Plasma-Forged", "Assemble a Plasma Circuit");
+        // PORT (stages 4-6): fusion -> antimatter -> singularity circuits, the shard, plating and the pellet.
     }
 
     // ---- helpers ----

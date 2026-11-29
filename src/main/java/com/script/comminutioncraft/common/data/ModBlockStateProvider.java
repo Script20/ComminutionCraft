@@ -40,6 +40,29 @@ public class ModBlockStateProvider extends BlockStateProvider {
         furnace(ModBlocks.ELECTRIC_GENERATOR.get());
         energyBattery(ModBlocks.ENERGY_BATTERY.get());
         conduit(ModBlocks.ENERGY_CABLE.get());
+
+        // Tier 3
+        furnace(ModBlocks.PLASMA_GENERATOR.get());
+        furnace(ModBlocks.ATMOSPHERIC_WATER_GENERATOR.get());
+        furnace(ModBlocks.ELECTROLYSER.get());
+        furnace(ModBlocks.MHD_GENERATOR.get());
+        furnace(ModBlocks.PLASMA_GRANULATOR.get());
+        furnace(ModBlocks.PLASMA_SMELTER.get());
+        furnace(ModBlocks.CIRCUIT_ASSEMBLER.get());
+        furnace(ModBlocks.ORE_WASHER.get());
+        energyBattery(ModBlocks.PLASMA_ENERGY_BATTERY.get());
+        conduit(ModBlocks.PLASMA_CABLE.get());
+        conduit(ModBlocks.FLUID_PIPE.get());
+        tank(ModBlocks.FLUID_TANK.get());
+    }
+
+    /**
+     * A tank: a column with see-through windows (rendered cutout; 26.1 finds that from the texture itself), the same in every
+     * state; the contents and inner walls are FluidTankRenderer. Its item model is ModItemModelProvider's (a BEWLR).
+     */
+    private void tank(Block tank) {
+        String name = name(tank);
+        simpleBlock(tank, models().cubeColumn(name, texture(tank, "_side"), texture(tank, "_top")).renderType("cutout"));
     }
 
     private static String name(Block block) {

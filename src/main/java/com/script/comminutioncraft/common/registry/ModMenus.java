@@ -1,17 +1,24 @@
 package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorMenu;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorMenu;
 import com.script.comminutioncraft.common.machine.ElectricMachineMenu;
+import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryMenu;
+import com.script.comminutioncraft.common.machine.FluidMachineMenu;
 import com.script.comminutioncraft.common.machine.FuelMachineMenu;
+import com.script.comminutioncraft.common.machine.MhdGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.OreWasherMenu;
+import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.PlasmaMachineMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stage 2 has tiers 1-2; the rest come back with their stages. */
+/** PORT: stages 2-3 have tiers 1-3; the rest come back with their stages. */
 public final class ModMenus {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ComminutionCraft.MODID);
 
@@ -32,6 +39,37 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<EnergyBatteryMenu>> ENERGY_BATTERY =
             MENUS.register("energy_battery", () -> new MenuType<>(EnergyBatteryMenu::client, FeatureFlags.VANILLA_SET));
+
+    // Tier 3
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidMachineMenu>> PLASMA_GENERATOR = MENUS.register("plasma_generator",
+            () -> new MenuType<>((id, inventory) -> FluidMachineMenu.client(ModMenus.PLASMA_GENERATOR.get(), id, inventory,
+                    PlasmaGeneratorBlockEntity.TANK_COUNT), FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<AtmosphericWaterGeneratorMenu>> ATMOSPHERIC_WATER_GENERATOR =
+            MENUS.register("atmospheric_water_generator", () -> new MenuType<>(AtmosphericWaterGeneratorMenu::client, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidMachineMenu>> ELECTROLYSER = MENUS.register("electrolyser",
+            () -> new MenuType<>((id, inventory) -> FluidMachineMenu.client(ModMenus.ELECTROLYSER.get(), id, inventory,
+                    ElectrolyserBlockEntity.TANK_COUNT), FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidMachineMenu>> MHD_GENERATOR = MENUS.register("mhd_generator",
+            () -> new MenuType<>((id, inventory) -> FluidMachineMenu.client(ModMenus.MHD_GENERATOR.get(), id, inventory,
+                    MhdGeneratorBlockEntity.TANK_COUNT), FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ElectricMachineMenu>> PLASMA_GRANULATOR =
+            MENUS.register("plasma_granulator", () -> new MenuType<>(ElectricMachineMenu::clientPlasmaGranulator, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ElectricMachineMenu>> PLASMA_SMELTER =
+            MENUS.register("plasma_smelter", () -> new MenuType<>(ElectricMachineMenu::clientPlasmaSmelter, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnergyBatteryMenu>> PLASMA_ENERGY_BATTERY =
+            MENUS.register("plasma_energy_battery", () -> new MenuType<>(EnergyBatteryMenu::clientPlasma, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<PlasmaMachineMenu>> CIRCUIT_ASSEMBLER =
+            MENUS.register("circuit_assembler", () -> new MenuType<>(PlasmaMachineMenu::clientAssembler, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<OreWasherMenu>> ORE_WASHER =
+            MENUS.register("ore_washer", () -> new MenuType<>(OreWasherMenu::client, FeatureFlags.VANILLA_SET));
 
     private ModMenus() {}
 }

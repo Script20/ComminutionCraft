@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:gems/diamond"
+    },
+    "D": {
+      "item": "comminutioncraft:energy_battery"
+    },
+    "P": {
+      "item": "comminutioncraft:plasma_circuit"
+    },
+    "X": {
+      "tag": "c:storage_blocks/redstone"
+    }
+  },
+  "pattern": [
+    "BPB",
+    "DXD",
+    "BPB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:plasma_energy_battery"
+  }
+}

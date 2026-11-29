@@ -49,8 +49,10 @@ import org.jetbrains.annotations.Nullable;
 public class EnergyBatteryBlockEntity extends BlockEntity implements TickingMachine, ControllableMachine, MenuProvider, BlockRemoval {
     public static final ConfigInt CAPACITY = MachineConfig.ENERGY_BATTERY_CAPACITY;
     public static final ConfigInt TRANSFER_RATE = MachineConfig.ENERGY_BATTERY_TRANSFER_RATE;
-    // PORT (stages 3-6): the Plasma / Fusion / Antimatter / Singularity batteries are factories here
-    // (EnergyBatteryBlockEntity::plasma ... ::singularity with their own block entity + menu types).
+    public static final ConfigInt PLASMA_CAPACITY = MachineConfig.PLASMA_ENERGY_BATTERY_CAPACITY;
+    public static final ConfigInt PLASMA_TRANSFER_RATE = MachineConfig.PLASMA_ENERGY_BATTERY_TRANSFER_RATE;
+    // PORT (stages 4-6): the Fusion / Antimatter / Singularity batteries are factories here too
+    // (EnergyBatteryBlockEntity::fusion ... ::singularity with their own block entity + menu types).
     /** Charge cells on the front texture (blockstate {@code charge} 0..CELLS). */
     public static final int CELLS = 6;
 
@@ -128,6 +130,12 @@ public class EnergyBatteryBlockEntity extends BlockEntity implements TickingMach
     /** Tier 2 Energy Battery. */
     public EnergyBatteryBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.ENERGY_BATTERY.get(), ModMenus.ENERGY_BATTERY.get(), pos, state, CAPACITY.get(), TRANSFER_RATE.get());
+    }
+
+    /** Tier 3 Plasma Energy Battery. */
+    public static EnergyBatteryBlockEntity plasma(BlockPos pos, BlockState state) {
+        return new EnergyBatteryBlockEntity(ModBlockEntities.PLASMA_ENERGY_BATTERY.get(), ModMenus.PLASMA_ENERGY_BATTERY.get(),
+                pos, state, PLASMA_CAPACITY.get(), PLASMA_TRANSFER_RATE.get());
     }
 
     private EnergyBatteryBlockEntity(BlockEntityType<?> type, MenuType<EnergyBatteryMenu> menuType, BlockPos pos,

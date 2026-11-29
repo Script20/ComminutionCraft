@@ -30,6 +30,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.ENERGY_CABLE.get(), "Energy Cable");
         add(ModBlocks.ENERGY_BATTERY.get(), "Energy Battery");
         add(ModItems.ELECTRONIC_CIRCUIT.get(), "Electronic Circuit");
+        add(ModBlocks.PLASMA_GENERATOR.get(), "Plasma Generator");
+        add(ModBlocks.ATMOSPHERIC_WATER_GENERATOR.get(), "Atmospheric Water Generator");
+        add(ModBlocks.ELECTROLYSER.get(), "Electrolyser");
+        add(ModBlocks.MHD_GENERATOR.get(), "MHD Generator");
         add("gui.comminutioncraft.creative_chest.empty", "No item picked");
         add("gui.comminutioncraft.creative_chest.hint", "Click with an item, or drag one from JEI");
         add("gui.comminutioncraft.creative_chest.endless", "Endless %s");
@@ -172,6 +176,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.comminutioncraft.fluid_rate", "%s mB/t");
         add("config.jade.plugin_comminutioncraft.water_generator", "Comminution Craft water generator");
         add("jade.comminutioncraft.water_generator", "Intake %s/6 · Humidity %s%% · %s mB/t");
+        add(ModBlocks.FLUID_PIPE.get(), "Fluid Pipe");
         add("gui.comminutioncraft.item_pipe.title", "%s - %s");
         add("gui.comminutioncraft.direction.north", "North");
         add("gui.comminutioncraft.direction.south", "South");
@@ -206,6 +211,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("tooltip.comminutioncraft.item_pipe", "Moves items; wrench a side touching a block to Extract to pull from it");
         add("tooltip.comminutioncraft.item_pipe_circuit", "A %s in a side's GUI unlocks its filter and round robin");
         add("tooltip.comminutioncraft.fusion_item_pipe", "Moves items instantly; wrench a side touching a block to Extract to pull from it");
+        add(ModBlocks.FLUID_TANK.get(), "Fluid Tank");
         add("container.comminutioncraft.soaryn_chest", "Soaryn Chest");
         add("tooltip.comminutioncraft.soaryn_chest", "Takes your inventory when placed");
         add("tooltip.comminutioncraft.soaryn_chest_hotbar", "Hotbar too (config)");
@@ -232,6 +238,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 "If on (and Patchouli is installed), every player gets the guide book the first time they join.");
         add("comminutioncraft.configuration.includeHotbar.tooltip",
                 "If on, placing a Soaryn Chest also takes your hotbar, not just the main inventory.");
+        add(ModItems.AIR_FILTER.get(), "Air Filter");
         add(ModItems.TINY_COAL.get(), "Tiny Coal");
         add("tooltip.comminutioncraft.ore_hammer", "Ores drop 2 granulated ore for each raw ore");
         add("tooltip.comminutioncraft.drill_bit", "Fits a Coal Drill: craft them together to replace a worn bit");
@@ -247,7 +254,13 @@ public class ModLanguageProvider extends LanguageProvider {
         add("tooltip.comminutioncraft.ability.vein", "Right-click an ore to mine the whole vein");
         add("tooltip.comminutioncraft.ability.fell", "Fells a whole tree in one swing");
         add("tooltip.comminutioncraft.ability.clear", "Right-click a tree to clear it, leaves too, and replant it");
+        add(ModBlocks.PLASMA_GRANULATOR.get(), "Plasma Granulator");
+        add(ModBlocks.PLASMA_SMELTER.get(), "Plasma Smelter");
+        add(ModBlocks.PLASMA_ENERGY_BATTERY.get(), "Plasma Energy Battery");
+        add(ModBlocks.PLASMA_CABLE.get(), "Plasma Cable");
         add(ModItems.PLASMA_CIRCUIT.get(), "Plasma Circuit");
+        add(ModBlocks.CIRCUIT_ASSEMBLER.get(), "Circuit Assembler");
+        add(ModBlocks.ORE_WASHER.get(), "Ore Washer");
         add("gui.comminutioncraft.water", "Water: %s / %s mB");
         add("fluid_type.comminutioncraft.plasma", "Plasma");
 

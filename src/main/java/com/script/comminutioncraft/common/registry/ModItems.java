@@ -3,13 +3,14 @@ package com.script.comminutioncraft.common.registry;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.item.EnergyBatteryItem;
 import com.script.comminutioncraft.common.item.WrenchItem;
+import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stage 2 has the plain items, the wrench and the tier 1-2 block items; tools and the rest come back with their stages. */
+/** PORT: stages 2-3 have the plain items, the wrench and the tier 1-3 block items; tools and the rest come back with their stages. */
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ComminutionCraft.MODID);
 
@@ -94,6 +95,25 @@ public final class ModItems {
             properties -> new EnergyBatteryItem(ModBlocks.ENERGY_BATTERY.get(), properties, EnergyBatteryBlockEntity.CAPACITY, 0x40C4FF),
             new Item.Properties());
     public static final DeferredItem<BlockItem> ENERGY_CABLE = ITEMS.registerSimpleBlockItem("energy_cable", ModBlocks.ENERGY_CABLE);
+    // Tier 3
+    public static final DeferredItem<BlockItem> ATMOSPHERIC_WATER_GENERATOR =
+            ITEMS.registerSimpleBlockItem("atmospheric_water_generator", ModBlocks.ATMOSPHERIC_WATER_GENERATOR);
+    public static final DeferredItem<BlockItem> ELECTROLYSER = ITEMS.registerSimpleBlockItem("electrolyser", ModBlocks.ELECTROLYSER);
+    public static final DeferredItem<BlockItem> PLASMA_GENERATOR = ITEMS.registerSimpleBlockItem("plasma_generator", ModBlocks.PLASMA_GENERATOR);
+    public static final DeferredItem<BlockItem> MHD_GENERATOR = ITEMS.registerSimpleBlockItem("mhd_generator", ModBlocks.MHD_GENERATOR);
+    public static final DeferredItem<BlockItem> PLASMA_GRANULATOR = ITEMS.registerSimpleBlockItem("plasma_granulator", ModBlocks.PLASMA_GRANULATOR);
+    public static final DeferredItem<BlockItem> PLASMA_SMELTER = ITEMS.registerSimpleBlockItem("plasma_smelter", ModBlocks.PLASMA_SMELTER);
+    public static final DeferredItem<EnergyBatteryItem> PLASMA_ENERGY_BATTERY = ITEMS.registerItem("plasma_energy_battery",
+            properties -> new EnergyBatteryItem(ModBlocks.PLASMA_ENERGY_BATTERY.get(), properties, EnergyBatteryBlockEntity.PLASMA_CAPACITY, 0xFF50D2),
+            new Item.Properties());
+    public static final DeferredItem<BlockItem> CIRCUIT_ASSEMBLER = ITEMS.registerSimpleBlockItem("circuit_assembler", ModBlocks.CIRCUIT_ASSEMBLER);
+    public static final DeferredItem<BlockItem> ORE_WASHER = ITEMS.registerSimpleBlockItem("ore_washer", ModBlocks.ORE_WASHER);
+    public static final DeferredItem<BlockItem> PLASMA_CABLE = ITEMS.registerSimpleBlockItem("plasma_cable", ModBlocks.PLASMA_CABLE);
+    public static final DeferredItem<BlockItem> FLUID_PIPE = ITEMS.registerSimpleBlockItem("fluid_pipe", ModBlocks.FLUID_PIPE);
+    public static final DeferredItem<BlockItem> FLUID_TANK = ITEMS.registerSimpleBlockItem("fluid_tank", ModBlocks.FLUID_TANK);
+    /** Wears 1 per {@code waterPerFilterWear} mB of water it helps make (AtmosphericWaterGeneratorBlockEntity). */
+    public static final DeferredItem<Item> AIR_FILTER = ITEMS.registerSimpleItem("air_filter",
+            new Item.Properties().durability(AtmosphericWaterGeneratorBlockEntity.FILTER_DURABILITY));
 
     // Tools
     public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem("wrench", WrenchItem::new, new Item.Properties().stacksTo(1));

@@ -12,7 +12,7 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 /**
  * Registered from the common entrypoint; runs with the "data" run config (./gradlew runData).
- * <p>PORT: worldgen (7), damage type tags (6), fluid tags (3) and sounds (6) come back with their stages.
+ * <p>PORT: worldgen (7), damage type tags (6) and sounds (6) come back with their stages.
  */
 public final class ModDataGenerators {
     public static void gatherData(GatherDataEvent event) {
@@ -24,6 +24,7 @@ public final class ModDataGenerators {
         generator.addProvider(event.includeServer(), new ModRecipeProvider(output, registries));
         BlockTagsProvider blockTags = generator.addProvider(event.includeServer(), new ModBlockTagsProvider(output, registries, files));
         generator.addProvider(event.includeServer(), new ModItemTagsProvider(output, registries, blockTags.contentsGetter(), files));
+        generator.addProvider(event.includeServer(), new ModFluidTagsProvider(output, registries, files));
         generator.addProvider(event.includeServer(), new ModLootTableProvider(output, registries));
         generator.addProvider(event.includeServer(), new ModDataMapProvider(output, registries));
         generator.addProvider(event.includeServer(), new AdvancementProvider(output, registries, files, List.of(new ModAdvancements())));

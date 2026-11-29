@@ -4,8 +4,10 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.item.WrenchMode;
 import com.script.comminutioncraft.common.registry.ModItems;
+import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
@@ -13,7 +15,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /**
  * Plain items (flat, one texture each) and the wrench. Block items' models come from {@link ModBlockStateProvider}.
- * <p>PORT: tools (7), Air Filter (3), factory kits (7), boats / spawn egg (7) and the tank items (3) come back with
+ * <p>PORT: tools (7), factory kits (7), boats / spawn egg (7) and the Containment Cell item (5) come back with
  * their stages.
  */
 public class ModItemModelProvider extends ItemModelProvider {
@@ -27,7 +29,8 @@ public class ModItemModelProvider extends ItemModelProvider {
                 ModItems.ELECTRONIC_CIRCUIT.get(), ModItems.PLASMA_CIRCUIT.get(), ModItems.FUSION_CIRCUIT.get(),
                 ModItems.ANTIMATTER_CIRCUIT.get(), ModItems.SINGULARITY_CIRCUIT.get(), ModItems.SINGULARITY_SHARD.get(),
                 ModItems.SPEED_UPGRADE.get(), ModItems.ENERGY_UPGRADE.get(), ModItems.GAS_UPGRADE.get(), ModItems.LIQUID_UPGRADE.get(),
-                ModItems.REACTOR_PLATING.get(), ModItems.FUSION_FUEL_PELLET.get(), ModItems.TINY_COAL.get()}) {
+                ModItems.REACTOR_PLATING.get(), ModItems.FUSION_FUEL_PELLET.get(), ModItems.TINY_COAL.get(),
+                ModItems.AIR_FILTER.get()}) {
             basicItem(item);
         }
         for (ProcessedMetal metal : ProcessedMetal.ALL) {
@@ -37,6 +40,25 @@ public class ModItemModelProvider extends ItemModelProvider {
             basicItem(metal.purified().get());
         }
         wrench();
+        tankItem("fluid_tank");
+    }
+
+    /**
+     * A tank item drawn by TankItemRenderer (block model + inner walls + the fluid it holds): parent builtin/entity, with
+     * the display transforms of minecraft:block/block (26.1: a composite item model with a special renderer).
+     */
+    private void tankItem(String name) {
+        // builtin/entity is built in, not a file the existing-file check could find
+        ItemModelBuilder builder = getBuilder(name).parent(new ModelFile.UncheckedModelFile("builtin/entity"))
+                .guiLight(BlockModel.GuiLight.SIDE);
+        builder.transforms()
+                .transform(ItemDisplayContext.GUI).rotation(30, 225, 0).scale(0.625F).end()
+                .transform(ItemDisplayContext.GROUND).translation(0, 3, 0).scale(0.25F).end()
+                .transform(ItemDisplayContext.FIXED).scale(0.5F).end()
+                .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).rotation(75, 45, 0).translation(0, 2.5F, 0).scale(0.375F).end()
+                .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(0, 45, 0).scale(0.4F).end()
+                .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).rotation(0, 225, 0).scale(0.4F).end()
+                .end();
     }
 
     private ItemModelBuilder handheld(String name) {

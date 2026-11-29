@@ -25,6 +25,18 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.ELECTRIC_SMELTER.get())
                 .add(ModBlocks.ELECTRIC_GENERATOR.get())
                 .add(ModBlocks.ENERGY_BATTERY.get())
-                .add(ModBlocks.ENERGY_CABLE.get());
+                .add(ModBlocks.ENERGY_CABLE.get())
+                .add(ModBlocks.PLASMA_GENERATOR.get())
+                .add(ModBlocks.ATMOSPHERIC_WATER_GENERATOR.get())
+                .add(ModBlocks.ELECTROLYSER.get())
+                .add(ModBlocks.MHD_GENERATOR.get())
+                .add(ModBlocks.PLASMA_GRANULATOR.get())
+                .add(ModBlocks.PLASMA_SMELTER.get())
+                .add(ModBlocks.CIRCUIT_ASSEMBLER.get())
+                .add(ModBlocks.ORE_WASHER.get())
+                .add(ModBlocks.PLASMA_ENERGY_BATTERY.get())
+                .add(ModBlocks.PLASMA_CABLE.get())
+                .add(ModBlocks.FLUID_PIPE.get())
+                .add(ModBlocks.FLUID_TANK.get());
     }
 }

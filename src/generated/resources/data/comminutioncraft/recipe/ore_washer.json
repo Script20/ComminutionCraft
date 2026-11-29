@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:water_bucket"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "M": {
+      "item": "comminutioncraft:plasma_granulator"
+    },
+    "P": {
+      "item": "comminutioncraft:plasma_circuit"
+    }
+  },
+  "pattern": [
+    "IBI",
+    "PMP",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:ore_washer"
+  }
+}

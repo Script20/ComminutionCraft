@@ -1,11 +1,15 @@
 package com.script.comminutioncraft.client;
 
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
+import com.script.comminutioncraft.common.cable.FluidPipeBlock;
 import com.script.comminutioncraft.common.item.EnergyBatteryItem;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.item.WrenchMode;
+import com.script.comminutioncraft.common.machine.FluidTankBlock;
+import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
 import com.script.comminutioncraft.common.registry.ModDataComponents;
+import com.script.comminutioncraft.common.registry.ModFluids;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -15,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
@@ -63,10 +68,23 @@ public final class ModTooltips {
         SimpleFluidContent fluid = stack.get(ModDataComponents.STORED_FLUID.get());
         FluidStack contents = fluid == null ? FluidStack.EMPTY : fluid.copy();
 
-        // PORT: ore miners, factories (7), item/fluid pipes (3/7), tanks (3), creative blocks (7), Soaryn Chest (7),
-        // accelerator / horizon ports (5/6) add their lines here.
+        // PORT: ore miners, factories (7), item pipes (7), creative blocks (7), Soaryn Chest (7), accelerator / horizon
+        // ports (5/6) and the Containment Cell (5) add their lines here.
         if (block instanceof EnergyCableBlock cable) {
             lines.add(gray("tooltip.comminutioncraft.cable_rate", number(cable.getTransferRate())));
+        } else if (block instanceof FluidPipeBlock pipe) {
+            lines.add(gray("tooltip.comminutioncraft.pipe_rate", number(pipe.getTransferRate())));
+            if (pipe.carries(new FluidStack(ModFluids.ANTIMATTER.get(), 1))) {
+                lines.add(Component.translatable("tooltip.comminutioncraft.antimatter_only").withStyle(ChatFormatting.WHITE));
+            } else if (!pipe.carries(new FluidStack(Fluids.WATER, 1))) {
+                lines.add(Component.translatable("tooltip.comminutioncraft.plasma_only").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+        } else if (block instanceof FluidTankBlock) {
+            String capacity = number(FluidTankBlockEntity.CAPACITY.get());
+            lines.add(contents.isEmpty()
+                    ? gray("tooltip.comminutioncraft.tank_amount", "0", capacity)
+                    : gray("tooltip.comminutioncraft.tank_amount_fluid", contents.getHoverName(), number(contents.getAmount()), capacity));
+            contents = FluidStack.EMPTY;  // shown already
         }
 
         Integer energy = stack.get(ModDataComponents.STORED_ENERGY.get());

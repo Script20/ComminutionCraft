@@ -5,18 +5,26 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.CableConnection;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
+import com.script.comminutioncraft.common.cable.FluidPipeBlock;
 import com.script.comminutioncraft.common.config.MachineConfig;
 import com.script.comminutioncraft.common.data.ProcessedMetal;
 import com.script.comminutioncraft.common.energy.MachineEnergyStorage;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.item.WrenchMode;
+import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlockEntity;
+import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
+import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FuelMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.MachineBlock;
+import com.script.comminutioncraft.common.machine.MhdGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.OreWasherBlockEntity;
+import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.PlasmaMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.control.ControllableMenu;
 import com.script.comminutioncraft.common.machine.control.MachineControls;
 import com.script.comminutioncraft.common.machine.control.RedstoneMode;
@@ -27,12 +35,14 @@ import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.registry.ModBlocks;
 import com.script.comminutioncraft.common.registry.ModDataComponents;
+import com.script.comminutioncraft.common.registry.ModFluids;
 import com.script.comminutioncraft.common.registry.ModItems;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,23 +62,29 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Server-side checks. Run with {@code gradlew runGameTestServer} (or {@code /test runall} in a dev client). Every test
  * builds on a 5x3x5 stone floor (data/comminutioncraft/structure/gametest/floor_5x3x5.nbt, made by
- * tools/gen_test_structure.py); blocks go at y = 1 along z = 2.
+ * tools/gen_test_structure.py); blocks go at y = 2 along z = 2. (1.21.1 counts positions from the structure block, one
+ * below the structure, so the floor is y = 1 here and every 26.1 position is one higher.)
  * <p>1.21.1 finds tests by annotation ({@code @GameTestHolder}); 26.1 registers them as TEST_FUNCTIONS.
  * <p>PORT: the tests of later stages come back with them (from {@code port/java/.../gametest/ModGameTests.java});
  * here are tiers 1-2, cables, the wrench, side config, redstone, the battery and upgrades on an electric machine.
@@ -84,14 +100,14 @@ public final class ModGameTests {
     /** Generator -> 3 cables -> Electric Smelter: raw iron comes out as an ingot, and the cable arms show the right connections. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void generatorPowersMachineThroughCable(GameTestHelper helper) {
-        BlockPos generator = new BlockPos(0, 1, 2);
-        BlockPos smelter = new BlockPos(4, 1, 2);
+        BlockPos generator = new BlockPos(0, 2, 2);
+        BlockPos smelter = new BlockPos(4, 2, 2);
         buildLine(helper, generator, smelter);
 
-        assertConnection(helper, new BlockPos(1, 1, 2), Direction.WEST, CableConnection.MACHINE);
-        assertConnection(helper, new BlockPos(1, 1, 2), Direction.EAST, CableConnection.CABLE);
-        assertConnection(helper, new BlockPos(3, 1, 2), Direction.EAST, CableConnection.MACHINE);
-        assertConnection(helper, new BlockPos(2, 1, 2), Direction.UP, CableConnection.NONE);
+        assertConnection(helper, new BlockPos(1, 2, 2), Direction.WEST, CableConnection.MACHINE);
+        assertConnection(helper, new BlockPos(1, 2, 2), Direction.EAST, CableConnection.CABLE);
+        assertConnection(helper, new BlockPos(3, 2, 2), Direction.EAST, CableConnection.MACHINE);
+        assertConnection(helper, new BlockPos(2, 2, 2), Direction.UP, CableConnection.NONE);
 
         be(helper, generator, ElectricGeneratorBlockEntity.class).setItem(0, new ItemStack(Items.COAL, 2));
         be(helper, smelter, ElectricMachineBlockEntity.class).setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON));
@@ -104,8 +120,8 @@ public final class ModGameTests {
     /** Generator right next to an Electric Granulator (no cable): raw copper -> 2 granulated copper. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void generatorPowersAdjacentGranulator(GameTestHelper helper) {
-        BlockPos generator = new BlockPos(1, 1, 2);
-        BlockPos granulator = new BlockPos(2, 1, 2);
+        BlockPos generator = new BlockPos(1, 2, 2);
+        BlockPos granulator = new BlockPos(2, 2, 2);
         helper.setBlock(generator, ModBlocks.ELECTRIC_GENERATOR.get());
         helper.setBlock(granulator, ModBlocks.ELECTRIC_GRANULATOR.get());
         be(helper, generator, ElectricGeneratorBlockEntity.class).setItem(0, new ItemStack(Items.COAL));
@@ -123,10 +139,10 @@ public final class ModGameTests {
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void wrenchCutsAndRestoresCable(GameTestHelper helper) {
-        BlockPos generator = new BlockPos(0, 1, 2);
-        BlockPos middle = new BlockPos(2, 1, 2);
-        BlockPos next = new BlockPos(3, 1, 2);
-        BlockPos smelter = new BlockPos(4, 1, 2);
+        BlockPos generator = new BlockPos(0, 2, 2);
+        BlockPos middle = new BlockPos(2, 2, 2);
+        BlockPos next = new BlockPos(3, 2, 2);
+        BlockPos smelter = new BlockPos(4, 2, 2);
         buildLine(helper, generator, smelter);
 
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
@@ -158,7 +174,7 @@ public final class ModGameTests {
     /** Rotate mode turns a machine clockwise. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void wrenchRotatesMachine(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 1, 2);
+        BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.ELECTRIC_GRANULATOR.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
         useWrench(helper, player, new ItemStack(ModItems.WRENCH.get()), pos, new Vec3(0, 0.5, 0), Direction.UP);
@@ -185,7 +201,7 @@ public final class ModGameTests {
     /** Redstone mode High: a fuelled Coal Smelter does nothing until it gets a signal, then smelts. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void redstoneHighWaitsForSignal(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 1, 2);
+        BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.COAL_SMELTER.get());
         FuelMachineBlockEntity smelter = be(helper, pos, FuelMachineBlockEntity.class);
         smelter.getControls().setRedstone(RedstoneMode.HIGH);
@@ -195,7 +211,7 @@ public final class ModGameTests {
         helper.runAfterDelay(120, () -> {
             helper.assertTrue(smelter.getItem(FuelMachineBlockEntity.SLOT_OUTPUT).isEmpty(), "Smelted without a redstone signal on High");
             helper.assertTrue(smelter.getItem(FuelMachineBlockEntity.SLOT_FUEL).is(Items.COAL), "Burned fuel without a redstone signal on High");
-            helper.setBlock(new BlockPos(3, 1, 2), Blocks.REDSTONE_BLOCK);
+            helper.setBlock(new BlockPos(3, 2, 2), Blocks.REDSTONE_BLOCK);
             helper.succeedWhen(() -> helper.assertTrue(smelter.getItem(FuelMachineBlockEntity.SLOT_OUTPUT).is(Items.IRON_INGOT),
                     "Powered smelter on High hasn't smelted yet"));
         });
@@ -204,7 +220,7 @@ public final class ModGameTests {
     /** Side settings are relative to the front: a face set to None stays None after the machine is turned. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void sideConfigFollowsRotation(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 1, 2);
+        BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.ELECTRIC_SMELTER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         ElectricMachineBlockEntity smelter = be(helper, pos, ElectricMachineBlockEntity.class);
 
@@ -235,7 +251,7 @@ public final class ModGameTests {
     /** Configure mode: right-clicking a machine's top cycles it Input -> Output. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void wrenchConfigureCyclesFace(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 1, 2);
+        BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.ELECTRIC_GRANULATOR.get());
         ElectricMachineBlockEntity granulator = be(helper, pos, ElectricMachineBlockEntity.class);
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
@@ -254,9 +270,9 @@ public final class ModGameTests {
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void batteryPassesPowerOn(GameTestHelper helper) {
-        BlockPos generator = new BlockPos(1, 1, 2);
-        BlockPos battery = new BlockPos(2, 1, 2);
-        BlockPos granulator = new BlockPos(3, 1, 2);
+        BlockPos generator = new BlockPos(1, 2, 2);
+        BlockPos battery = new BlockPos(2, 2, 2);
+        BlockPos granulator = new BlockPos(3, 2, 2);
         helper.setBlock(generator, ModBlocks.ELECTRIC_GENERATOR.get());
         helper.setBlock(battery, ModBlocks.ENERGY_BATTERY.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         helper.setBlock(granulator, ModBlocks.ELECTRIC_GRANULATOR.get());
@@ -277,7 +293,7 @@ public final class ModGameTests {
     /** A half-charged, configured battery shows 3 cells; broken normally (not with the wrench) it drops a plain battery. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void pickaxeDropForgetsSettings(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 1, 2);
+        BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.ENERGY_BATTERY.get());
         EnergyBatteryBlockEntity battery = be(helper, pos, EnergyBatteryBlockEntity.class);
         battery.setEnergy(EnergyBatteryBlockEntity.CAPACITY.get() / 2);
@@ -302,8 +318,8 @@ public final class ModGameTests {
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void wrenchPickupKeepsSettings(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(1, 1, 2);
-        BlockPos granulatorPos = new BlockPos(3, 1, 2);
+        BlockPos pos = new BlockPos(1, 2, 2);
+        BlockPos granulatorPos = new BlockPos(3, 2, 2);
         int stored = 123_456;
         helper.setBlock(pos, ModBlocks.ENERGY_BATTERY.get());
         EnergyBatteryBlockEntity battery = be(helper, pos, EnergyBatteryBlockEntity.class);
@@ -366,7 +382,7 @@ public final class ModGameTests {
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void wrenchActsBeforeMachineGui(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 1, 2);
+        BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.ELECTRIC_GRANULATOR.get());
         ServerPlayer player = serverPlayer(helper);
         ItemStack wrench = WrenchItem.withMode(WrenchMode.CONFIGURE);
@@ -383,8 +399,8 @@ public final class ModGameTests {
     /** Setting a battery face to None makes the cable beside it let go; setting it back reconnects. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void sideChangeReconnectsCable(GameTestHelper helper) {
-        BlockPos battery = new BlockPos(2, 1, 2);
-        BlockPos cable = new BlockPos(3, 1, 2);
+        BlockPos battery = new BlockPos(2, 2, 2);
+        BlockPos cable = new BlockPos(3, 2, 2);
         helper.setBlock(battery, ModBlocks.ENERGY_BATTERY.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         placeConduit(helper, cable, ModBlocks.ENERGY_CABLE.get());
         assertConnection(helper, cable, Direction.WEST, CableConnection.MACHINE);
@@ -404,11 +420,10 @@ public final class ModGameTests {
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void energyCableCapsPerTick(GameTestHelper helper) {
-        BlockPos battery = new BlockPos(1, 1, 2);
-        BlockPos cable = new BlockPos(2, 1, 2);
-        // The battery takes up to 1,000 FE per insert, so only the cable limits what arrives.
-        // PORT (stage 3): 26.1 uses the Plasma Energy Battery (8,000 per insert) here.
-        helper.setBlock(battery, ModBlocks.ENERGY_BATTERY.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        BlockPos battery = new BlockPos(1, 2, 2);
+        BlockPos cable = new BlockPos(2, 2, 2);
+        // The plasma battery takes up to 8,000 FE per insert, so only the cable limits what arrives.
+        helper.setBlock(battery, ModBlocks.PLASMA_ENERGY_BATTERY.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         placeConduit(helper, cable, ModBlocks.ENERGY_CABLE.get());
         assertConnection(helper, cable, Direction.WEST, CableConnection.MACHINE);
         IEnergyStorage handler = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(cable), Direction.EAST);
@@ -431,9 +446,9 @@ public final class ModGameTests {
     /** Three cables in a row: the middle one runs straight (no node), the ends and a T-junction show the node. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void energyCableStraightOrNode(GameTestHelper helper) {
-        BlockPos west = new BlockPos(1, 1, 2);
-        BlockPos middle = new BlockPos(2, 1, 2);
-        BlockPos east = new BlockPos(3, 1, 2);
+        BlockPos west = new BlockPos(1, 2, 2);
+        BlockPos middle = new BlockPos(2, 2, 2);
+        BlockPos east = new BlockPos(3, 2, 2);
         for (BlockPos pos : List.of(west, middle, east)) {
             helper.setBlock(pos, ModBlocks.ENERGY_CABLE.get());
         }
@@ -447,9 +462,9 @@ public final class ModGameTests {
     /** 8 Speed upgrades finish a granulation well before a plain granulator; 8 Energy upgrades use far less FE and hold 5x. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void upgradesSpeedAndEnergy(GameTestHelper helper) {
-        BlockPos plainPos = new BlockPos(1, 1, 2);
-        BlockPos fastPos = new BlockPos(2, 1, 2);
-        BlockPos thriftyPos = new BlockPos(3, 1, 2);
+        BlockPos plainPos = new BlockPos(1, 2, 2);
+        BlockPos fastPos = new BlockPos(2, 2, 2);
+        BlockPos thriftyPos = new BlockPos(3, 2, 2);
         for (BlockPos pos : List.of(plainPos, fastPos, thriftyPos)) {
             helper.setBlock(pos, ModBlocks.ELECTRIC_GRANULATOR.get());
         }
@@ -484,7 +499,7 @@ public final class ModGameTests {
     /** Shift-clicking upgrades from the inventory puts them only into their upgrade slot (8 max), never the input. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void upgradesShiftClickOnlyIntoUpgradeSlots(GameTestHelper helper) {
-        BlockPos smelterPos = new BlockPos(1, 1, 2);
+        BlockPos smelterPos = new BlockPos(1, 2, 2);
         // PORT (stage 7): 26.1 checks an Electric Smelting Factory here too.
         helper.setBlock(smelterPos, ModBlocks.ELECTRIC_SMELTER.get());
         ServerPlayer player = serverPlayer(helper);
@@ -521,13 +536,12 @@ public final class ModGameTests {
 
     /**
      * Switched off by redstone, a smelter still pushes out what it has finished (but doesn't smelt) and a generator still
-     * pushes its stored FE.
-     * <p>PORT (stage 3): 26.1 also checks the Atmospheric Water Generator pushing water into a tank.
+     * pushes its stored FE, and a water generator its water.
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void switchedOffMachinesStillOutput(GameTestHelper helper) {
-        BlockPos smelterPos = new BlockPos(1, 1, 1);
-        BlockPos chestPos = new BlockPos(1, 0, 1);
+        BlockPos smelterPos = new BlockPos(1, 2, 1);
+        BlockPos chestPos = new BlockPos(1, 1, 1);
         helper.setBlock(chestPos, Blocks.CHEST);
         helper.setBlock(smelterPos, ModBlocks.ELECTRIC_SMELTER.get());
         ElectricMachineBlockEntity smelter = be(helper, smelterPos, ElectricMachineBlockEntity.class);
@@ -538,8 +552,8 @@ public final class ModGameTests {
             power.set(power.getCapacity());
         }
 
-        BlockPos generatorPos = new BlockPos(3, 1, 1);
-        BlockPos granulatorPos = new BlockPos(3, 1, 2);
+        BlockPos generatorPos = new BlockPos(3, 2, 1);
+        BlockPos granulatorPos = new BlockPos(3, 2, 2);
         helper.setBlock(generatorPos, ModBlocks.ELECTRIC_GENERATOR.get());
         helper.setBlock(granulatorPos, ModBlocks.ELECTRIC_GRANULATOR.get());
         ElectricGeneratorBlockEntity generator = be(helper, generatorPos, ElectricGeneratorBlockEntity.class);
@@ -548,6 +562,15 @@ public final class ModGameTests {
             power.set(10_000);
         }
         ElectricMachineBlockEntity granulator = be(helper, granulatorPos, ElectricMachineBlockEntity.class);
+
+        BlockPos waterPos = new BlockPos(1, 2, 3);
+        BlockPos tankPos = new BlockPos(1, 1, 3);
+        helper.setBlock(tankPos, ModBlocks.FLUID_TANK.get());
+        helper.setBlock(waterPos, ModBlocks.ATMOSPHERIC_WATER_GENERATOR.get());
+        AtmosphericWaterGeneratorBlockEntity water = be(helper, waterPos, AtmosphericWaterGeneratorBlockEntity.class);
+        water.getControls().setRedstone(RedstoneMode.HIGH);
+        water.getTank().fill(Fluids.WATER, 1000);
+        FluidTankBlockEntity tank = be(helper, tankPos, FluidTankBlockEntity.class);
 
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(smelter.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT).isEmpty(), "The switched-off smelter kept its ingots");
@@ -558,6 +581,8 @@ public final class ModGameTests {
                     "The switched-off smelter shouldn't smelt its raw iron");
             int got = granulator.getEnergyHandler().getEnergyStored();
             helper.assertTrue(got > 0, "The switched-off generator should still push its stored FE (granulator has " + got + ")");
+            helper.assertTrue(tank.getTank().getAmount() > 0, "The switched-off water generator should still push its water");
+            helper.assertTrue(water.getTank().getAmount() < 1000, "The water generator shouldn't still hold all its water");
             helper.succeed();
         });
     }
@@ -565,7 +590,7 @@ public final class ModGameTests {
     /** The Electric Granulator turns Washed ore into granulated ore 1:1. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void electricGranulatorTakesWashedOre(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 1, 2);
+        BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.ELECTRIC_GRANULATOR.get());
         ElectricMachineBlockEntity machine = be(helper, pos, ElectricMachineBlockEntity.class);
         ((MachineEnergyStorage) machine.getEnergyHandler()).set(ElectricMachineBlockEntity.ENERGY_CAPACITY.get());
@@ -580,7 +605,7 @@ public final class ModGameTests {
     /** The Coal Granulator won't take Washed ore (not even from a hopper), and won't run it if it's put in anyway. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void coalGranulatorRefusesWashedOre(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 1, 2);
+        BlockPos pos = new BlockPos(2, 2, 2);
         helper.setBlock(pos, ModBlocks.COAL_GRANULATOR.get());
         FuelMachineBlockEntity granulator = be(helper, pos, FuelMachineBlockEntity.class);
         ItemStack washed = new ItemStack(ModItems.WASHED_IRON.get());
@@ -594,32 +619,386 @@ public final class ModGameTests {
     }
 
     /**
-     * Electric Granulator -> Electric Smelter side by side, the granulator's east face set to Output and no hoppers:
-     * raw iron ends up as 2 iron ingots in the smelter.
-     * <p>PORT (stage 3): 26.1 starts the line with an Ore Washer (3 ingots).
+     * On the floor with nothing else around, 5 faces breathe: with a filter that's 5 x humidity x 2 mB/t of water
+     * (whatever the test world's biome is), and the filter wears 1 per 100 mB made.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void waterGeneratorBreathes(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        AtmosphericWaterGeneratorBlockEntity generator = placeWaterGenerator(helper, pos, true);
+        float humidity = AtmosphericWaterGeneratorBlockEntity.humidity(helper.getLevel(), helper.absolutePos(pos));
+        helper.assertTrue(humidity > 0, "The test world should have some humidity");
+
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(generator.getIntake() == 5, "On the floor in open air the intake should be 5/6, but is " + generator.getIntake());
+            int made = generator.getTank().getAmount();
+            float expected = 5 * humidity * 2 * 40;
+            helper.assertTrue(Math.abs(made - expected) <= 5 * humidity * 2 * 3 + 1,
+                    "Expected about " + expected + " mB of water after 40 ticks, got " + made);
+            int wear = generator.getItem(AtmosphericWaterGeneratorBlockEntity.SLOT_FILTER).getDamageValue();
+            helper.assertTrue(wear == made / AtmosphericWaterGeneratorBlockEntity.MB_PER_FILTER_WEAR.get(),
+                    "The filter should wear 1 per 100 mB (" + made + " mB), but wore " + wear);
+            helper.succeed();
+        });
+    }
+
+    /** Stone on every side: no intake, no water, even with a filter. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void walledInGeneratorMakesNothing(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        AtmosphericWaterGeneratorBlockEntity generator = placeWaterGenerator(helper, pos, true);
+        for (Direction direction : Direction.values()) {
+            if (direction != Direction.DOWN) {
+                helper.setBlock(pos.relative(direction), Blocks.STONE);
+            }
+        }
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(generator.getIntake() == 0, "A walled-in generator should have no intake, but has " + generator.getIntake());
+            helper.assertTrue(generator.getTank().getAmount() == 0, "A walled-in generator made " + generator.getTank().getAmount() + " mB");
+            helper.succeed();
+        });
+    }
+
+    /** Two water generators in the same open air: the one with a filter makes twice as much. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void filterDoublesWater(GameTestHelper helper) {
+        AtmosphericWaterGeneratorBlockEntity filtered = placeWaterGenerator(helper, new BlockPos(1, 2, 1), true);
+        AtmosphericWaterGeneratorBlockEntity bare = placeWaterGenerator(helper, new BlockPos(3, 2, 3), false);
+        helper.runAfterDelay(60, () -> {
+            int full = filtered.getTank().getAmount();
+            int half = bare.getTank().getAmount();
+            helper.assertTrue(full > 0 && Math.abs(half * 2 - full) <= 4,
+                    "With a filter it should make twice as much: " + full + " mB vs " + half + " mB without");
+            helper.succeed();
+        });
+    }
+
+    /** Water generator (output to the east) -> 2 fluid pipes -> Fluid Tank: water ends up in the tank. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void pipeCarriesWaterToTank(GameTestHelper helper) {
+        BlockPos generatorPos = new BlockPos(0, 2, 2);
+        BlockPos tankPos = new BlockPos(3, 2, 2);
+        AtmosphericWaterGeneratorBlockEntity generator = placeWaterGenerator(helper, generatorPos, true);
+        // Facing north, the generator's left is east (towards the pipes).
+        generator.getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT);
+        helper.setBlock(tankPos, ModBlocks.FLUID_TANK.get());
+        placeConduit(helper, new BlockPos(1, 2, 2), ModBlocks.FLUID_PIPE.get());
+        placeConduit(helper, new BlockPos(2, 2, 2), ModBlocks.FLUID_PIPE.get());
+        assertConnection(helper, new BlockPos(1, 2, 2), Direction.WEST, CableConnection.MACHINE);
+        assertConnection(helper, new BlockPos(2, 2, 2), Direction.EAST, CableConnection.MACHINE);
+
+        FluidTankBlockEntity tank = be(helper, tankPos, FluidTankBlockEntity.class);
+        helper.succeedWhen(() -> helper.assertTrue(tank.getTank().getAmount() >= 10 && tank.getTank().getFluid().is(NeoForgeMod.WATER_TYPE.value()),
+                "The tank should be filling with water, it has " + tank.getTank().getAmount() + " mB"));
+    }
+
+    /** Humidity follows the biome: a desert is nearly dry, a river wetter than plains, a jungle wetter still. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void humidityFollowsBiome(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
+        float desert = AtmosphericWaterGeneratorBlockEntity.humidity(biomes.getOrThrow(Biomes.DESERT));
+        float plains = AtmosphericWaterGeneratorBlockEntity.humidity(biomes.getOrThrow(Biomes.PLAINS));
+        float river = AtmosphericWaterGeneratorBlockEntity.humidity(biomes.getOrThrow(Biomes.RIVER));
+        float jungle = AtmosphericWaterGeneratorBlockEntity.humidity(biomes.getOrThrow(Biomes.JUNGLE));
+        helper.assertTrue(desert > 0 && desert < 0.1F, "A desert should be nearly dry, is " + desert);
+        helper.assertTrue(river > plains, "A river (" + river + ") should be wetter than plains (" + plains + ")");
+        helper.assertTrue(jungle > plains, "A jungle (" + jungle + ") should be wetter than plains (" + plains + ")");
+        helper.succeed();
+    }
+
+    /**
+     * Electrolyser -> Plasma Generator -> MHD Generator side by side (each pushing east): water becomes hydrogen (and
+     * half as much oxygen, kept in the electrolyser), then plasma, then FE. The MHD Generator also powers the
+     * Plasma Generator next to it.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void powerChainMakesEnergy(GameTestHelper helper) {
+        BlockPos electrolyserPos = new BlockPos(1, 2, 2);
+        BlockPos plasmaPos = new BlockPos(2, 2, 2);
+        BlockPos mhdPos = new BlockPos(3, 2, 2);
+        for (BlockPos pos : List.of(electrolyserPos, plasmaPos, mhdPos)) {
+            helper.setBlock(pos, (pos == electrolyserPos ? ModBlocks.ELECTROLYSER.get() : pos == plasmaPos
+                    ? ModBlocks.PLASMA_GENERATOR.get() : ModBlocks.MHD_GENERATOR.get()).defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        }
+        ElectrolyserBlockEntity electrolyser = be(helper, electrolyserPos, ElectrolyserBlockEntity.class);
+        PlasmaGeneratorBlockEntity plasma = be(helper, plasmaPos, PlasmaGeneratorBlockEntity.class);
+        MhdGeneratorBlockEntity mhd = be(helper, mhdPos, MhdGeneratorBlockEntity.class);
+        // Facing north, left is east: each one's east face is its Output.
+        electrolyser.getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT);
+        plasma.getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT);
+        electrolyser.setEnergy(ElectrolyserBlockEntity.ENERGY_CAPACITY.get());
+        plasma.setEnergy(PlasmaGeneratorBlockEntity.ENERGY_CAPACITY.get());
+        electrolyser.getTanks().get(ElectrolyserBlockEntity.TANK_WATER).fill(Fluids.WATER, 2_000);
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(mhd.getRate() > 0, "The MHD Generator isn't making FE yet");
+            int oxygen = electrolyser.getTanks().get(ElectrolyserBlockEntity.TANK_OXYGEN).getAmount();
+            int waterUsed = 2_000 - electrolyser.getTanks().get(ElectrolyserBlockEntity.TANK_WATER).getAmount();
+            helper.assertTrue(oxygen > 0 && Math.abs(oxygen - waterUsed / 4) <= 1,
+                    "Oxygen should be half the hydrogen (a quarter of the water used, " + waterUsed + " mB), has " + oxygen);
+        });
+    }
+
+    /** A tank picked up with the wrench keeps its fluid; one placed from that item has it back. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void wrenchPickupKeepsTankFluid(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.FLUID_TANK.get());
+        be(helper, pos, FluidTankBlockEntity.class).getTank().fill(Fluids.WATER, 5_000);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        useWrench(helper, player, WrenchItem.withMode(WrenchMode.CONFIGURE), pos, new Vec3(0, 0.5, 0), Direction.UP);
+        helper.assertBlockNotPresent(ModBlocks.FLUID_TANK.get(), pos);
+        ItemStack item = ItemStack.EMPTY;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(ModItems.FLUID_TANK.get())) {
+                item = stack;
+            }
+        }
+        helper.assertFalse(item.isEmpty(), "The picked-up tank isn't in the player's inventory");
+
+        helper.setBlock(pos, ModBlocks.FLUID_TANK.get());
+        FluidTankBlockEntity placed = be(helper, pos, FluidTankBlockEntity.class);
+        placed.applyComponentsFromItemStack(item);
+        helper.assertTrue(placed.getTank().getAmount() == 5_000 && placed.getTank().getFluid().is(Fluids.WATER.getFluidType()),
+                "The placed tank should hold 5,000 mB of water, it has " + placed.getTank().getStack());
+        helper.succeed();
+    }
+
+    /** A pipe next to a cable doesn't connect to it (and vice versa). */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void pipesAndCablesDontJoin(GameTestHelper helper) {
+        BlockPos cable = new BlockPos(1, 2, 2);
+        BlockPos pipe = new BlockPos(2, 2, 2);
+        placeConduit(helper, cable, ModBlocks.ENERGY_CABLE.get());
+        placeConduit(helper, pipe, ModBlocks.FLUID_PIPE.get());
+        assertConnection(helper, cable, Direction.EAST, CableConnection.NONE);
+        assertConnection(helper, pipe, Direction.WEST, CableConnection.NONE);
+        helper.succeed();
+    }
+
+    /** A powered Plasma Granulator needs nothing but FE: 2 raw iron become 4 granulated iron, and it takes no fluid. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void plasmaGranulatorRunsOnFe(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.PLASMA_GRANULATOR.get());
+        ElectricMachineBlockEntity machine = be(helper, pos, ElectricMachineBlockEntity.class);
+        ((MachineEnergyStorage) machine.getEnergyHandler()).set(ElectricMachineBlockEntity.TIER3_ENERGY_CAPACITY.get());
+        machine.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON, 2));
+        helper.assertTrue(helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), Direction.NORTH) == null,
+                "The Plasma Granulator shouldn't take fluids any more");
+        helper.succeedWhen(() -> {
+            ItemStack output = machine.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(output.is(ModItems.GRANULATED_IRON.get()) && output.getCount() == 4,
+                    "Expected 4 granulated iron, got " + output);
+        });
+    }
+
+    /**
+     * An Electrolyser's oxygen leaves through its By-product face (the back, by default) and its hydrogen through its
+     * Output face, each into its own Fluid Tank.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void oxygenLeavesByByproductFace(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.ELECTROLYSER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        ElectrolyserBlockEntity electrolyser = be(helper, pos, ElectrolyserBlockEntity.class);
+        electrolyser.setEnergy(ElectrolyserBlockEntity.ENERGY_CAPACITY.get());
+        electrolyser.getTanks().get(ElectrolyserBlockEntity.TANK_WATER).fill(Fluids.WATER, 2_000);
+        // Facing north: the back is south; make east an Output face (left side).
+        electrolyser.getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT);
+        BlockPos oxygenTank = new BlockPos(2, 2, 3);
+        BlockPos hydrogenTank = new BlockPos(3, 2, 2);
+        helper.setBlock(oxygenTank, ModBlocks.FLUID_TANK.get());
+        helper.setBlock(hydrogenTank, ModBlocks.FLUID_TANK.get());
+        FluidTankBlockEntity oxygen = be(helper, oxygenTank, FluidTankBlockEntity.class);
+        FluidTankBlockEntity hydrogen = be(helper, hydrogenTank, FluidTankBlockEntity.class);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(oxygen.getTank().getAmount() > 0 && oxygen.getTank().getFluid().is(ModFluids.OXYGEN_TYPE.get()),
+                    "The back tank should fill with oxygen, it has " + oxygen.getTank().getStack());
+            helper.assertTrue(hydrogen.getTank().getAmount() > 0 && hydrogen.getTank().getFluid().is(ModFluids.HYDROGEN_TYPE.get()),
+                    "The east tank should fill with hydrogen, it has " + hydrogen.getTank().getStack());
+        });
+    }
+
+    /**
+     * A Plasma Cable takes plasma (up to its rate per insert) into a tank but refuses water, and doesn't join a
+     * Fluid Pipe next to it.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void plasmaCableCarriesOnlyPlasma(GameTestHelper helper) {
+        BlockPos pipe = new BlockPos(1, 2, 2);
+        BlockPos cable = new BlockPos(2, 2, 2);
+        BlockPos tankPos = new BlockPos(3, 2, 2);
+        helper.setBlock(tankPos, ModBlocks.FLUID_TANK.get());
+        placeConduit(helper, pipe, ModBlocks.FLUID_PIPE.get());
+        placeConduit(helper, cable, ModBlocks.PLASMA_CABLE.get());
+        assertConnection(helper, cable, Direction.EAST, CableConnection.MACHINE);
+        assertConnection(helper, cable, Direction.WEST, CableConnection.NONE);
+        assertConnection(helper, pipe, Direction.EAST, CableConnection.NONE);
+
+        var handler = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(cable), Direction.UP);
+        helper.assertTrue(handler != null, "The plasma cable has no fluid capability");
+        int water = handler.fill(new FluidStack(Fluids.WATER, 1_000), IFluidHandler.FluidAction.EXECUTE);
+        int plasma = handler.fill(new FluidStack(ModFluids.PLASMA.get(), FluidPipeBlock.PLASMA_CABLE_RATE.get() + 1_000),
+                IFluidHandler.FluidAction.EXECUTE);
+        FluidTankBlockEntity tank = be(helper, tankPos, FluidTankBlockEntity.class);
+        helper.assertTrue(water == 0, "The plasma cable carried " + water + " mB of water");
+        helper.assertTrue(plasma == FluidPipeBlock.PLASMA_CABLE_RATE.get() && tank.getTank().getAmount() == plasma,
+                "Expected one insert's worth of plasma in the tank, carried " + plasma + ", tank has " + tank.getTank().getAmount());
+        helper.succeed();
+    }
+
+    /** Electronic Circuit + 100 mB plasma -> Plasma Circuit. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void circuitAssemblerMakesPlasmaCircuit(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.CIRCUIT_ASSEMBLER.get());
+        PlasmaMachineBlockEntity machine = be(helper, pos, PlasmaMachineBlockEntity.class);
+        ((MachineEnergyStorage) machine.getEnergyHandler()).set(ElectricMachineBlockEntity.TIER3_ENERGY_CAPACITY.get());
+        machine.getTank().fill(ModFluids.PLASMA.get(), 150);
+        machine.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(ModItems.ELECTRONIC_CIRCUIT.get()));
+        helper.succeedWhen(() -> {
+            ItemStack output = machine.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(output.is(ModItems.PLASMA_CIRCUIT.get()), "No Plasma Circuit yet (has " + output + ")");
+            helper.assertTrue(machine.getTank().getAmount() == 50, "Expected 50 mB plasma left, has " + machine.getTank().getAmount());
+        });
+    }
+
+    /**
+     * Without water the Ore Washer waits; with a water source block next to it, it fills its water tank by itself and
+     * washes raw iron into 3 Washed Iron.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void oreWasherTriplesWithWater(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.ORE_WASHER.get());
+        OreWasherBlockEntity washer = be(helper, pos, OreWasherBlockEntity.class);
+        ((MachineEnergyStorage) washer.getEnergyHandler()).set(ElectricMachineBlockEntity.TIER3_ENERGY_CAPACITY.get());
+        washer.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON));
+
+        helper.runAfterDelay(OreWasherBlockEntity.PROCESS_TIME.get() + 10, () -> {
+            helper.assertTrue(washer.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT).isEmpty(), "The washer ran without water");
+            helper.setBlock(new BlockPos(2, 2, 3), Blocks.WATER);
+            helper.succeedWhen(() -> {
+                ItemStack output = washer.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+                helper.assertTrue(output.is(ModItems.WASHED_IRON.get()) && output.getCount() == 3,
+                        "Expected 3 Washed Iron, got " + output);
+            });
+        });
+    }
+
+    /**
+     * An Ore Washer with 8 Liquid upgrades uses 62 mB of water a wash instead of 250. Picked up with the wrench, the item
+     * carries the upgrades (and the machine drops none); broken normally, it drops them.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void upgradesLiquidAndPickup(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.ORE_WASHER.get());
+        OreWasherBlockEntity washer = be(helper, pos, OreWasherBlockEntity.class);
+        helper.assertTrue(washer.getUpgrades().canPlaceItem(3, new ItemStack(ModItems.LIQUID_UPGRADE.get()))
+                && !washer.getUpgrades().canPlaceItem(2, new ItemStack(ModItems.GAS_UPGRADE.get())),
+                "The Ore Washer uses water: it should take Liquid upgrades but not Gas");
+        washer.getUpgrades().setItem(3, new ItemStack(ModItems.LIQUID_UPGRADE.get(), 8));
+        ((MachineEnergyStorage) washer.getEnergyHandler()).set(ElectricMachineBlockEntity.TIER3_ENERGY_CAPACITY.get());
+        washer.getWater().fill(Fluids.WATER, 300);
+        washer.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!washer.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT).isEmpty(), "Still washing");
+            helper.assertTrue(washer.getWater().getAmount() == 300 - 62, "Expected 62 mB used, " + (300 - washer.getWater().getAmount()) + " were");
+            // what the wrench puts on the picked-up item
+            List<Integer> carried = washer.collectComponents().get(ModDataComponents.UPGRADES.get());
+            helper.assertTrue(carried != null && carried.equals(List.of(0, 0, 0, 8)), "The picked-up item should carry 8 Liquid upgrades, has " + carried);
+            // broken normally: the upgrades drop
+            helper.getLevel().destroyBlock(helper.absolutePos(pos), true);
+            int dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                            new AABB(helper.absolutePos(pos)).inflate(2))
+                    .stream().filter(e -> e.getItem().is(ModItems.LIQUID_UPGRADE.get())).mapToInt(e -> e.getItem().getCount()).sum();
+            helper.assertTrue(dropped == 8, "Breaking it should drop the 8 Liquid upgrades, dropped " + dropped);
+        });
+    }
+
+    /**
+     * A survival player right-clicking an Ore Washer with a water bucket pours 1,000 mB in and
+     * keeps the empty bucket, without opening the GUI; an empty bucket can't take the water back out.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void waterBucketFillsOreWasher(GameTestHelper helper) {
+        // PORT (stage 5): 26.1 checks the Antimatter Washer here too.
+        for (var block : List.of(ModBlocks.ORE_WASHER.get())) {
+            BlockPos pos = block == ModBlocks.ORE_WASHER.get() ? new BlockPos(1, 2, 2) : new BlockPos(3, 2, 2);
+            helper.setBlock(pos, block);
+            ServerPlayer player = serverPlayer(helper);
+            player.setGameMode(GameType.SURVIVAL);
+            BlockPos absolute = helper.absolutePos(pos);
+            var hit = new BlockHitResult(Vec3.atCenterOf(absolute).add(0, 0.5, 0), Direction.UP, absolute, false);
+            var washer = be(helper, pos, OreWasherBlockEntity.class);
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+            player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(washer.getWater().getAmount() == 1000, block + " should hold 1,000 mB after a bucket, but holds " + washer.getWater().getAmount());
+            helper.assertTrue(player.getMainHandItem().is(Items.BUCKET), "The player should keep an empty bucket, but holds " + player.getMainHandItem());
+            helper.assertTrue(player.containerMenu == player.inventoryMenu, "Pouring the bucket shouldn't open the GUI");
+
+            player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(washer.getWater().getAmount() == 1000, "An empty bucket mustn't take water out of " + block);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Ore Washer -> Electric Granulator -> Electric Smelter side by side, each with its east face set to Output and no
+     * hoppers: raw iron ends up as iron ingots in the smelter (3 of them, one per Washed Iron).
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void machinesPushIntoTheNext(GameTestHelper helper) {
-        BlockPos granulatorPos = new BlockPos(2, 1, 2);
-        BlockPos smelterPos = new BlockPos(3, 1, 2);
+        BlockPos washerPos = new BlockPos(1, 2, 2);
+        BlockPos granulatorPos = new BlockPos(2, 2, 2);
+        BlockPos smelterPos = new BlockPos(3, 2, 2);
+        helper.setBlock(washerPos, ModBlocks.ORE_WASHER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         helper.setBlock(granulatorPos, ModBlocks.ELECTRIC_GRANULATOR.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         helper.setBlock(smelterPos, ModBlocks.ELECTRIC_SMELTER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        OreWasherBlockEntity washer = be(helper, washerPos, OreWasherBlockEntity.class);
         ElectricMachineBlockEntity granulator = be(helper, granulatorPos, ElectricMachineBlockEntity.class);
         ElectricMachineBlockEntity smelter = be(helper, smelterPos, ElectricMachineBlockEntity.class);
         // Facing north, the left side is east: the face towards the next machine.
+        washer.getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT);
         granulator.getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT);
+        ((MachineEnergyStorage) washer.getEnergyHandler()).set(ElectricMachineBlockEntity.TIER3_ENERGY_CAPACITY.get());
         ((MachineEnergyStorage) granulator.getEnergyHandler()).set(ElectricMachineBlockEntity.ENERGY_CAPACITY.get());
         ((MachineEnergyStorage) smelter.getEnergyHandler()).set(ElectricMachineBlockEntity.ENERGY_CAPACITY.get());
-        granulator.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON));
+        washer.getWater().fill(Fluids.WATER, 1_000);
+        washer.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON));
 
         helper.succeedWhen(() -> {
             ItemStack ingots = smelter.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
-            helper.assertTrue(ingots.is(Items.IRON_INGOT) && ingots.getCount() == 2,
-                    "Expected 2 iron ingots at the end of the line, got " + ingots);
+            helper.assertTrue(ingots.is(Items.IRON_INGOT) && ingots.getCount() == 3,
+                    "Expected 3 iron ingots at the end of the line, got " + ingots);
         });
     }
 
     // ---- Helpers ----
+
+    /** An Atmospheric Water Generator facing north, optionally with an Air Filter. */
+    private static AtmosphericWaterGeneratorBlockEntity placeWaterGenerator(GameTestHelper helper, BlockPos pos, boolean filter) {
+        helper.setBlock(pos, ModBlocks.ATMOSPHERIC_WATER_GENERATOR.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        AtmosphericWaterGeneratorBlockEntity generator = be(helper, pos, AtmosphericWaterGeneratorBlockEntity.class);
+        if (filter) {
+            generator.setItem(AtmosphericWaterGeneratorBlockEntity.SLOT_FILTER, new ItemStack(ModItems.AIR_FILTER.get()));
+        }
+        return generator;
+    }
+
+    private static PlasmaMachineBlockEntity placeAssembler(GameTestHelper helper, BlockPos pos, ItemStack input) {
+        helper.setBlock(pos, ModBlocks.CIRCUIT_ASSEMBLER.get());
+        PlasmaMachineBlockEntity machine = be(helper, pos, PlasmaMachineBlockEntity.class);
+        ((MachineEnergyStorage) machine.getEnergyHandler()).set(ElectricMachineBlockEntity.TIER3_ENERGY_CAPACITY.get());
+        machine.getTank().fill(ModFluids.PLASMA.get(), 200);
+        machine.setItem(ElectricMachineBlockEntity.SLOT_INPUT, input);
+        return machine;
+    }
 
     /** The block entity at a test position (1.21.1's GameTestHelper has no class-checked lookup). */
     private static <T> T be(GameTestHelper helper, BlockPos pos, Class<T> type) {

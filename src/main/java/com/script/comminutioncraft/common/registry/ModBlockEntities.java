@@ -1,18 +1,27 @@
 package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.CircuitAssemblerBlockEntity;
 import com.script.comminutioncraft.common.machine.CoalGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.CoalSmelterBlockEntity;
+import com.script.comminutioncraft.common.machine.ElectricGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlockEntity;
-import com.script.comminutioncraft.common.machine.ElectricGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
+import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.MhdGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.OreWasherBlockEntity;
+import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.PlasmaGranulatorBlockEntity;
+import com.script.comminutioncraft.common.machine.PlasmaSmelterBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stage 2 has tiers 1-2; the rest come back with their stages. */
+/** PORT: stages 2-3 have tiers 1-3; the rest come back with their stages. */
 public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ComminutionCraft.MODID);
@@ -40,6 +49,47 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyBatteryBlockEntity>> ENERGY_BATTERY =
             BLOCK_ENTITY_TYPES.register("energy_battery",
                     () -> BlockEntityType.Builder.of(EnergyBatteryBlockEntity::new, ModBlocks.ENERGY_BATTERY.get()).build(null));
+
+    // Tier 3
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PlasmaGeneratorBlockEntity>> PLASMA_GENERATOR =
+            BLOCK_ENTITY_TYPES.register("plasma_generator",
+                    () -> BlockEntityType.Builder.of(PlasmaGeneratorBlockEntity::new, ModBlocks.PLASMA_GENERATOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidTankBlockEntity>> FLUID_TANK =
+            BLOCK_ENTITY_TYPES.register("fluid_tank",
+                    () -> BlockEntityType.Builder.of(FluidTankBlockEntity::new, ModBlocks.FLUID_TANK.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PlasmaGranulatorBlockEntity>> PLASMA_GRANULATOR =
+            BLOCK_ENTITY_TYPES.register("plasma_granulator",
+                    () -> BlockEntityType.Builder.of(PlasmaGranulatorBlockEntity::new, ModBlocks.PLASMA_GRANULATOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PlasmaSmelterBlockEntity>> PLASMA_SMELTER =
+            BLOCK_ENTITY_TYPES.register("plasma_smelter",
+                    () -> BlockEntityType.Builder.of(PlasmaSmelterBlockEntity::new, ModBlocks.PLASMA_SMELTER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyBatteryBlockEntity>> PLASMA_ENERGY_BATTERY =
+            BLOCK_ENTITY_TYPES.register("plasma_energy_battery",
+                    () -> BlockEntityType.Builder.of(EnergyBatteryBlockEntity::plasma, ModBlocks.PLASMA_ENERGY_BATTERY.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CircuitAssemblerBlockEntity>> CIRCUIT_ASSEMBLER =
+            BLOCK_ENTITY_TYPES.register("circuit_assembler",
+                    () -> BlockEntityType.Builder.of(CircuitAssemblerBlockEntity::new, ModBlocks.CIRCUIT_ASSEMBLER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OreWasherBlockEntity>> ORE_WASHER =
+            BLOCK_ENTITY_TYPES.register("ore_washer",
+                    () -> BlockEntityType.Builder.of(OreWasherBlockEntity::new, ModBlocks.ORE_WASHER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AtmosphericWaterGeneratorBlockEntity>> ATMOSPHERIC_WATER_GENERATOR =
+            BLOCK_ENTITY_TYPES.register("atmospheric_water_generator",
+                    () -> BlockEntityType.Builder.of(AtmosphericWaterGeneratorBlockEntity::new, ModBlocks.ATMOSPHERIC_WATER_GENERATOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectrolyserBlockEntity>> ELECTROLYSER =
+            BLOCK_ENTITY_TYPES.register("electrolyser",
+                    () -> BlockEntityType.Builder.of(ElectrolyserBlockEntity::new, ModBlocks.ELECTROLYSER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MhdGeneratorBlockEntity>> MHD_GENERATOR =
+            BLOCK_ENTITY_TYPES.register("mhd_generator",
+                    () -> BlockEntityType.Builder.of(MhdGeneratorBlockEntity::new, ModBlocks.MHD_GENERATOR.get()).build(null));
 
     private ModBlockEntities() {}
 }

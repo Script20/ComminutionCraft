@@ -50,7 +50,17 @@ public class ElectricMachineMenu extends InventoryMenu implements ControllableMe
 
 
 
-    // PORT (stages 3/5): clientPlasmaGranulator / clientPlasmaSmelter / clientAntimatterGranulator / clientAntimatterSmelter.
+    public static ElectricMachineMenu clientPlasmaGranulator(int containerId, Inventory inventory) {
+        return new ElectricMachineMenu(ModMenus.PLASMA_GRANULATOR.get(), containerId, inventory,
+                new SimpleContainer(MACHINE_SLOTS), new SimpleContainerData(ElectricMachineBlockEntity.DATA_COUNT));
+    }
+
+    public static ElectricMachineMenu clientPlasmaSmelter(int containerId, Inventory inventory) {
+        return new ElectricMachineMenu(ModMenus.PLASMA_SMELTER.get(), containerId, inventory,
+                new SimpleContainer(MACHINE_SLOTS), new SimpleContainerData(ElectricMachineBlockEntity.DATA_COUNT));
+    }
+
+    // PORT (stage 5): clientAntimatterGranulator / clientAntimatterSmelter.
 
     public ElectricMachineMenu(MenuType<?> type, int containerId, Inventory inventory, Container container, ContainerData data) {
         this(type, containerId, inventory, container, data, 35);

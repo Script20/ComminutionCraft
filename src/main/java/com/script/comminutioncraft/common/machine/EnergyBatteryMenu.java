@@ -43,7 +43,12 @@ public class EnergyBatteryMenu extends InventoryMenu implements ControllableMenu
 
 
 
-    // PORT (stages 3-6): clientPlasma / clientFusion / clientAntimatter / clientSingularity.
+    public static EnergyBatteryMenu clientPlasma(int containerId, Inventory inventory) {
+        return new EnergyBatteryMenu(ModMenus.PLASMA_ENERGY_BATTERY.get(), containerId, inventory, null,
+                new SimpleContainer(1), new SimpleContainerData(EnergyBatteryBlockEntity.DATA_COUNT));
+    }
+
+    // PORT (stages 4-6): clientFusion / clientAntimatter / clientSingularity.
 
     public EnergyBatteryMenu(MenuType<?> type, int containerId, Inventory inventory, @Nullable EnergyBatteryBlockEntity battery,
                              Container charge, ContainerData data) {

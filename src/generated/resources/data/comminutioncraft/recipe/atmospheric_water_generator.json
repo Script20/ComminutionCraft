@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "E": {
+      "item": "comminutioncraft:electronic_circuit"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "EBE",
+    "ICI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:atmospheric_water_generator"
+  }
+}

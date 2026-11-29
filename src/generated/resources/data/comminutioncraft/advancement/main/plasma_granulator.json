@@ -1,0 +1,33 @@
+{
+  "parent": "comminutioncraft:main/triple_threat",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "comminutioncraft:plasma_granulator"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.comminutioncraft.plasma_granulator.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "comminutioncraft:plasma_granulator"
+    },
+    "title": {
+      "translate": "advancements.comminutioncraft.plasma_granulator.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

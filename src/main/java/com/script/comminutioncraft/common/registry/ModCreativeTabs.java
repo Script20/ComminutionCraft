@@ -29,12 +29,26 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.COAL_SMELTER.get());
                         output.accept(ModItems.ELECTRIC_GRANULATOR.get());
                         output.accept(ModItems.ELECTRIC_SMELTER.get());
+                        output.accept(ModItems.PLASMA_GRANULATOR.get());
+                        output.accept(ModItems.PLASMA_SMELTER.get());
+                        output.accept(ModItems.ORE_WASHER.get());
+                        // Machines
+                        output.accept(ModItems.ATMOSPHERIC_WATER_GENERATOR.get());
+                        output.accept(ModItems.ELECTROLYSER.get());
                         // Power
                         output.accept(ModItems.ELECTRIC_GENERATOR.get());
+                        output.accept(ModItems.PLASMA_GENERATOR.get());
+                        output.accept(ModItems.MHD_GENERATOR.get());
+                        // Fuel and parts
+                        output.accept(ModItems.CIRCUIT_ASSEMBLER.get());
                         // Storage
                         output.accept(ModItems.ENERGY_BATTERY.get());
+                        output.accept(ModItems.PLASMA_ENERGY_BATTERY.get());
+                        output.accept(ModItems.FLUID_TANK.get());
                         // Cables and pipes
                         output.accept(ModItems.ENERGY_CABLE.get());
+                        output.accept(ModItems.FLUID_PIPE.get());
+                        output.accept(ModItems.PLASMA_CABLE.get());
                         // Items
                         output.accept(ModItems.ELECTRONIC_CIRCUIT.get());
                         output.accept(ModItems.PLASMA_CIRCUIT.get());
@@ -42,6 +56,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ANTIMATTER_CIRCUIT.get());
                         output.accept(ModItems.SINGULARITY_CIRCUIT.get());
                         output.accept(ModItems.SINGULARITY_SHARD.get());
+                        output.accept(ModItems.AIR_FILTER.get());
                         output.accept(ModItems.REACTOR_PLATING.get());
                         output.accept(ModItems.FUSION_FUEL_PELLET.get());
                         output.accept(ModItems.SPEED_UPGRADE.get());

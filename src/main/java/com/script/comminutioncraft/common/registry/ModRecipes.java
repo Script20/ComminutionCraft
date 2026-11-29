@@ -2,9 +2,11 @@ package com.script.comminutioncraft.common.registry;
 
 import com.mojang.serialization.MapCodec;
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
 import com.script.comminutioncraft.common.recipe.TagBlastingRecipe;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
+import com.script.comminutioncraft.common.recipe.WashingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -15,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * PORT: stage 2 has granulating and the tag smelting/blasting results; assembling, washing (3), purifying, pressing (4),
+ * PORT: stages 2-3 have granulating, assembling, washing and the tag smelting/blasting results; purifying, pressing (4),
  * flotation (5), singularity processing (6), drill bit + tool upgrade (7) come back with their stages.
  */
 public final class ModRecipes {
@@ -30,6 +32,20 @@ public final class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GranulatingRecipe>> GRANULATING_SERIALIZER =
             RECIPE_SERIALIZERS.register("granulating", () -> serializer(GranulatingRecipe.CODEC, GranulatingRecipe.STREAM_CODEC));
+
+    /** "comminutioncraft:assembling" — Circuit Assembler. */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<AssemblingRecipe>> ASSEMBLING_TYPE =
+            RECIPE_TYPES.register("assembling", () -> RecipeType.simple(ComminutionCraft.id("assembling")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AssemblingRecipe>> ASSEMBLING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("assembling", () -> serializer(AssemblingRecipe.CODEC, AssemblingRecipe.STREAM_CODEC));
+
+    /** "comminutioncraft:washing" — Ore Washer (the 3x path). */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<WashingRecipe>> WASHING_TYPE =
+            RECIPE_TYPES.register("washing", () -> RecipeType.simple(ComminutionCraft.id("washing")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<WashingRecipe>> WASHING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("washing", () -> serializer(WashingRecipe.CODEC, WashingRecipe.STREAM_CODEC));
 
     /** Smelting / blasting whose result is an item tag, for other mods' metals (see TagResult). */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TagSmeltingRecipe>> TAG_SMELTING_SERIALIZER =
