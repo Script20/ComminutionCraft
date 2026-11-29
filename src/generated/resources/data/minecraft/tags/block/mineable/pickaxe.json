@@ -41,6 +41,12 @@
     "comminutioncraft:antimatter_purifier",
     "comminutioncraft:annihilation_generator",
     "comminutioncraft:antimatter_cable",
-    "comminutioncraft:antimatter_energy_battery"
+    "comminutioncraft:antimatter_energy_battery",
+    "comminutioncraft:containment_frame",
+    "comminutioncraft:horizon_controller",
+    "comminutioncraft:horizon_port",
+    "comminutioncraft:singularity_processor",
+    "comminutioncraft:singularity_cable",
+    "comminutioncraft:singularity_energy_battery"
   ]
 }

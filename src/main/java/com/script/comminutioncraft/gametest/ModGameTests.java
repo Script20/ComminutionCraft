@@ -24,6 +24,7 @@ import com.script.comminutioncraft.common.machine.ElectricSmelterBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
+import com.script.comminutioncraft.common.machine.EventHorizonReactorBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FuelMachineBlockEntity;
@@ -38,6 +39,7 @@ import com.script.comminutioncraft.common.machine.PelletPressBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
+import com.script.comminutioncraft.common.machine.SingularityProcessorBlockEntity;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import com.script.comminutioncraft.common.machine.control.ControllableMenu;
 import com.script.comminutioncraft.common.machine.control.MachineControls;
@@ -49,9 +51,11 @@ import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.registry.ModBlocks;
 import com.script.comminutioncraft.common.registry.ModDataComponents;
+import com.script.comminutioncraft.common.registry.ModDataMaps;
 import com.script.comminutioncraft.common.registry.ModFluids;
 import com.script.comminutioncraft.common.registry.ModItems;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -59,8 +63,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -87,6 +95,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -101,12 +110,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * below the structure, so the floor is y = 1 here and every 26.1 position is one higher.)
  * <p>1.21.1 finds tests by annotation ({@code @GameTestHolder}); 26.1 registers them as TEST_FUNCTIONS.
  * <p>PORT: the tests of later stages come back with them (from {@code port/java/.../gametest/ModGameTests.java});
- * here are tiers 1-5, cables, the wrench, side config, redstone, the battery and upgrades on an electric machine.
+ * here are tiers 1-6, cables, the wrench, side config, redstone, the battery and upgrades on an electric machine.
  */
 @GameTestHolder(ComminutionCraft.MODID)
 @PrefixGameTestTemplate(false)
 public final class ModGameTests {
     private static final String FLOOR = "gametest/floor_5x3x5";
+    /** The Event Horizon Reactor tests: its 7x7x7 cage needs room. */
+    private static final String BIG_FLOOR = "gametest/floor_9x10x9";
     private static final int TIMEOUT = 400;
 
     // ---- Tests ----
@@ -1368,7 +1379,232 @@ public final class ModGameTests {
         });
     }
 
+    /**
+     * The 7x7x7 forms only with its inside empty; 1,000 mB antimatter ignites it; a stack of cobblestone dropped into
+     * the field is eaten (64 mass) and burned into FE, which the Output port pushes into a battery.
+     */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void horizonReactorEatsItemsForFe(GameTestHelper helper) {
+        var reactor = buildHorizon(helper);
+        BlockPos inside = new BlockPos(3, 4, 3);
+        helper.setBlock(inside, Blocks.STONE);
+        helper.setBlock(new BlockPos(0, 2, 4), ModBlocks.ANTIMATTER_ENERGY_BATTERY.get());
+        EnergyBatteryBlockEntity battery = be(helper, new BlockPos(0, 2, 4), EnergyBatteryBlockEntity.class);
+        int wait = EventHorizonReactorBlockEntity.FORM_CHECK_INTERVAL + 2;
+        helper.runAfterDelay(wait, () -> {
+            helper.assertTrue(!reactor.isFormed(), "It formed with a block inside");
+            helper.setBlock(inside, Blocks.AIR);
+            reactor.getAntimatter().fill(ModFluids.ANTIMATTER.get(), EventHorizonReactorBlockEntity.IGNITION_ANTIMATTER.get());
+            helper.runAfterDelay(wait, () -> {
+                helper.assertTrue(reactor.isFormed() && reactor.isIgnited(), "It should have formed and ignited (" + reactor.getStatus() + ")");
+                helper.assertTrue(reactor.getAntimatter().getAmount() == 0, "Ignition should use the antimatter");
+                helper.spawnItem(Items.COBBLESTONE, new Vec3(4.5, 5.5, 4.5)).getItem().setCount(64);
+                helper.succeedWhen(() -> {
+                    helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, reactor.getField()).isEmpty(), "The cobblestone wasn't eaten");
+                    helper.assertTrue(battery.getEnergy() >= 64L * EventHorizonReactorBlockEntity.ENERGY_PER_MASS.get() - 1,
+                            "Expected 64 mass worth of FE in the battery, has " + battery.getEnergy() + " (mass left " + reactor.getMass() + ")");
+                    helper.assertTrue(helper.getBlockState(new BlockPos(1, 2, 1)).getValue(MachineBlock.LIT), "The frame should glow");
+                });
+            });
+        });
+    }
+
+    /** Anything alive that walks into a running reactor's field dies - a pig, and a player in creative mode. */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void horizonFieldKillsEvenCreative(GameTestHelper helper) {
+        var reactor = buildHorizon(helper);
+        reactor.getAntimatter().fill(ModFluids.ANTIMATTER.get(), EventHorizonReactorBlockEntity.IGNITION_ANTIMATTER.get());
+        helper.runAfterDelay(EventHorizonReactorBlockEntity.FORM_CHECK_INTERVAL + 2, () -> {
+            helper.assertTrue(reactor.isIgnited(), "It should have ignited (" + reactor.getStatus() + ")");
+            var pig = helper.spawn(EntityType.PIG, new Vec3(4.5, 4.0, 4.5));
+            ServerPlayer player = levelPlayer(helper, GameType.CREATIVE, new Vec3(3.5, 4.0, 3.5));
+            helper.succeedWhen(() -> {
+                helper.assertTrue(!pig.isAlive(), "The pig survived the field");
+                helper.assertTrue(player.isDeadOrDying(), "The creative player survived the field");
+                removePlayers(helper, player);
+            });
+        });
+    }
+
+    /**
+     * A Singularity Processor next to an unlit Event Horizon Reactor waits; once the reactor ignites (its black hole is
+     * within range), 2 raw iron become 10 iron ingots (by-products are random, so they're not checked).
+     */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void horizonProcessorNeedsBlackHole(GameTestHelper helper) {
+        var reactor = buildHorizon(helper);
+        BlockPos pos = new BlockPos(8, 2, 8);
+        helper.setBlock(pos, ModBlocks.SINGULARITY_PROCESSOR.get());
+        var processor = be(helper, pos, SingularityProcessorBlockEntity.class);
+        ((MachineEnergyStorage) processor.getEnergyHandler()).set(MachineConfig.SINGULARITY_PROCESSOR_ENERGY_CAPACITY.get());
+        processor.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON, 2));
+        int time = SingularityProcessorBlockEntity.PROCESS_TIME.get();
+        helper.runAfterDelay(time + 25, () -> {
+            helper.assertTrue(processor.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT).isEmpty(), "It worked without a black hole nearby");
+            reactor.getAntimatter().fill(ModFluids.ANTIMATTER.get(), EventHorizonReactorBlockEntity.IGNITION_ANTIMATTER.get());
+            helper.succeedWhen(() -> {
+                ItemStack output = processor.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+                helper.assertTrue(output.is(Items.IRON_INGOT) && output.getCount() == 10,
+                        "Expected 10 iron ingots, got " + output + " (near hole: " + processor.isNearHole() + ")");
+            });
+        });
+    }
+
+    /**
+     * Switched off by redstone, a reactor with antimatter doesn't ignite and a pig inside lives; switched on it ignites
+     * and the pig dies, but a spectator in the field is left alone; off again, the black hole goes dormant (still there,
+     * dark, harmless).
+     */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void horizonRedstoneOffIsSafe(GameTestHelper helper) {
+        var reactor = buildHorizon(helper);
+        int ignition = EventHorizonReactorBlockEntity.IGNITION_ANTIMATTER.get();
+        reactor.getControls().setRedstone(RedstoneMode.HIGH); // no signal: off
+        reactor.getAntimatter().fill(ModFluids.ANTIMATTER.get(), ignition);
+        var pig = helper.spawn(EntityType.PIG, new Vec3(4.5, 5.0, 4.5));
+        pig.setNoAi(true);
+        pig.setNoGravity(true); // stays in the field (the bottom layer it would fall to is outside it)
+        int wait = EventHorizonReactorBlockEntity.FORM_CHECK_INTERVAL + 2;
+        helper.runAfterDelay(wait, () -> {
+            helper.assertTrue(reactor.isFormed() && !reactor.isIgnited(), "Switched off, it ignited anyway (" + reactor.getStatus() + ")");
+            helper.assertTrue(reactor.getAntimatter().getAmount() == ignition, "Switched off, it used the antimatter");
+            helper.assertTrue(pig.isAlive(), "Switched off, the field killed the pig");
+            ServerPlayer spectator = levelPlayer(helper, GameType.SPECTATOR, new Vec3(3.5, 4.0, 3.5));
+            reactor.getControls().setRedstone(RedstoneMode.IGNORE);
+            helper.runAfterDelay(10, () -> {
+                helper.assertTrue(reactor.isActive(), "Switched on, it should have ignited (" + reactor.getStatus() + ")");
+                helper.assertTrue(!pig.isAlive(), "The pig survived the field");
+                helper.assertTrue(spectator.isAlive() && !spectator.isDeadOrDying(), "The field killed a spectator");
+                reactor.getControls().setRedstone(RedstoneMode.HIGH);
+                helper.runAfterDelay(2, () -> {
+                    helper.assertTrue(reactor.isIgnited() && !reactor.isActive(), "Off again, the black hole should be dormant");
+                    helper.assertTrue(!helper.getBlockState(new BlockPos(1, 2, 1)).getValue(MachineBlock.LIT), "A dormant reactor's frame should be dark");
+                    removePlayers(helper, spectator);
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    /**
+     * Advancements from machine moments: a player standing outside the cage gets "Event Horizon" when the black hole
+     * ignites; a creative player who walks into the field gets the hidden "Spaghettified" (and dies).
+     */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void horizonAdvancements(GameTestHelper helper) {
+        var reactor = buildHorizon(helper);
+        ServerPlayer watcher = levelPlayer(helper, GameType.SURVIVAL, new Vec3(8.5, 2.0, 8.5));
+        reactor.getAntimatter().fill(ModFluids.ANTIMATTER.get(), EventHorizonReactorBlockEntity.IGNITION_ANTIMATTER.get());
+        helper.runAfterDelay(EventHorizonReactorBlockEntity.FORM_CHECK_INTERVAL + 2, () -> {
+            helper.assertTrue(reactor.isActive(), "It should have ignited (" + reactor.getStatus() + ")");
+            helper.assertTrue(advancementDone(helper, watcher, "event_horizon"), "The player nearby didn't get Event Horizon");
+            helper.assertTrue(!advancementDone(helper, watcher, "spaghettified"), "Spaghettified without going in");
+            ServerPlayer diver = levelPlayer(helper, GameType.CREATIVE, new Vec3(3.5, 4.0, 3.5));
+            helper.succeedWhen(() -> {
+                helper.assertTrue(advancementDone(helper, diver, "spaghettified"), "Walking into the field didn't give Spaghettified");
+                removePlayers(helper, watcher, diver);
+            });
+        });
+    }
+
+    /**
+     * The black hole's matter masses (owner, 2026-11-14): plain materials 1, metals and gems by rarity in powers of 2,
+     * blocks 9 x, single items overriding their tags (copper ore drops several, nether gold ore drops nuggets).
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void matterMassValues(GameTestHelper helper) {
+        var expected = new LinkedHashMap<Item, Integer>();
+        expected.put(Items.COBBLESTONE, 1);
+        expected.put(Items.DIRT, 1);
+        expected.put(Items.OAK_LOG, 1);
+        expected.put(Items.COPPER_INGOT, 8);
+        expected.put(Items.IRON_INGOT, 16);
+        expected.put(Items.RAW_IRON, 16);
+        expected.put(Items.IRON_ORE, 16);
+        expected.put(Items.IRON_NUGGET, 1);
+        expected.put(Items.IRON_BLOCK, 144);
+        expected.put(Items.RAW_IRON_BLOCK, 144);
+        expected.put(Items.GOLD_INGOT, 32);
+        expected.put(Items.GOLD_NUGGET, 2);
+        expected.put(Items.NETHER_GOLD_ORE, 8);
+        expected.put(Items.COPPER_ORE, 32);
+        expected.put(Items.LAPIS_LAZULI, 32);
+        expected.put(Items.LAPIS_ORE, 256);
+        expected.put(Items.DIAMOND, 128);
+        expected.put(Items.DIAMOND_BLOCK, 1152);
+        expected.put(Items.NETHERITE_INGOT, 1024);
+        expected.put(Items.REDSTONE, 4);
+        expected.put(Items.COAL, 8);
+        expected.put(Items.NETHER_STAR, 2048);
+        expected.put(Items.DRAGON_EGG, 4096);
+        expected.put(Items.MUSIC_DISC_CAT, 64);
+        expected.put(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, 64);
+        expected.put(ModItems.TINY_COAL.get(), 1);
+        expected.put(ModItems.GRANULATED_IRON.get(), 16);
+        expected.put(ModItems.WASHED_GOLD.get(), 32);
+        expected.put(ModItems.SINGULARITY_SHARD.get(), 1024);
+        expected.forEach((item, mass) -> {
+            int got = ModDataMaps.massOf(new ItemStack(item));
+            helper.assertTrue(got == mass, item + " should weigh " + mass + ", weighs " + got);
+        });
+        helper.succeed();
+    }
+
     // ---- Helpers ----
+
+    /**
+     * Builds a 7x7x7 Event Horizon Reactor at x/z 1-7, y 2-8 (on the 9x10x9 floor): Containment Frame on every edge, the
+     * controller in the middle of the south bottom edge facing south, an Input port in the east bottom edge and an
+     * Output port in the west bottom edge. Its middle is (4, 5, 4).
+     */
+    private static EventHorizonReactorBlockEntity buildHorizon(GameTestHelper helper) {
+        for (int x = 1; x <= 7; x++) {
+            for (int y = 2; y <= 8; y++) {
+                for (int z = 1; z <= 7; z++) {
+                    int outer = (x == 1 || x == 7 ? 1 : 0) + (y == 2 || y == 8 ? 1 : 0) + (z == 1 || z == 7 ? 1 : 0);
+                    if (outer >= 2) {
+                        helper.setBlock(new BlockPos(x, y, z), ModBlocks.CONTAINMENT_FRAME.get());
+                    }
+                }
+            }
+        }
+        BlockPos controller = new BlockPos(4, 2, 7);
+        helper.setBlock(controller, ModBlocks.HORIZON_CONTROLLER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.SOUTH));
+        helper.setBlock(new BlockPos(7, 2, 4), ModBlocks.HORIZON_PORT.get());
+        helper.setBlock(new BlockPos(1, 2, 4), ModBlocks.HORIZON_PORT.get().defaultBlockState()
+                .setValue(AcceleratorPortBlock.OUTPUT, true));
+        return be(helper, controller, EventHorizonReactorBlockEntity.class);
+    }
+
+    private static boolean advancementDone(GameTestHelper helper, ServerPlayer player, String name) {
+        var holder = helper.getLevel().getServer().getAdvancements().get(ComminutionCraft.id("main/" + name));
+        helper.assertTrue(holder != null, "No advancement main/" + name);
+        return player.getAdvancements().getOrStartProgress(holder).isDone();
+    }
+
+    /**
+     * A player standing in the test world, ticked by the level like any player and able to die and earn advancements.
+     * 1.21.1's makeMockServerPlayerInLevel logs it in, and Jade's login packet breaks its mock connection; this one
+     * never logs in and swallows its packets (NeoForge's FakePlayerNetHandler). Remove it with {@link #removePlayers}.
+     */
+    private static ServerPlayer levelPlayer(GameTestHelper helper, GameType mode, Vec3 at) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "test-player"),
+                ClientInformation.createDefault());
+        // a FakePlayer's connection sends nothing whoever uses it (its handler class is private, so borrow one)
+        player.connection = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "test-player-net")).connection;
+        player.setGameMode(mode);
+        Vec3 absolute = helper.absoluteVec(at);
+        player.moveTo(absolute.x, absolute.y, absolute.z, 0, 0);
+        level.addNewPlayer(player);
+        return player;
+    }
+
+    private static void removePlayers(GameTestHelper helper, ServerPlayer... players) {
+        for (ServerPlayer player : players) {
+            helper.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
+        }
+    }
 
     /**
      * Builds a 5x5 Particle Accelerator ring at x 0-4, y 2, z 0-4: segments, the controller in the middle of the south

@@ -1,0 +1,33 @@
+{
+  "parent": "comminutioncraft:main/event_horizon",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "comminutioncraft:singularity_energy_battery"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.comminutioncraft.singularity_energy_battery.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "comminutioncraft:singularity_energy_battery"
+    },
+    "title": {
+      "translate": "advancements.comminutioncraft.singularity_energy_battery.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

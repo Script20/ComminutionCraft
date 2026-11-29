@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "comminutioncraft:singularity_circuit"
+    },
+    "F": {
+      "item": "comminutioncraft:containment_frame"
+    },
+    "H": {
+      "item": "comminutioncraft:singularity_shard"
+    },
+    "S": {
+      "item": "comminutioncraft:antimatter_energy_battery"
+    }
+  },
+  "pattern": [
+    "BHB",
+    "SFS",
+    "BHB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:singularity_energy_battery"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "comminutioncraft:antimatter_circuit"
+    },
+    "F": {
+      "item": "comminutioncraft:containment_frame"
+    },
+    "X": {
+      "item": "comminutioncraft:annihilation_generator"
+    }
+  },
+  "pattern": [
+    "FAF",
+    "AXA",
+    "FAF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:horizon_controller"
+  }
+}

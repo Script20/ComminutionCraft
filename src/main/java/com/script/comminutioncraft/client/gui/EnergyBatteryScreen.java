@@ -34,7 +34,9 @@ public class EnergyBatteryScreen extends MachineScreen<EnergyBatteryMenu> {
         return new EnergyBatteryScreen(menu, inventory, title, Tier.ANTIMATTER);
     }
 
-    // PORT (stage 6): the singularity factory (its Tier seams).
+    public static EnergyBatteryScreen singularity(EnergyBatteryMenu menu, Inventory inventory, Component title) {
+        return new EnergyBatteryScreen(menu, inventory, title, Tier.SINGULARITY);
+    }
 
     @Override
     protected boolean isActive() {

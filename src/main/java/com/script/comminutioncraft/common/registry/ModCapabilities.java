@@ -13,6 +13,7 @@ import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
+import com.script.comminutioncraft.common.machine.HorizonPortBlockEntity;
 import com.script.comminutioncraft.common.machine.OrePurifierBlockEntity;
 import com.script.comminutioncraft.common.machine.OreWasherBlockEntity;
 import com.script.comminutioncraft.common.machine.PelletPressBlockEntity;
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
  * configuration (default bottom = output, every other side = input); the generator takes fuel from any side.
  * Energy: FE machines accept it; generators give it on every side; batteries take it on Input faces and give it on Output
  * faces (none on None faces); cables on every side except ones cut with the wrench.
- * <p>PORT: tools (7), tier 6, factories (7), ore miners (7), item pipes (7) and creative blocks (7) come back
+ * <p>PORT: tools (7), factories (7), ore miners (7), item pipes (7) and creative blocks (7) come back
  * with their stages (full list in {@code port/java/.../common/registry/ModCapabilities.java}).
  */
 public final class ModCapabilities {
@@ -46,6 +47,7 @@ public final class ModCapabilities {
         tier3(event);
         tier4(event);
         tier5(event);
+        tier6(event);
         conduits(event);
     }
 
@@ -114,6 +116,20 @@ public final class ModCapabilities {
         battery(event, ModBlockEntities.ANTIMATTER_ENERGY_BATTERY.get());
     }
 
+    /** Singularity: the Event Horizon Reactor through its ports, the processor. */
+    private static void tier6(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.HORIZON_PORT.get(), HorizonPortBlockEntity::getItemHandler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.HORIZON_PORT.get(), HorizonPortBlockEntity::getFluidHandler);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.HORIZON_PORT.get(), HorizonPortBlockEntity::getEnergyHandler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.EVENT_HORIZON_REACTOR.get(), SidedInvWrapper::new);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.EVENT_HORIZON_REACTOR.get(),
+                (reactor, side) -> side == null ? reactor.getTanks() : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.EVENT_HORIZON_REACTOR.get(),
+                (reactor, side) -> side == null ? reactor.getEnergy() : null);
+        processing(event, ModBlockEntities.SINGULARITY_PROCESSOR.get());
+        battery(event, ModBlockEntities.SINGULARITY_ENERGY_BATTERY.get());
+    }
+
     /** Pipes and cables store nothing: their handlers route straight to the network (not through a cut arm). */
     private static void conduits(RegisterCapabilitiesEvent event) {
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, blockEntity, side) ->
@@ -123,7 +139,7 @@ public final class ModCapabilities {
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, blockEntity, side) ->
                 side != null && state.getValue(EnergyCableBlock.CONNECTIONS.get(side)) == CableConnection.DISABLED
                         ? null : new CableEnergyHandler(level, pos, side, ((EnergyCableBlock) state.getBlock()).getTransferRate()),
-                ModBlocks.ENERGY_CABLE.get(), ModBlocks.FUSION_CABLE.get(), ModBlocks.ANTIMATTER_CABLE.get());
+                ModBlocks.ENERGY_CABLE.get(), ModBlocks.FUSION_CABLE.get(), ModBlocks.ANTIMATTER_CABLE.get(), ModBlocks.SINGULARITY_CABLE.get());
     }
 
     // ---- Shared shapes ----

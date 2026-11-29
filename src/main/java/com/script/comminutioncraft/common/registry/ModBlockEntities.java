@@ -17,9 +17,11 @@ import com.script.comminutioncraft.common.machine.ElectricGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
+import com.script.comminutioncraft.common.machine.EventHorizonReactorBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FusionReactorBlockEntity;
+import com.script.comminutioncraft.common.machine.HorizonPortBlockEntity;
 import com.script.comminutioncraft.common.machine.IsotopeSeparatorBlockEntity;
 import com.script.comminutioncraft.common.machine.MhdGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.OrePurifierBlockEntity;
@@ -30,13 +32,14 @@ import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaSmelterBlockEntity;
 import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
+import com.script.comminutioncraft.common.machine.SingularityProcessorBlockEntity;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-5 have tiers 1-5; the rest come back with their stages. */
+/** PORT: stages 2-6 have tiers 1-6; the rest come back with their stages. */
 public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ComminutionCraft.MODID);
@@ -175,6 +178,23 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntimatterPurifierBlockEntity>> ANTIMATTER_PURIFIER =
             BLOCK_ENTITY_TYPES.register("antimatter_purifier",
                     () -> BlockEntityType.Builder.of(AntimatterPurifierBlockEntity::new, ModBlocks.ANTIMATTER_PURIFIER.get()).build(null));
+
+    // Tier 6
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EventHorizonReactorBlockEntity>> EVENT_HORIZON_REACTOR =
+            BLOCK_ENTITY_TYPES.register("event_horizon_reactor",
+                    () -> BlockEntityType.Builder.of(EventHorizonReactorBlockEntity::new, ModBlocks.HORIZON_CONTROLLER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HorizonPortBlockEntity>> HORIZON_PORT =
+            BLOCK_ENTITY_TYPES.register("horizon_port",
+                    () -> BlockEntityType.Builder.of(HorizonPortBlockEntity::new, ModBlocks.HORIZON_PORT.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SingularityProcessorBlockEntity>> SINGULARITY_PROCESSOR =
+            BLOCK_ENTITY_TYPES.register("singularity_processor",
+                    () -> BlockEntityType.Builder.of(SingularityProcessorBlockEntity::new, ModBlocks.SINGULARITY_PROCESSOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyBatteryBlockEntity>> SINGULARITY_ENERGY_BATTERY =
+            BLOCK_ENTITY_TYPES.register("singularity_energy_battery",
+                    () -> BlockEntityType.Builder.of(EnergyBatteryBlockEntity::singularity, ModBlocks.SINGULARITY_ENERGY_BATTERY.get()).build(null));
 
     private ModBlockEntities() {}
 }

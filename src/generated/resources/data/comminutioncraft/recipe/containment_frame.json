@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "comminutioncraft:antimatter_circuit"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "P": {
+      "item": "comminutioncraft:reactor_plating"
+    }
+  },
+  "pattern": [
+    "PGP",
+    "GAG",
+    "PGP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "comminutioncraft:containment_frame"
+  }
+}

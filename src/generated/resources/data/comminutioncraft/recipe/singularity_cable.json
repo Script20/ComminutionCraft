@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "comminutioncraft:antimatter_cable"
+    },
+    "S": {
+      "item": "comminutioncraft:singularity_circuit"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "CSC",
+    "CCC"
+  ],
+  "result": {
+    "count": 8,
+    "id": "comminutioncraft:singularity_cable"
+  }
+}

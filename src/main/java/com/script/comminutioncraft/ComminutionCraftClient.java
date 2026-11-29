@@ -5,6 +5,7 @@ import com.script.comminutioncraft.client.ModKeyMappings;
 import com.script.comminutioncraft.client.ModTooltips;
 import com.script.comminutioncraft.client.gui.ConfigSectionScreen;
 import com.script.comminutioncraft.client.registry.ClientRegistries;
+import com.script.comminutioncraft.client.sound.MachineSounds;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -28,8 +29,9 @@ public class ComminutionCraftClient {
         // per-player settings (machine sound volume)
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 
-        // Game events. PORT: machine sounds (stage 2+).
+        // Game events
         NeoForge.EVENT_BUS.addListener(ModKeyMappings::onClientTick);
         NeoForge.EVENT_BUS.addListener(ModTooltips::onTooltip);
+        NeoForge.EVENT_BUS.addListener(MachineSounds::onClientTick); // the machines' working sounds
     }
 }

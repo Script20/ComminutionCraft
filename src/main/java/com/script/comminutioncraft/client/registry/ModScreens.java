@@ -6,6 +6,7 @@ import com.script.comminutioncraft.client.gui.CoalSmelterScreen;
 import com.script.comminutioncraft.client.gui.ElectricGeneratorScreen;
 import com.script.comminutioncraft.client.gui.ElectricMachineScreen;
 import com.script.comminutioncraft.client.gui.EnergyBatteryScreen;
+import com.script.comminutioncraft.client.gui.EventHorizonScreen;
 import com.script.comminutioncraft.client.gui.FluidMachineScreen;
 import com.script.comminutioncraft.client.gui.FrothFlotationCellScreen;
 import com.script.comminutioncraft.client.gui.FusionReactorScreen;
@@ -14,18 +15,20 @@ import com.script.comminutioncraft.client.gui.OreWasherScreen;
 import com.script.comminutioncraft.client.gui.ParticleAcceleratorScreen;
 import com.script.comminutioncraft.client.gui.PelletPressScreen;
 import com.script.comminutioncraft.client.gui.PlasmaMachineScreen;
+import com.script.comminutioncraft.client.gui.SingularityProcessorScreen;
 import com.script.comminutioncraft.common.machine.ElectricMachineMenu;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellMenu;
 import com.script.comminutioncraft.common.machine.OrePurifierMenu;
 import com.script.comminutioncraft.common.machine.OreWasherMenu;
 import com.script.comminutioncraft.common.machine.PelletPressMenu;
+import com.script.comminutioncraft.common.machine.SingularityProcessorMenu;
 import com.script.comminutioncraft.common.registry.ModMenus;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /**
  * Which screen opens for each menu, by tier. Machines whose menu type is declared as {@code ElectricMachineMenu} but
  * holds a subclass (washer, purifier...) cast it for their own screen.
- * <p>PORT: tier 6, the creative blocks, item pipes, ore miners and factories come back with their stages.
+ * <p>PORT: the creative blocks, item pipes, ore miners and factories come back with their stages.
  */
 public final class ModScreens {
     private ModScreens() {
@@ -76,5 +79,11 @@ public final class ModScreens {
         event.<ElectricMachineMenu, OrePurifierScreen>register(ModMenus.ANTIMATTER_PURIFIER.get(),
                 (menu, inventory, title) -> OrePurifierScreen.antimatter((OrePurifierMenu) menu, inventory, title));
         event.register(ModMenus.ANTIMATTER_ENERGY_BATTERY.get(), EnergyBatteryScreen::antimatter);
+
+        // Tier 6 - Singularity
+        event.register(ModMenus.EVENT_HORIZON.get(), EventHorizonScreen::new);
+        event.<ElectricMachineMenu, SingularityProcessorScreen>register(ModMenus.SINGULARITY_PROCESSOR.get(),
+                (menu, inventory, title) -> new SingularityProcessorScreen((SingularityProcessorMenu) menu, inventory, title));
+        event.register(ModMenus.SINGULARITY_ENERGY_BATTERY.get(), EnergyBatteryScreen::singularity);
     }
 }

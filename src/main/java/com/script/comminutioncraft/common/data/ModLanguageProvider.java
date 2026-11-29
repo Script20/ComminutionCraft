@@ -3,7 +3,9 @@ package com.script.comminutioncraft.common.data;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.config.MachineConfig;
 import com.script.comminutioncraft.common.registry.ModBlocks;
+import com.script.comminutioncraft.common.registry.ModEntities;
 import com.script.comminutioncraft.common.registry.ModItems;
+import com.script.comminutioncraft.common.registry.ModSounds;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 import net.minecraft.data.PackOutput;
@@ -12,7 +14,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 /**
  * English names and every UI string. Plain-string keys are all here already; names of blocks, items and entities
  * come back with their stages.
- * <p>PORT: later stages' block / item / entity names, machine sound subtitles (6), tools (7), stone and wood (7).
+ * <p>PORT: later stages' block / item / entity names, tools (7), stone and wood (7).
  */
 public class ModLanguageProvider extends LanguageProvider {
     public ModLanguageProvider(PackOutput output) {
@@ -81,6 +83,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("jei.comminutioncraft.time.antimatter_washer", "Antimatter Washer: %s");
         add("jei.comminutioncraft.time.antimatter_purifier", "Antimatter Purifier: %s");
         add(ModBlocks.ANNIHILATION_GENERATOR.get(), "Annihilation Generator");
+        add(ModBlocks.CONTAINMENT_FRAME.get(), "Containment Frame");
+        add(ModBlocks.SINGULARITY_PROCESSOR.get(), "Singularity Processor");
+        add(ModBlocks.SINGULARITY_CABLE.get(), "Singularity Cable");
+        add(ModBlocks.SINGULARITY_ENERGY_BATTERY.get(), "Singularity Energy Battery");
         add(ModItems.SINGULARITY_CIRCUIT.get(), "Singularity Circuit");
         add(ModItems.SINGULARITY_SHARD.get(), "Singularity Shard");
         add(ModItems.SPEED_UPGRADE.get(), "Speed Upgrade");
@@ -117,6 +123,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("jei.comminutioncraft.time.singularity_processor", "Singularity Processor: %s");
         add("jei.comminutioncraft.singularity.needs_hole", "Needs a running Event Horizon Reactor within %s blocks");
         add("jei.comminutioncraft.singularity.byproduct", "Sometimes: %s (%s)");
+        add(ModEntities.BLACK_HOLE.get(), "Black Hole");
+        add(ModBlocks.HORIZON_CONTROLLER.get(), "Event Horizon Controller");
+        add(ModBlocks.HORIZON_PORT.get(), "Horizon Port");
         add("death.attack.comminutioncraft.event_horizon", "%1$s crossed the event horizon");
         add("death.attack.comminutioncraft.event_horizon.player", "%1$s crossed the event horizon whilst fighting %2$s");
         add("message.comminutioncraft.wrench.horizon_port_input", "Horizon Port: Input (takes items and antimatter)");
@@ -253,7 +262,14 @@ public class ModLanguageProvider extends LanguageProvider {
         add("comminutioncraft.configuration.machineSoundVolume", "Machine Sound Volume");
         add("comminutioncraft.configuration.machineSoundVolume.tooltip",
                 "Volume of the machines' working sounds and the black hole, in percent (on top of Minecraft's Blocks volume).");
+        for (String name : ModSounds.MACHINES) {
+            add(ModSoundsProvider.subtitle("machine." + name),
+                    ModSounds.displayName(name) + " runs");
+        }
         ModAdvancements.lang().forEach(this::add);
+        add(ModSoundsProvider.subtitle("black_hole.form"), "Black hole forms");
+        add(ModSoundsProvider.subtitle("black_hole.hum"), "Black hole hums");
+        add(ModSoundsProvider.subtitle("black_hole.collapse"), "Black hole collapses");
         add("comminutioncraft.configuration.includeHotbar", "Include Hotbar");
         add("comminutioncraft.configuration.guide_book", "Guide Book");
         add("comminutioncraft.configuration.giveOnFirstJoin", "Give on First Join");

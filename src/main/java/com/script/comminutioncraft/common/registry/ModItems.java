@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-5 have the plain items, the wrench and the tier 1-5 block items; tools and the rest come back with their stages. */
+/** PORT: stages 2-6 have the plain items, the wrench and the tier 1-6 block items; tools and the rest come back with their stages. */
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ComminutionCraft.MODID);
 
@@ -140,6 +140,15 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ACCELERATOR_SEGMENT = ITEMS.registerSimpleBlockItem("accelerator_segment", ModBlocks.ACCELERATOR_SEGMENT);
     public static final DeferredItem<BlockItem> ACCELERATOR_PORT = ITEMS.registerSimpleBlockItem("accelerator_port", ModBlocks.ACCELERATOR_PORT);
     public static final DeferredItem<BlockItem> ACCELERATOR_CONTROLLER = ITEMS.registerSimpleBlockItem("accelerator_controller", ModBlocks.ACCELERATOR_CONTROLLER);
+    // Tier 6
+    public static final DeferredItem<BlockItem> CONTAINMENT_FRAME = ITEMS.registerSimpleBlockItem("containment_frame", ModBlocks.CONTAINMENT_FRAME);
+    public static final DeferredItem<BlockItem> HORIZON_CONTROLLER = ITEMS.registerSimpleBlockItem("horizon_controller", ModBlocks.HORIZON_CONTROLLER);
+    public static final DeferredItem<BlockItem> HORIZON_PORT = ITEMS.registerSimpleBlockItem("horizon_port", ModBlocks.HORIZON_PORT);
+    public static final DeferredItem<BlockItem> SINGULARITY_PROCESSOR = ITEMS.registerSimpleBlockItem("singularity_processor", ModBlocks.SINGULARITY_PROCESSOR);
+    public static final DeferredItem<BlockItem> SINGULARITY_CABLE = ITEMS.registerSimpleBlockItem("singularity_cable", ModBlocks.SINGULARITY_CABLE);
+    public static final DeferredItem<EnergyBatteryItem> SINGULARITY_ENERGY_BATTERY = ITEMS.registerItem("singularity_energy_battery",
+            properties -> new EnergyBatteryItem(ModBlocks.SINGULARITY_ENERGY_BATTERY.get(), properties, EnergyBatteryBlockEntity.SINGULARITY_CAPACITY, 0xFFBA38),
+            new Item.Properties());
     /** Wears 1 per {@code waterPerFilterWear} mB of water it helps make (AtmosphericWaterGeneratorBlockEntity). */
     public static final DeferredItem<Item> AIR_FILTER = ITEMS.registerSimpleItem("air_filter",
             new Item.Properties().durability(AtmosphericWaterGeneratorBlockEntity.FILTER_DURABILITY));

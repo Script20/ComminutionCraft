@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "facing=east,lit=false,output=false": {
+      "model": "comminutioncraft:block/horizon_port"
+    },
+    "facing=east,lit=false,output=true": {
+      "model": "comminutioncraft:block/horizon_port_output"
+    },
+    "facing=east,lit=true,output=false": {
+      "model": "comminutioncraft:block/horizon_port_on"
+    },
+    "facing=east,lit=true,output=true": {
+      "model": "comminutioncraft:block/horizon_port_output_on"
+    },
+    "facing=north,lit=false,output=false": {
+      "model": "comminutioncraft:block/horizon_port"
+    },
+    "facing=north,lit=false,output=true": {
+      "model": "comminutioncraft:block/horizon_port_output"
+    },
+    "facing=north,lit=true,output=false": {
+      "model": "comminutioncraft:block/horizon_port_on"
+    },
+    "facing=north,lit=true,output=true": {
+      "model": "comminutioncraft:block/horizon_port_output_on"
+    },
+    "facing=south,lit=false,output=false": {
+      "model": "comminutioncraft:block/horizon_port"
+    },
+    "facing=south,lit=false,output=true": {
+      "model": "comminutioncraft:block/horizon_port_output"
+    },
+    "facing=south,lit=true,output=false": {
+      "model": "comminutioncraft:block/horizon_port_on"
+    },
+    "facing=south,lit=true,output=true": {
+      "model": "comminutioncraft:block/horizon_port_output_on"
+    },
+    "facing=west,lit=false,output=false": {
+      "model": "comminutioncraft:block/horizon_port"
+    },
+    "facing=west,lit=false,output=true": {
+      "model": "comminutioncraft:block/horizon_port_output"
+    },
+    "facing=west,lit=true,output=false": {
+      "model": "comminutioncraft:block/horizon_port_on"
+    },
+    "facing=west,lit=true,output=true": {
+      "model": "comminutioncraft:block/horizon_port_output_on"
+    }
+  }
+}

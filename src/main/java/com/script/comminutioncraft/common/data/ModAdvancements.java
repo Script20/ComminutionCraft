@@ -27,8 +27,6 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
  * one tree per tier for the ore processing progression; a Special Parts tree (circuits, Reactor Plating, Fusion Fuel
  * Pellet, Singularity Shard). Most are "have the item"; the machine moments use MachineEventTrigger. Titles
  * and descriptions are lang keys ({@link #LANG}, written by ModLanguageProvider).
- * <p>PORT: the tier 6 tree, the rest of Special Parts and its machine-event ones (stage 6)
- * come back with their stages (from {@code port/java/.../common/data/ModAdvancements.java}).
  */
 public class ModAdvancements implements AdvancementProvider.AdvancementGenerator {
     /** Lang key -> English, filled while generating (and by {@link #lang()} for the language provider). */
@@ -105,14 +103,23 @@ public class ModAdvancements implements AdvancementProvider.AdvancementGenerator
                 .addCriterion("purifier", has(ModItems.ANTIMATTER_PURIFIER.get()))
                 .save(out, id("full_suite"));
 
-        // PORT (stage 6): the Singularity tree.
+        // Tier 6 - Singularity
+        AdvancementHolder horizon = event(root, "event_horizon", ModItems.HORIZON_CONTROLLER.get(), AdvancementType.CHALLENGE, false,
+                "Event Horizon", "Ignite a black hole", MachineEventTrigger.BLACK_HOLE_IGNITED);
+        event(horizon, "five_alive", ModItems.SINGULARITY_PROCESSOR.get(), AdvancementType.GOAL, false,
+                "Five Alive", "Turn one raw ore into five ingots", MachineEventTrigger.SINGULARITY_PROCESSED);
+        item(horizon, "singularity_energy_battery", ModItems.SINGULARITY_ENERGY_BATTERY.get(), "Two Billion", "Build a Singularity Energy Battery");
+        event(horizon, "spaghettified", ModItems.CONTAINMENT_FRAME.get(), AdvancementType.CHALLENGE, true,
+                "Spaghettified", "Walk into the event horizon", MachineEventTrigger.SPAGHETTIFIED);
 
         // Special parts
         AdvancementHolder electronic = item(root, "electronic_circuit", ModItems.ELECTRONIC_CIRCUIT.get(), "Circuitry", "Craft an Electronic Circuit");
         AdvancementHolder plasma = item(electronic, "plasma_circuit", ModItems.PLASMA_CIRCUIT.get(), "Plasma-Forged", "Assemble a Plasma Circuit");
         AdvancementHolder fusion = item(plasma, "fusion_circuit", ModItems.FUSION_CIRCUIT.get(), "Fused", "Assemble a Fusion Circuit");
-        item(fusion, "antimatter_circuit", ModItems.ANTIMATTER_CIRCUIT.get(), "Anti-Matters", "Assemble an Antimatter Circuit");
-        // PORT (stage 6): the Singularity Circuit and the shard (after the Antimatter Circuit).
+        AdvancementHolder antimatter = item(fusion, "antimatter_circuit", ModItems.ANTIMATTER_CIRCUIT.get(), "Anti-Matters", "Assemble an Antimatter Circuit");
+        AdvancementHolder ultimate = item(antimatter, "singularity_circuit", ModItems.SINGULARITY_CIRCUIT.get(), AdvancementType.GOAL,
+                "Ultimate Circuitry", "Assemble a Singularity Circuit");
+        item(ultimate, "singularity_shard", ModItems.SINGULARITY_SHARD.get(), AdvancementType.CHALLENGE, "Shard of Infinity", "Find a Singularity Shard");
         AdvancementHolder plating = item(plasma, "reactor_plating", ModItems.REACTOR_PLATING.get(), "Plated", "Forge Reactor Plating");
         item(plating, "fusion_fuel_pellet", ModItems.FUSION_FUEL_PELLET.get(), "Fuel Up", "Press a Fusion Fuel Pellet");
     }

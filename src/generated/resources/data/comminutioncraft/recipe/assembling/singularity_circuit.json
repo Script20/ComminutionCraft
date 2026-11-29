@@ -1,0 +1,11 @@
+{
+  "type": "comminutioncraft:assembling",
+  "antimatter": 50,
+  "ingredient": {
+    "item": "comminutioncraft:antimatter_circuit"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:singularity_circuit"
+  }
+}

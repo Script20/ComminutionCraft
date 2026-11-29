@@ -10,6 +10,8 @@ import com.script.comminutioncraft.common.machine.ContainmentCellBlock;
 import com.script.comminutioncraft.common.machine.ContainmentCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlock;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.HorizonControllerBlock;
+import com.script.comminutioncraft.common.machine.HorizonPortBlock;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
 import com.script.comminutioncraft.common.registry.ModDataComponents;
 import com.script.comminutioncraft.common.registry.ModFluids;
@@ -71,8 +73,7 @@ public final class ModTooltips {
         SimpleFluidContent fluid = stack.get(ModDataComponents.STORED_FLUID.get());
         FluidStack contents = fluid == null ? FluidStack.EMPTY : fluid.copy();
 
-        // PORT: ore miners, factories (7), item pipes (7), creative blocks (7), Soaryn Chest (7) and the horizon
-        // port / controller (6) add their lines here.
+        // PORT: ore miners, factories (7), item pipes (7), creative blocks (7) and Soaryn Chest (7) add their lines here.
         if (block instanceof EnergyCableBlock cable) {
             lines.add(gray("tooltip.comminutioncraft.cable_rate", number(cable.getTransferRate())));
         } else if (block instanceof FluidPipeBlock pipe) {
@@ -93,6 +94,11 @@ public final class ModTooltips {
                     ? gray("tooltip.comminutioncraft.tank_amount", "0", capacity)
                     : gray("tooltip.comminutioncraft.tank_amount_fluid", contents.getHoverName(), number(contents.getAmount()), capacity));
             contents = FluidStack.EMPTY;  // shown already
+        } else if (block instanceof HorizonPortBlock) {
+            lines.add(gray("tooltip.comminutioncraft.horizon_port"));
+            lines.add(Component.translatable("tooltip.comminutioncraft.accelerator_port.switch").withStyle(ChatFormatting.DARK_GRAY));
+        } else if (block instanceof HorizonControllerBlock) {
+            lines.add(Component.translatable("tooltip.comminutioncraft.horizon_controller").withStyle(ChatFormatting.GOLD));
         } else if (block instanceof AcceleratorPortBlock) {
             lines.add(gray("tooltip.comminutioncraft.accelerator_port"));
             lines.add(Component.translatable("tooltip.comminutioncraft.accelerator_port.switch").withStyle(ChatFormatting.DARK_GRAY));

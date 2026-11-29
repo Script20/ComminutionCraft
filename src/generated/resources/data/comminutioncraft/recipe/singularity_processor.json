@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "comminutioncraft:containment_frame"
+    },
+    "G": {
+      "tag": "c:storage_blocks/gold"
+    },
+    "S": {
+      "item": "comminutioncraft:singularity_circuit"
+    },
+    "X": {
+      "item": "comminutioncraft:antimatter_granulator"
+    }
+  },
+  "pattern": [
+    "FSF",
+    "GXG",
+    "FSF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:singularity_processor"
+  }
+}

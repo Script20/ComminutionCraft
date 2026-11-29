@@ -60,6 +60,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.ANTIMATTER_PURIFIER.get())
                 .add(ModBlocks.ANNIHILATION_GENERATOR.get())
                 .add(ModBlocks.ANTIMATTER_CABLE.get())
-                .add(ModBlocks.ANTIMATTER_ENERGY_BATTERY.get());
+                .add(ModBlocks.ANTIMATTER_ENERGY_BATTERY.get())
+                .add(ModBlocks.CONTAINMENT_FRAME.get())
+                .add(ModBlocks.HORIZON_CONTROLLER.get())
+                .add(ModBlocks.HORIZON_PORT.get())
+                .add(ModBlocks.SINGULARITY_PROCESSOR.get())
+                .add(ModBlocks.SINGULARITY_CABLE.get())
+                .add(ModBlocks.SINGULARITY_ENERGY_BATTERY.get());
     }
 }

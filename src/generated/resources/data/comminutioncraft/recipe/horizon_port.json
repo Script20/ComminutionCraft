@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "comminutioncraft:antimatter_circuit"
+    },
+    "C": {
+      "item": "comminutioncraft:antimatter_cable"
+    },
+    "F": {
+      "item": "comminutioncraft:containment_frame"
+    },
+    "M": {
+      "item": "comminutioncraft:magnetic_conduit"
+    }
+  },
+  "pattern": [
+    " A ",
+    "MFC",
+    " A "
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:horizon_port"
+  }
+}

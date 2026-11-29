@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
  * Block states, block models and the block items' models. Same JSON as 26.1's ModModelProvider made, written with
  * NeoForge's 1.21.1 builders (26.1's client item definitions in {@code assets/.../items} don't exist here: a block item's
  * model is {@code models/item/<id>.json}).
- * <p>PORT: tier 6, multiblocks, factories, miners, pipes, tanks, creative blocks, stone and wood come back with
+ * <p>PORT: multiblocks, factories, miners, pipes, tanks, creative blocks, stone and wood come back with
  * their stages (from {@code port/java/.../common/data/ModModelProvider.java}).
  */
 public class ModBlockStateProvider extends BlockStateProvider {
@@ -86,6 +86,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
         furnace(ModBlocks.ANNIHILATION_GENERATOR.get());
         conduit(ModBlocks.ANTIMATTER_CABLE.get());
         energyBattery(ModBlocks.ANTIMATTER_ENERGY_BATTERY.get());
+
+        // Tier 6: the frame lights up while the black hole lives; ports like the accelerator's
+        litCube(ModBlocks.CONTAINMENT_FRAME.get());
+        furnace(ModBlocks.HORIZON_CONTROLLER.get());
+        acceleratorPort(ModBlocks.HORIZON_PORT.get());
+        furnace(ModBlocks.SINGULARITY_PROCESSOR.get());
+        conduit(ModBlocks.SINGULARITY_CABLE.get());
+        energyBattery(ModBlocks.SINGULARITY_ENERGY_BATTERY.get());
     }
 
     /** A column block (<block>_side / <block>_top) with lit variants (<block>_side_on / <block>_top_on). */

@@ -7,6 +7,7 @@ import com.script.comminutioncraft.common.recipe.FlotationRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
 import com.script.comminutioncraft.common.recipe.PressingRecipe;
 import com.script.comminutioncraft.common.recipe.PurifyingRecipe;
+import com.script.comminutioncraft.common.recipe.SingularityRecipe;
 import com.script.comminutioncraft.common.recipe.TagBlastingRecipe;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.recipe.WashingRecipe;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * PORT: stages 2-5 have granulating, assembling, washing, pressing, purifying, flotation and the tag smelting/blasting results;
+ * PORT: stages 2-6 have granulating, assembling, washing, pressing, purifying, flotation, singularity processing and the tag smelting/blasting results;
  * flotation (5), singularity processing (6), drill bit + tool upgrade (7) come back with their stages.
  */
 public final class ModRecipes {
@@ -70,6 +71,13 @@ public final class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<FlotationRecipe>> FLOTATION_SERIALIZER =
             RECIPE_SERIALIZERS.register("flotation", () -> serializer(FlotationRecipe.CODEC, FlotationRecipe.STREAM_CODEC));
+
+    /** "comminutioncraft:singularity_processing" — Singularity Processor (tier 6, the 5x step). */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<SingularityRecipe>> SINGULARITY_TYPE =
+            RECIPE_TYPES.register("singularity_processing", () -> RecipeType.simple(ComminutionCraft.id("singularity_processing")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SingularityRecipe>> SINGULARITY_SERIALIZER =
+            RECIPE_SERIALIZERS.register("singularity_processing", () -> serializer(SingularityRecipe.CODEC, SingularityRecipe.STREAM_CODEC));
 
     /** Smelting / blasting whose result is an item tag, for other mods' metals (see TagResult). */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TagSmeltingRecipe>> TAG_SMELTING_SERIALIZER =

@@ -7,6 +7,7 @@ import com.script.comminutioncraft.common.machine.ElectricGeneratorMenu;
 import com.script.comminutioncraft.common.machine.ElectricMachineMenu;
 import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryMenu;
+import com.script.comminutioncraft.common.machine.EventHorizonMenu;
 import com.script.comminutioncraft.common.machine.FluidMachineMenu;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellMenu;
 import com.script.comminutioncraft.common.machine.FuelMachineMenu;
@@ -19,6 +20,7 @@ import com.script.comminutioncraft.common.machine.ParticleAcceleratorMenu;
 import com.script.comminutioncraft.common.machine.PelletPressMenu;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineMenu;
+import com.script.comminutioncraft.common.machine.SingularityProcessorMenu;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
@@ -26,7 +28,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-5 have tiers 1-5; the rest come back with their stages. */
+/** PORT: stages 2-6 have tiers 1-6; the rest come back with their stages. */
 public final class ModMenus {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ComminutionCraft.MODID);
 
@@ -125,6 +127,16 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<FrothFlotationCellMenu>> FROTH_FLOTATION_CELL =
             MENUS.register("froth_flotation_cell", () -> new MenuType<>(FrothFlotationCellMenu::client, FeatureFlags.VANILLA_SET));
+
+    // Tier 6
+    public static final DeferredHolder<MenuType<?>, MenuType<EventHorizonMenu>> EVENT_HORIZON =
+            MENUS.register("horizon_controller", () -> new MenuType<>(EventHorizonMenu::client, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<SingularityProcessorMenu>> SINGULARITY_PROCESSOR =
+            MENUS.register("singularity_processor", () -> new MenuType<>(SingularityProcessorMenu::client, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnergyBatteryMenu>> SINGULARITY_ENERGY_BATTERY =
+            MENUS.register("singularity_energy_battery", () -> new MenuType<>(EnergyBatteryMenu::clientSingularity, FeatureFlags.VANILLA_SET));
 
     private ModMenus() {}
 }

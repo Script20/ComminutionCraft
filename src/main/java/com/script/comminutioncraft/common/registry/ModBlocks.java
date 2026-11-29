@@ -16,6 +16,7 @@ import com.script.comminutioncraft.common.machine.CircuitAssemblerBlock;
 import com.script.comminutioncraft.common.machine.CoalGranulatorBlock;
 import com.script.comminutioncraft.common.machine.CoalSmelterBlock;
 import com.script.comminutioncraft.common.machine.ContainmentCellBlock;
+import com.script.comminutioncraft.common.machine.ContainmentFrameBlock;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorBlock;
 import com.script.comminutioncraft.common.machine.ElectricGranulatorBlock;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlock;
@@ -23,6 +24,8 @@ import com.script.comminutioncraft.common.machine.ElectrolyserBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.FluidTankBlock;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlock;
+import com.script.comminutioncraft.common.machine.HorizonControllerBlock;
+import com.script.comminutioncraft.common.machine.HorizonPortBlock;
 import com.script.comminutioncraft.common.machine.IsotopeSeparatorBlock;
 import com.script.comminutioncraft.common.machine.MachineBlock;
 import com.script.comminutioncraft.common.machine.MhdGeneratorBlock;
@@ -36,6 +39,7 @@ import com.script.comminutioncraft.common.machine.ReactorCasingBlock;
 import com.script.comminutioncraft.common.machine.ReactorControllerBlock;
 import com.script.comminutioncraft.common.machine.ReactorGlassBlock;
 import com.script.comminutioncraft.common.machine.ReactorPortBlock;
+import com.script.comminutioncraft.common.machine.SingularityProcessorBlock;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -44,7 +48,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-5 have tiers 1-5; tier 4-6 blocks, factories, miners, pipes, creative blocks, stone and wood come back with their stages. */
+/** PORT: stages 2-6 have tiers 1-6; tier 4-6 blocks, factories, miners, pipes, creative blocks, stone and wood come back with their stages. */
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ComminutionCraft.MODID);
 
@@ -230,6 +234,31 @@ public final class ModBlocks {
 
     public static final DeferredBlock<EnergyBatteryBlock> ANTIMATTER_ENERGY_BATTERY = BLOCKS.registerBlock(
             "antimatter_energy_battery", properties -> new EnergyBatteryBlock(properties, () -> ModBlockEntities.ANTIMATTER_ENERGY_BATTERY.get()),
+            tier2MachineProperties());
+
+    // Tier 6 (singularity), phase 6A: the Event Horizon Reactor
+    public static final DeferredBlock<ContainmentFrameBlock> CONTAINMENT_FRAME = BLOCKS.registerBlock(
+            "containment_frame", ContainmentFrameBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<HorizonControllerBlock> HORIZON_CONTROLLER = BLOCKS.registerBlock(
+            "horizon_controller", HorizonControllerBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<HorizonPortBlock> HORIZON_PORT = BLOCKS.registerBlock(
+            "horizon_port", HorizonPortBlock::new, tier2MachineProperties());
+
+    // Tier 6 phase 6B: the 5x step and tier-6 power gear
+    public static final DeferredBlock<SingularityProcessorBlock> SINGULARITY_PROCESSOR = BLOCKS.registerBlock(
+            "singularity_processor", SingularityProcessorBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<EnergyCableBlock> SINGULARITY_CABLE = BLOCKS.registerBlock(
+            "singularity_cable", properties -> new EnergyCableBlock(properties, EnergyCableBlock.SINGULARITY_CABLE_RATE), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(0.5F)
+                    .sound(SoundType.COPPER)
+                    .noOcclusion());
+
+    public static final DeferredBlock<EnergyBatteryBlock> SINGULARITY_ENERGY_BATTERY = BLOCKS.registerBlock(
+            "singularity_energy_battery", properties -> new EnergyBatteryBlock(properties, () -> ModBlockEntities.SINGULARITY_ENERGY_BATTERY.get()),
             tier2MachineProperties());
 
     /** Same feel as a vanilla furnace: needs a pickaxe, glows while burning. */

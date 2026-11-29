@@ -1,0 +1,70 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/zinc"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/zinc"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ores/zinc"
+      }
+    }
+  ],
+  "type": "comminutioncraft:singularity_processing",
+  "byproducts": [
+    {
+      "chance": 0.03,
+      "item": {
+        "count": 1,
+        "id": "minecraft:diamond"
+      }
+    },
+    {
+      "chance": 0.02,
+      "item": {
+        "count": 1,
+        "id": "minecraft:emerald"
+      }
+    },
+    {
+      "chance": 0.02,
+      "item": {
+        "count": 1,
+        "id": "comminutioncraft:singularity_shard"
+      }
+    },
+    {
+      "chance": 0.005,
+      "item": {
+        "count": 1,
+        "id": "minecraft:netherite_scrap"
+      }
+    },
+    {
+      "chance": 5.0E-4,
+      "item": {
+        "count": 1,
+        "id": "minecraft:nether_star"
+      }
+    }
+  ],
+  "ingredient": {
+    "tag": "c:ores/zinc"
+  },
+  "result": {
+    "count": 5,
+    "tag": "c:ingots/zinc"
+  }
+}

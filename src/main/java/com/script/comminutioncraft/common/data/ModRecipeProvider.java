@@ -6,6 +6,7 @@ import com.script.comminutioncraft.common.recipe.FlotationRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
 import com.script.comminutioncraft.common.recipe.PressingRecipe;
 import com.script.comminutioncraft.common.recipe.PurifyingRecipe;
+import com.script.comminutioncraft.common.recipe.SingularityRecipe;
 import com.script.comminutioncraft.common.recipe.TagBlastingRecipe;
 import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
@@ -37,7 +38,7 @@ import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 
 /**
  * Crafting, machine and smelting recipes.
- * <p>PORT: singularity recipes per metal (stage 6), the tier 6 machines, the Singularity Circuit recipe, factory kits, Soaryn Chest, stone, wood and tools come back with their stages (from
+ * <p>PORT: factory kits, Soaryn Chest, stone, wood and tools come back with their stages (from
  * {@code port/java/.../common/data/ModRecipeProvider.java}).
  */
 public class ModRecipeProvider extends RecipeProvider {
@@ -73,6 +74,16 @@ public class ModRecipeProvider extends RecipeProvider {
         ItemStack fallback = new ItemStack(ProcessedMetal.byName(metal.name().equals("iron") ? "gold" : "iron").purified().get());
         out.withConditions(new NotCondition(partnerAvailable)).accept(key("purifying/" + metal.name() + "_without_" + partner.name()),
                 new PurifyingRecipe(washed, result, fallback, BYPRODUCT_CHANCE), null);
+    }
+
+    /** The Singularity Processor's rare by-products (each rolled on its own chance per operation). */
+    private static List<SingularityRecipe.Byproduct> singularityByproducts() {
+        return List.of(
+                new SingularityRecipe.Byproduct(new ItemStack(Items.DIAMOND), 0.03F),
+                new SingularityRecipe.Byproduct(new ItemStack(Items.EMERALD), 0.02F),
+                new SingularityRecipe.Byproduct(new ItemStack(ModItems.SINGULARITY_SHARD.get()), 0.02F),
+                new SingularityRecipe.Byproduct(new ItemStack(Items.NETHERITE_SCRAP), 0.005F),
+                new SingularityRecipe.Byproduct(new ItemStack(Items.NETHER_STAR), 0.0005F));
     }
 
     /** {@code PAP / DMD / PAP}: plating, Antimatter Circuits, diamonds round the machine it upgrades. */
@@ -122,7 +133,13 @@ public class ModRecipeProvider extends RecipeProvider {
             out.accept(key("washing/concentrate_" + metal.name()),
                     new WashingRecipe(Ingredient.of(metal.concentrate().get()), new ItemStack(metal.washed().get())),
                     null);
-            // PORT (stage 6): singularity recipes per metal.
+            // tier 6, the 5x step: raw ore or ore block -> 5 ingots (Singularity Processor), with rare by-products
+            out.accept(key("singularity/raw_" + metal.name()),
+                    new SingularityRecipe(Ingredient.of(metal.rawTag()), new TagResult(metal.ingotTag(), 5), singularityByproducts()),
+                    null);
+            out.withConditions(new NotCondition(new TagEmptyCondition(metal.oreTag()))).accept(key("singularity/ore_" + metal.name()),
+                    new SingularityRecipe(Ingredient.of(metal.oreTag()), new TagResult(metal.ingotTag(), 5), singularityByproducts()),
+                    null);
             out.accept(key("granulating/washed_" + metal.name()),
                     new GranulatingRecipe(Ingredient.of(metal.washed().get()), new ItemStack(metal.granulated().get()), 2),
                     null);
@@ -489,6 +506,68 @@ public class ModRecipeProvider extends RecipeProvider {
         antimatterMachine(output, ModItems.ANTIMATTER_WASHER.get(), ModItems.ORE_WASHER.get());
         antimatterMachine(output, ModItems.ANTIMATTER_PURIFIER.get(), ModItems.ORE_PURIFIER.get());
 
+        // ---- Tier 6 ----
+
+        // The Event Horizon Reactor
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CONTAINMENT_FRAME.get(), 8)
+                .pattern("PGP")
+                .pattern("GAG")
+                .pattern("PGP")
+                .define('P', ModItems.REACTOR_PLATING.get())
+                .define('G', ProcessedMetal.commonItemTag("ingots/gold"))
+                .define('A', ModItems.ANTIMATTER_CIRCUIT.get())
+                .unlockedBy("has_antimatter_circuit", has(ModItems.ANTIMATTER_CIRCUIT.get()))
+                .save(output, key("containment_frame"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.HORIZON_CONTROLLER.get())
+                .pattern("FAF")
+                .pattern("AXA")
+                .pattern("FAF")
+                .define('F', ModItems.CONTAINMENT_FRAME.get())
+                .define('A', ModItems.ANTIMATTER_CIRCUIT.get())
+                .define('X', ModItems.ANNIHILATION_GENERATOR.get())
+                .unlockedBy("has_containment_frame", has(ModItems.CONTAINMENT_FRAME.get()))
+                .save(output, key("horizon_controller"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.HORIZON_PORT.get())
+                .pattern(" A ")
+                .pattern("MFC")
+                .pattern(" A ")
+                .define('A', ModItems.ANTIMATTER_CIRCUIT.get())
+                .define('M', ModItems.MAGNETIC_CONDUIT.get())
+                .define('F', ModItems.CONTAINMENT_FRAME.get())
+                .define('C', ModItems.ANTIMATTER_CABLE.get())
+                .unlockedBy("has_containment_frame", has(ModItems.CONTAINMENT_FRAME.get()))
+                .save(output, key("horizon_port"));
+
+        // The Singularity Processor, Cable and Energy Battery (the last two need Singularity Shards)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.SINGULARITY_PROCESSOR.get())
+                .pattern("FSF")
+                .pattern("GXG")
+                .pattern("FSF")
+                .define('F', ModItems.CONTAINMENT_FRAME.get())
+                .define('S', ModItems.SINGULARITY_CIRCUIT.get())
+                .define('G', ProcessedMetal.commonItemTag("storage_blocks/gold"))
+                .define('X', ModItems.ANTIMATTER_GRANULATOR.get())
+                .unlockedBy("has_singularity_circuit", has(ModItems.SINGULARITY_CIRCUIT.get()))
+                .save(output, key("singularity_processor"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.SINGULARITY_CABLE.get(), 8)
+                .pattern("CCC")
+                .pattern("CSC")
+                .pattern("CCC")
+                .define('C', ModItems.ANTIMATTER_CABLE.get())
+                .define('S', ModItems.SINGULARITY_CIRCUIT.get())
+                .unlockedBy("has_singularity_shard", has(ModItems.SINGULARITY_SHARD.get()))
+                .save(output, key("singularity_cable"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.SINGULARITY_ENERGY_BATTERY.get())
+                .pattern("BHB")
+                .pattern("SFS")
+                .pattern("BHB")
+                .define('S', ModItems.ANTIMATTER_ENERGY_BATTERY.get())
+                .define('H', ModItems.SINGULARITY_SHARD.get())
+                .define('B', ModItems.SINGULARITY_CIRCUIT.get())
+                .define('F', ModItems.CONTAINMENT_FRAME.get())
+                .unlockedBy("has_singularity_shard", has(ModItems.SINGULARITY_SHARD.get()))
+                .save(output, key("singularity_energy_battery"));
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CIRCUIT_ASSEMBLER.get())
                 .pattern("IPI")
                 .pattern("EXE")
@@ -505,7 +584,10 @@ public class ModRecipeProvider extends RecipeProvider {
         output.accept(key("assembling/plasma_circuit"),
                 new AssemblingRecipe(Ingredient.of(ModItems.ELECTRONIC_CIRCUIT.get()), new ItemStack(ModItems.PLASMA_CIRCUIT.get())),
                 null);
-        // PORT (stage 6): the assembler's Singularity Circuit recipe.
+        // an Antimatter Circuit + 50 mB antimatter -> Singularity Circuit
+        output.accept(key("assembling/singularity_circuit"),
+                new AssemblingRecipe(Ingredient.of(ModItems.ANTIMATTER_CIRCUIT.get()), new ItemStack(ModItems.SINGULARITY_CIRCUIT.get()), 50),
+                null);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ORE_WASHER.get())
                 .pattern("IBI")
