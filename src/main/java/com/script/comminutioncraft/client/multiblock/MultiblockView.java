@@ -97,7 +97,9 @@ public final class MultiblockView {
     /**
      * Draws it filling (x, y, width, height) in the graphics' current pose, with the blocks' real models, clipped to the
      * area. (26.1 renders it into its own texture; 1.21.1 has no picture-in-picture, so it's drawn straight into the GUI,
-     * in front of what's under it and behind tooltips: depth is squashed to a quarter.)
+     * in front of what's under it and behind tooltips: depth is squashed to a quarter. It's also mirrored: the view puts
+     * the viewer at -z, the 1.21.1 GUI looks from +z - unmirrored, the far faces win the depth test and culling drops the
+     * near ones, so the blocks show inside out.)
      */
     public void render(GuiGraphics graphics, int x, int y, int width, int height) {
         if (width <= 0 || height <= 0) {
@@ -111,7 +113,7 @@ public final class MultiblockView {
         graphics.enableScissor(Math.round(from.x), Math.round(from.y), Math.round(to.x), Math.round(to.y));
         pose.pushPose();
         pose.translate(x + width / 2F, y + height / 2F, 200);
-        pose.scale(1, 1, 0.25F);
+        pose.scale(1, 1, -0.25F);
         pose.mulPose(view(width, height));
         Lighting.setupFor3DItems();
         Minecraft minecraft = Minecraft.getInstance();
