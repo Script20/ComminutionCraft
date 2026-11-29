@@ -17,6 +17,9 @@ import com.script.comminutioncraft.common.machine.CoalGranulatorBlock;
 import com.script.comminutioncraft.common.machine.CoalSmelterBlock;
 import com.script.comminutioncraft.common.machine.ContainmentCellBlock;
 import com.script.comminutioncraft.common.machine.ContainmentFrameBlock;
+import com.script.comminutioncraft.common.machine.CreativeChestBlock;
+import com.script.comminutioncraft.common.machine.CreativeEnergyBatteryBlock;
+import com.script.comminutioncraft.common.machine.CreativeFluidTankBlock;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorBlock;
 import com.script.comminutioncraft.common.machine.ElectricGranulatorBlock;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlock;
@@ -41,8 +44,11 @@ import com.script.comminutioncraft.common.machine.ReactorGlassBlock;
 import com.script.comminutioncraft.common.machine.ReactorPortBlock;
 import com.script.comminutioncraft.common.machine.SingularityProcessorBlock;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlock;
+import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
+import com.script.comminutioncraft.common.storage.SoarynChestBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -260,6 +266,45 @@ public final class ModBlocks {
     public static final DeferredBlock<EnergyBatteryBlock> SINGULARITY_ENERGY_BATTERY = BLOCKS.registerBlock(
             "singularity_energy_battery", properties -> new EnergyBatteryBlock(properties, () -> ModBlockEntities.SINGULARITY_ENERGY_BATTERY.get()),
             tier2MachineProperties());
+
+    // Item Pipes (tier 2; the Fusion one moves items instantly and has its own network)
+    public static final DeferredBlock<ItemPipeBlock> ITEM_PIPE = BLOCKS.registerBlock(
+            "item_pipe", properties -> new ItemPipeBlock(properties, false, ModItems.ELECTRONIC_CIRCUIT), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(0.5F)
+                    .sound(SoundType.COPPER)
+                    .noOcclusion());
+
+    /** Fusion Item Pipe (tier 4): moves items instantly; its own network (doesn't join Item Pipes). */
+    public static final DeferredBlock<ItemPipeBlock> FUSION_ITEM_PIPE = BLOCKS.registerBlock(
+            "fusion_item_pipe", properties -> new ItemPipeBlock(properties, true, ModItems.FUSION_CIRCUIT), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(0.5F)
+                    .sound(SoundType.COPPER)
+                    .noOcclusion());
+
+    // Creative only (no recipes): endless FE / endless fluid / endless items of a picked kind
+    public static final DeferredBlock<CreativeEnergyBatteryBlock> CREATIVE_ENERGY_BATTERY = BLOCKS.registerBlock(
+            "creative_energy_battery", CreativeEnergyBatteryBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<CreativeChestBlock> CREATIVE_CHEST = BLOCKS.registerBlock(
+            "creative_chest", CreativeChestBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<CreativeFluidTankBlock> CREATIVE_FLUID_TANK = BLOCKS.registerBlock(
+            "creative_fluid_tank", CreativeFluidTankBlock::new, tier2MachineProperties()
+                    .noOcclusion()
+                    .isViewBlocking((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isRedstoneConductor((state, level, pos) -> false));
+
+    /** Soaryn Chest: vanilla chest properties (wood, 2.5 strength, burns in lava). */
+    public static final DeferredBlock<SoarynChestBlock> SOARYN_CHEST = BLOCKS.registerBlock(
+            "soaryn_chest", SoarynChestBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .instrument(NoteBlockInstrument.BASS)
+                    .strength(2.5F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava());
 
     /** Same feel as a vanilla furnace: needs a pickaxe, glows while burning. */
     private static BlockBehaviour.Properties tier1MachineProperties() {

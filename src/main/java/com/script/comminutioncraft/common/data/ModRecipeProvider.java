@@ -506,6 +506,33 @@ public class ModRecipeProvider extends RecipeProvider {
         antimatterMachine(output, ModItems.ANTIMATTER_WASHER.get(), ModItems.ORE_WASHER.get());
         antimatterMachine(output, ModItems.ANTIMATTER_PURIFIER.get(), ModItems.ORE_PURIFIER.get());
 
+        // Item Pipe (owner): iron top and bottom, glass either side of an Electronic Circuit
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ITEM_PIPE.get(), 8)
+                .pattern("III")
+                .pattern("GCG")
+                .pattern("III")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .define('C', ModItems.ELECTRONIC_CIRCUIT.get())
+                .unlockedBy("has_electronic_circuit", has(ModItems.ELECTRONIC_CIRCUIT.get()))
+                .save(output, key("item_pipe"));
+
+        // Fusion Item Pipe: 8 Item Pipes round a Fusion Circuit
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.FUSION_ITEM_PIPE.get(), 8)
+                .pattern("PPP")
+                .pattern("PFP")
+                .pattern("PPP")
+                .define('P', ModItems.ITEM_PIPE.get())
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
+                .save(output, key("fusion_item_pipe"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.SOARYN_CHEST.get())
+                .requires(Items.CHEST)
+                .requires(Items.HOPPER)
+                .unlockedBy("has_hopper", has(Items.HOPPER))
+                .save(output, key("soaryn_chest"));
+
         // ---- Tier 6 ----
 
         // The Event Horizon Reactor

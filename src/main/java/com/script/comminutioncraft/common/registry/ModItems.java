@@ -149,6 +149,13 @@ public final class ModItems {
     public static final DeferredItem<EnergyBatteryItem> SINGULARITY_ENERGY_BATTERY = ITEMS.registerItem("singularity_energy_battery",
             properties -> new EnergyBatteryItem(ModBlocks.SINGULARITY_ENERGY_BATTERY.get(), properties, EnergyBatteryBlockEntity.SINGULARITY_CAPACITY, 0xFFBA38),
             new Item.Properties());
+    // Item Pipes, creative blocks, storage
+    public static final DeferredItem<BlockItem> ITEM_PIPE = ITEMS.registerSimpleBlockItem("item_pipe", ModBlocks.ITEM_PIPE);
+    public static final DeferredItem<BlockItem> FUSION_ITEM_PIPE = ITEMS.registerSimpleBlockItem("fusion_item_pipe", ModBlocks.FUSION_ITEM_PIPE);
+    public static final DeferredItem<BlockItem> CREATIVE_ENERGY_BATTERY = ITEMS.registerSimpleBlockItem("creative_energy_battery", ModBlocks.CREATIVE_ENERGY_BATTERY);
+    public static final DeferredItem<BlockItem> CREATIVE_FLUID_TANK = ITEMS.registerSimpleBlockItem("creative_fluid_tank", ModBlocks.CREATIVE_FLUID_TANK);
+    public static final DeferredItem<BlockItem> CREATIVE_CHEST = ITEMS.registerSimpleBlockItem("creative_chest", ModBlocks.CREATIVE_CHEST);
+    public static final DeferredItem<BlockItem> SOARYN_CHEST = ITEMS.registerSimpleBlockItem("soaryn_chest", ModBlocks.SOARYN_CHEST);
     /** Wears 1 per {@code waterPerFilterWear} mB of water it helps make (AtmosphericWaterGeneratorBlockEntity). */
     public static final DeferredItem<Item> AIR_FILTER = ITEMS.registerSimpleItem("air_filter",
             new Item.Properties().durability(AtmosphericWaterGeneratorBlockEntity.FILTER_DURABILITY));

@@ -18,6 +18,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.SOARYN_CHEST.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(ModBlocks.COAL_GRANULATOR.get())
                 .add(ModBlocks.COAL_SMELTER.get())
@@ -66,6 +67,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.HORIZON_PORT.get())
                 .add(ModBlocks.SINGULARITY_PROCESSOR.get())
                 .add(ModBlocks.SINGULARITY_CABLE.get())
-                .add(ModBlocks.SINGULARITY_ENERGY_BATTERY.get());
+                .add(ModBlocks.SINGULARITY_ENERGY_BATTERY.get())
+                .add(ModBlocks.ITEM_PIPE.get())
+                .add(ModBlocks.FUSION_ITEM_PIPE.get())
+                .add(ModBlocks.CREATIVE_ENERGY_BATTERY.get())
+                .add(ModBlocks.CREATIVE_FLUID_TANK.get())
+                .add(ModBlocks.CREATIVE_CHEST.get());
     }
 }

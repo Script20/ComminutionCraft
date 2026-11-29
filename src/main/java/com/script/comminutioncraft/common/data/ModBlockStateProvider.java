@@ -6,6 +6,7 @@ import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.MachineBlock;
+import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.registry.ModBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,7 +25,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
  * Block states, block models and the block items' models. Same JSON as 26.1's ModModelProvider made, written with
  * NeoForge's 1.21.1 builders (26.1's client item definitions in {@code assets/.../items} don't exist here: a block item's
  * model is {@code models/item/<id>.json}).
- * <p>PORT: multiblocks, factories, miners, pipes, tanks, creative blocks, stone and wood come back with
+ * <p>PORT: factories, miners, stone and wood come back with
  * their stages (from {@code port/java/.../common/data/ModModelProvider.java}).
  */
 public class ModBlockStateProvider extends BlockStateProvider {
@@ -94,6 +95,105 @@ public class ModBlockStateProvider extends BlockStateProvider {
         furnace(ModBlocks.SINGULARITY_PROCESSOR.get());
         conduit(ModBlocks.SINGULARITY_CABLE.get());
         energyBattery(ModBlocks.SINGULARITY_ENERGY_BATTERY.get());
+
+        // Item Pipes, creative blocks, the Soaryn Chest
+        itemPipe(ModBlocks.ITEM_PIPE.get());
+        itemPipe(ModBlocks.FUSION_ITEM_PIPE.get());
+        furnace(ModBlocks.CREATIVE_ENERGY_BATTERY.get());
+        furnace(ModBlocks.CREATIVE_CHEST.get());
+        tank(ModBlocks.CREATIVE_FLUID_TANK.get());
+        simpleBlockItem(ModBlocks.CREATIVE_FLUID_TANK.get(), models().getExistingFile(modLoc("block/creative_fluid_tank")));
+        // a chest: the block entity renderer draws it; the model only gives the breaking particles
+        ModelFile chest = models().getBuilder("soaryn_chest").texture("particle", mcLoc("block/oak_planks"));
+        getVariantBuilder(ModBlocks.SOARYN_CHEST.get()).forAllStates(state -> ConfiguredModel.builder().modelFile(chest).build());
+    }
+
+    /**
+     * Item Pipe: an even 6x6 see-through run, the 8x8 core only where it isn't straight (and always while stuffed, then
+     * with the red ring), stubs to the core's edge whenever it shows, 10x10 plates on blocks. Textures: the pipe's own
+     * (core 8x8 at (0,0), its middle 6x6 = the arm's end, tube strip 16x6 at (0,8)) and item_pipe_plate (the Insert plate).
+     */
+    private void itemPipe(ItemPipeBlock pipe) {
+        String name = name(pipe);
+        ResourceLocation texture = texture(pipe, "");
+        ResourceLocation plateTexture = texture(ModBlocks.ITEM_PIPE.get(), "_plate");
+        ModelFile core = conduitModel(name + "_core", texture)
+                .element().from(4, 4, 4).to(12, 12, 12)
+                .allFaces((dir, face) -> face.texture("#cable").uvs(0, 0, 8, 8)).end();
+        ModelFile stuffedCore = conduitModel(name + "_core_stuffed", texture(pipe, "_stuffed")).texture("particle", texture)
+                .element().from(4, 4, 4).to(12, 12, 12)
+                .allFaces((dir, face) -> face.texture("#cable").uvs(0, 0, 8, 8)).end();
+        ModelFile arm = pipeRun(name + "_arm", texture, 0, 8, 0, 8);
+        ModelFile armFar = pipeRun(name + "_arm_far", texture, 8, 16, 8, 16);
+        ModelFile stub = pipeRun(name + "_stub", texture, 0, 4, 0, 4);
+        ModelFile stubFar = pipeRun(name + "_stub_far", texture, 12, 16, 12, 16);
+        ModelFile plate = models().getBuilder(name + "_plate").texture("plate", plateTexture).texture("particle", texture)
+                .element().from(3, 3, 0).to(13, 13, 1)
+                .face(Direction.NORTH).texture("#plate").uvs(0, 0, 10, 10).cullface(Direction.NORTH).end()
+                .face(Direction.SOUTH).texture("#plate").uvs(0, 0, 10, 10).end()
+                .face(Direction.EAST).texture("#plate").uvs(0, 0, 1, 10).end()
+                .face(Direction.WEST).texture("#plate").uvs(0, 0, 1, 10).end()
+                .face(Direction.UP).texture("#plate").uvs(0, 0, 10, 1).end()
+                .face(Direction.DOWN).texture("#plate").uvs(0, 0, 10, 1).end()
+                .end();
+        ModelFile inventory = models().withExistingParent(name + "_inventory", mcLoc("block/block"))
+                .texture("cable", texture).texture("particle", texture)
+                .element().from(0, 5, 5).to(16, 11, 11)
+                .face(Direction.NORTH).texture("#cable").uvs(0, 8, 16, 14).end()
+                .face(Direction.SOUTH).texture("#cable").uvs(0, 8, 16, 14).end()
+                .face(Direction.UP).texture("#cable").uvs(0, 8, 16, 14).end()
+                .face(Direction.DOWN).texture("#cable").uvs(0, 8, 16, 14).end()
+                .face(Direction.EAST).texture("#cable").uvs(1, 1, 7, 7).end()
+                .face(Direction.WEST).texture("#cable").uvs(1, 1, 7, 7).end()
+                .end();
+
+        MultiPartBlockStateBuilder builder = getMultipartBuilder(pipe);
+        builder.part().modelFile(core).addModel().condition(ConduitBlock.STRAIGHT, false).condition(ItemPipeBlock.STUFFED, false).end();
+        builder.part().modelFile(stuffedCore).addModel().condition(ItemPipeBlock.STUFFED, true).end();
+        for (Direction direction : Direction.values()) {
+            var property = ConduitBlock.CONNECTIONS.get(direction);
+            boolean near = direction == Direction.NORTH || direction == Direction.EAST || direction == Direction.UP;
+            // straight and not stuffed: arms to the middle; otherwise stubs to the core's edge
+            armPart(builder, direction, near ? arm : armFar).condition(property, CableConnection.CABLE, CableConnection.MACHINE)
+                    .condition(ConduitBlock.STRAIGHT, true).condition(ItemPipeBlock.STUFFED, false).end();
+            armPart(builder, direction, near ? stub : stubFar).condition(property, CableConnection.CABLE, CableConnection.MACHINE)
+                    .condition(ConduitBlock.STRAIGHT, false).end();
+            armPart(builder, direction, near ? stub : stubFar).condition(property, CableConnection.CABLE, CableConnection.MACHINE)
+                    .condition(ConduitBlock.STRAIGHT, true).condition(ItemPipeBlock.STUFFED, true).end();
+            ConfiguredModel.Builder<MultiPartBlockStateBuilder.PartBuilder> platePart = builder.part().modelFile(plate);
+            switch (direction) {
+                case EAST -> platePart.rotationY(90);
+                case SOUTH -> platePart.rotationY(180);
+                case WEST -> platePart.rotationY(270);
+                case UP -> platePart.rotationX(270);
+                case DOWN -> platePart.rotationX(90);
+                default -> {}
+            }
+            platePart.addModel().condition(property, CableConnection.MACHINE).end();
+        }
+        simpleBlockItem(pipe, inventory);
+    }
+
+    /** A 6x6 piece of tube from z0 to z1 (no end faces), its sides showing texture columns u0..u1 of the strip. */
+    private ModelFile pipeRun(String name, ResourceLocation texture, int z0, int z1, int u0, int u1) {
+        return conduitModel(name, texture)
+                .element().from(5, 5, z0).to(11, 11, z1)
+                .face(Direction.EAST).texture("#cable").uvs(u0, 8, u1, 14).end()
+                .face(Direction.WEST).texture("#cable").uvs(u0, 8, u1, 14).end()
+                .face(Direction.UP).texture("#cable").uvs(u0, 8, u1, 14).rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end()
+                .face(Direction.DOWN).texture("#cable").uvs(u0, 8, u1, 14).rotation(ModelBuilder.FaceRotation.CLOCKWISE_90).end()
+                .end();
+    }
+
+    /** One arm part with the near / far half's turn (opposite arms share a turn so the stripes never flip). */
+    private static MultiPartBlockStateBuilder.PartBuilder armPart(MultiPartBlockStateBuilder builder, Direction direction, ModelFile model) {
+        ConfiguredModel.Builder<MultiPartBlockStateBuilder.PartBuilder> part = builder.part().modelFile(model);
+        switch (direction) {
+            case EAST, WEST -> part.rotationY(90);
+            case UP, DOWN -> part.rotationX(270);
+            default -> {}
+        }
+        return part.addModel();
     }
 
     /** A column block (<block>_side / <block>_top) with lit variants (<block>_side_on / <block>_top_on). */

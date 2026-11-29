@@ -2,19 +2,25 @@ package com.script.comminutioncraft.client;
 
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
 import com.script.comminutioncraft.common.cable.FluidPipeBlock;
+import com.script.comminutioncraft.common.config.ComminutionConfig;
 import com.script.comminutioncraft.common.item.EnergyBatteryItem;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.item.WrenchMode;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
 import com.script.comminutioncraft.common.machine.ContainmentCellBlock;
 import com.script.comminutioncraft.common.machine.ContainmentCellBlockEntity;
+import com.script.comminutioncraft.common.machine.CreativeChestBlock;
+import com.script.comminutioncraft.common.machine.CreativeEnergyBatteryBlock;
+import com.script.comminutioncraft.common.machine.CreativeFluidTankBlock;
 import com.script.comminutioncraft.common.machine.FluidTankBlock;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.HorizonControllerBlock;
 import com.script.comminutioncraft.common.machine.HorizonPortBlock;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
+import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.registry.ModDataComponents;
 import com.script.comminutioncraft.common.registry.ModFluids;
+import com.script.comminutioncraft.common.storage.SoarynChestBlock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -73,15 +79,26 @@ public final class ModTooltips {
         SimpleFluidContent fluid = stack.get(ModDataComponents.STORED_FLUID.get());
         FluidStack contents = fluid == null ? FluidStack.EMPTY : fluid.copy();
 
-        // PORT: ore miners, factories (7), item pipes (7), creative blocks (7) and Soaryn Chest (7) add their lines here.
+        // PORT: ore miners and factories (7) add their lines here.
         if (block instanceof EnergyCableBlock cable) {
             lines.add(gray("tooltip.comminutioncraft.cable_rate", number(cable.getTransferRate())));
+        } else if (block instanceof ItemPipeBlock pipe) {
+            lines.add(gray(pipe.isInstant() ? "tooltip.comminutioncraft.fusion_item_pipe" : "tooltip.comminutioncraft.item_pipe"));
+            lines.add(gray("tooltip.comminutioncraft.item_pipe_circuit", pipe.circuit().getName(new ItemStack(pipe.circuit()))));
         } else if (block instanceof FluidPipeBlock pipe) {
             lines.add(gray("tooltip.comminutioncraft.pipe_rate", number(pipe.getTransferRate())));
             if (pipe.carries(new FluidStack(ModFluids.ANTIMATTER.get(), 1))) {
                 lines.add(Component.translatable("tooltip.comminutioncraft.antimatter_only").withStyle(ChatFormatting.WHITE));
             } else if (!pipe.carries(new FluidStack(Fluids.WATER, 1))) {
                 lines.add(Component.translatable("tooltip.comminutioncraft.plasma_only").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+        } else if (block instanceof CreativeFluidTankBlock) {
+            lines.add(gray("tooltip.comminutioncraft.creative_tank"));
+        } else if (block instanceof CreativeChestBlock) {
+            lines.add(gray("tooltip.comminutioncraft.creative_chest"));
+            ItemStack picked = stack.get(ModDataComponents.CREATIVE_ITEM.get());
+            if (picked != null && !picked.isEmpty()) {
+                lines.add(gray("tooltip.comminutioncraft.creative_chest_item", picked.getHoverName()));
             }
         } else if (block instanceof FluidTankBlock) {
             boolean cell = block instanceof ContainmentCellBlock;
@@ -94,6 +111,13 @@ public final class ModTooltips {
                     ? gray("tooltip.comminutioncraft.tank_amount", "0", capacity)
                     : gray("tooltip.comminutioncraft.tank_amount_fluid", contents.getHoverName(), number(contents.getAmount()), capacity));
             contents = FluidStack.EMPTY;  // shown already
+        } else if (block instanceof SoarynChestBlock) {
+            lines.add(gray("tooltip.comminutioncraft.soaryn_chest"));
+            if (ComminutionConfig.SOARYN_CHEST_INCLUDE_HOTBAR.get()) {
+                lines.add(gray("tooltip.comminutioncraft.soaryn_chest_hotbar"));
+            }
+        } else if (block instanceof CreativeEnergyBatteryBlock) {
+            lines.add(gray("tooltip.comminutioncraft.creative_battery"));
         } else if (block instanceof HorizonPortBlock) {
             lines.add(gray("tooltip.comminutioncraft.horizon_port"));
             lines.add(Component.translatable("tooltip.comminutioncraft.accelerator_port.switch").withStyle(ChatFormatting.DARK_GRAY));

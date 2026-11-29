@@ -78,6 +78,12 @@ public class ModLootTableProvider extends LootTableProvider {
             dropSelf(ModBlocks.SINGULARITY_PROCESSOR.get());
             dropSelf(ModBlocks.SINGULARITY_CABLE.get());
             dropSelf(ModBlocks.SINGULARITY_ENERGY_BATTERY.get());
+            dropSelf(ModBlocks.ITEM_PIPE.get());
+            dropSelf(ModBlocks.FUSION_ITEM_PIPE.get());
+            dropSelf(ModBlocks.CREATIVE_ENERGY_BATTERY.get());
+            dropSelf(ModBlocks.CREATIVE_FLUID_TANK.get());
+            dropSelf(ModBlocks.CREATIVE_CHEST.get());
+            add(ModBlocks.SOARYN_CHEST.get(), createNameableBlockEntityTable(ModBlocks.SOARYN_CHEST.get()));
         }
 
         @Override

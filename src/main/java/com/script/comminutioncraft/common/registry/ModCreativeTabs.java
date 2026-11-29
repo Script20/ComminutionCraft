@@ -73,12 +73,15 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SINGULARITY_ENERGY_BATTERY.get());
                         output.accept(ModItems.FLUID_TANK.get());
                         output.accept(ModItems.CONTAINMENT_CELL.get());
+                        output.accept(ModItems.SOARYN_CHEST.get());
                         // Cables and pipes
                         output.accept(ModItems.ENERGY_CABLE.get());
                         output.accept(ModItems.FUSION_CABLE.get());
                         output.accept(ModItems.ANTIMATTER_CABLE.get());
                         output.accept(ModItems.SINGULARITY_CABLE.get());
                         output.accept(ModItems.FLUID_PIPE.get());
+                        output.accept(ModItems.ITEM_PIPE.get());
+                        output.accept(ModItems.FUSION_ITEM_PIPE.get());
                         output.accept(ModItems.PLASMA_CABLE.get());
                         output.accept(ModItems.MAGNETIC_CONDUIT.get());
                         // Items
@@ -104,6 +107,10 @@ public final class ModCreativeTabs {
                                     output.accept(metal.purified().get());
                                     output.accept(metal.granulated().get());
                                 });
+                        // Creative only
+                        output.accept(ModItems.CREATIVE_ENERGY_BATTERY.get());
+                        output.accept(ModItems.CREATIVE_FLUID_TANK.get());
+                        output.accept(ModItems.CREATIVE_CHEST.get());
                     })
                     .build());
 

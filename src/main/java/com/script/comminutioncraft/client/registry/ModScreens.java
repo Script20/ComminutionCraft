@@ -3,6 +3,8 @@ package com.script.comminutioncraft.client.registry;
 import com.script.comminutioncraft.client.gui.AtmosphericWaterGeneratorScreen;
 import com.script.comminutioncraft.client.gui.CoalGranulatorScreen;
 import com.script.comminutioncraft.client.gui.CoalSmelterScreen;
+import com.script.comminutioncraft.client.gui.CreativeChestScreen;
+import com.script.comminutioncraft.client.gui.CreativeFluidTankScreen;
 import com.script.comminutioncraft.client.gui.ElectricGeneratorScreen;
 import com.script.comminutioncraft.client.gui.ElectricMachineScreen;
 import com.script.comminutioncraft.client.gui.EnergyBatteryScreen;
@@ -10,6 +12,7 @@ import com.script.comminutioncraft.client.gui.EventHorizonScreen;
 import com.script.comminutioncraft.client.gui.FluidMachineScreen;
 import com.script.comminutioncraft.client.gui.FrothFlotationCellScreen;
 import com.script.comminutioncraft.client.gui.FusionReactorScreen;
+import com.script.comminutioncraft.client.gui.ItemPipeScreen;
 import com.script.comminutioncraft.client.gui.OrePurifierScreen;
 import com.script.comminutioncraft.client.gui.OreWasherScreen;
 import com.script.comminutioncraft.client.gui.ParticleAcceleratorScreen;
@@ -28,7 +31,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 /**
  * Which screen opens for each menu, by tier. Machines whose menu type is declared as {@code ElectricMachineMenu} but
  * holds a subclass (washer, purifier...) cast it for their own screen.
- * <p>PORT: the creative blocks, item pipes, ore miners and factories come back with their stages.
+ * <p>PORT: ore miners and factories come back with their stages.
  */
 public final class ModScreens {
     private ModScreens() {
@@ -85,5 +88,10 @@ public final class ModScreens {
         event.<ElectricMachineMenu, SingularityProcessorScreen>register(ModMenus.SINGULARITY_PROCESSOR.get(),
                 (menu, inventory, title) -> new SingularityProcessorScreen((SingularityProcessorMenu) menu, inventory, title));
         event.register(ModMenus.SINGULARITY_ENERGY_BATTERY.get(), EnergyBatteryScreen::singularity);
+
+        // Pipes and creative blocks
+        event.register(ModMenus.ITEM_PIPE.get(), ItemPipeScreen::new);
+        event.register(ModMenus.CREATIVE_FLUID_TANK.get(), CreativeFluidTankScreen::new);
+        event.register(ModMenus.CREATIVE_CHEST.get(), CreativeChestScreen::new);
     }
 }

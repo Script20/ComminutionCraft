@@ -47,6 +47,11 @@
     "comminutioncraft:horizon_port",
     "comminutioncraft:singularity_processor",
     "comminutioncraft:singularity_cable",
-    "comminutioncraft:singularity_energy_battery"
+    "comminutioncraft:singularity_energy_battery",
+    "comminutioncraft:item_pipe",
+    "comminutioncraft:fusion_item_pipe",
+    "comminutioncraft:creative_energy_battery",
+    "comminutioncraft:creative_fluid_tank",
+    "comminutioncraft:creative_chest"
   ]
 }

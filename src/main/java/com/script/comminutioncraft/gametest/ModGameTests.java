@@ -18,6 +18,11 @@ import com.script.comminutioncraft.common.machine.AntimatterWasherBlockEntity;
 import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.CircuitAssemblerBlockEntity;
 import com.script.comminutioncraft.common.machine.ContainmentCellBlockEntity;
+import com.script.comminutioncraft.common.machine.CreativeChestBlockEntity;
+import com.script.comminutioncraft.common.machine.CreativeChestMenu;
+import com.script.comminutioncraft.common.machine.CreativeEnergyBatteryBlockEntity;
+import com.script.comminutioncraft.common.machine.CreativeFluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.CreativeFluidTankMenu;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlockEntity;
@@ -47,6 +52,9 @@ import com.script.comminutioncraft.common.machine.control.RedstoneMode;
 import com.script.comminutioncraft.common.machine.control.RelativeSide;
 import com.script.comminutioncraft.common.machine.control.SideMode;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
+import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
+import com.script.comminutioncraft.common.pipe.ItemPipeBlockEntity;
+import com.script.comminutioncraft.common.pipe.ItemPipeMenu;
 import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.registry.ModBlocks;
@@ -54,6 +62,7 @@ import com.script.comminutioncraft.common.registry.ModDataComponents;
 import com.script.comminutioncraft.common.registry.ModDataMaps;
 import com.script.comminutioncraft.common.registry.ModFluids;
 import com.script.comminutioncraft.common.registry.ModItems;
+import com.script.comminutioncraft.common.storage.SoarynChestBlockEntity;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -73,6 +82,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -84,8 +94,10 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -102,6 +114,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * Server-side checks. Run with {@code gradlew runGameTestServer} (or {@code /test runall} in a dev client). Every test
@@ -1550,7 +1563,334 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+    /**
+     * Placing a Soaryn Chest through the real right-click path takes the player's main inventory and (by default)
+     * leaves the hotbar alone.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void soarynChestTakesInventory(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(2, 1, 2);
+        ServerPlayer player = levelPlayer(helper, GameType.SURVIVAL, new Vec3(2.5, 2.0, 0.5));
+        ItemStack chestItem = new ItemStack(ModItems.SOARYN_CHEST.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, chestItem);
+        player.getInventory().setItem(1, new ItemStack(Items.TORCH, 16));   // hotbar
+        player.getInventory().setItem(9, new ItemStack(Items.RAW_IRON, 20)); // main inventory
+        player.getInventory().setItem(30, new ItemStack(Items.COAL, 5));
+        BlockPos absolute = helper.absolutePos(floor);
+        player.gameMode.useItemOn(player, helper.getLevel(), chestItem, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(absolute).add(0, 0.5, 0), Direction.UP, absolute, false));
+
+        BlockPos chestPos = floor.above();
+        helper.assertBlockPresent(ModBlocks.SOARYN_CHEST.get(), chestPos);
+        var chest = be(helper, chestPos, SoarynChestBlockEntity.class);
+        helper.assertTrue(chest.getItem(0).is(Items.RAW_IRON) && chest.getItem(0).getCount() == 20,
+                "The chest's first slot should hold the 20 raw iron, found " + chest.getItem(0));
+        helper.assertTrue(chest.getItem(1).is(Items.COAL), "The chest's second slot should hold the coal, found " + chest.getItem(1));
+        helper.assertTrue(player.getInventory().getItem(9).isEmpty() && player.getInventory().getItem(30).isEmpty(),
+                "The main inventory should be empty after placing");
+        helper.assertTrue(player.getInventory().getItem(1).is(Items.TORCH), "The hotbar torches should stay with the player");
+        removePlayers(helper, player);
+        helper.succeed();
+    }
+
+    /** A Creative Energy Battery charges batteries on two different sides at once, and never runs down. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void creativeBatteryPowersEverySide(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.CREATIVE_ENERGY_BATTERY.get());
+        helper.setBlock(pos.east(), ModBlocks.ENERGY_BATTERY.get());
+        helper.setBlock(pos.west(), ModBlocks.ENERGY_BATTERY.get());
+        EnergyBatteryBlockEntity east = be(helper, pos.east(), EnergyBatteryBlockEntity.class);
+        EnergyBatteryBlockEntity west = be(helper, pos.west(), EnergyBatteryBlockEntity.class);
+        helper.succeedWhen(() -> helper.assertTrue(east.getEnergy() >= 10_000 && west.getEnergy() >= 10_000,
+                "Both batteries should be charging: " + east.getEnergy() + " / " + west.getEnergy() + " FE"));
+    }
+
+    /**
+     * The GUI's menu button picks the fluid; the Creative Fluid Tank then fills a Fluid Tank next to it and is still
+     * full afterwards. Button 0 empties it again.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void creativeTankFillsAndStaysFull(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.CREATIVE_FLUID_TANK.get());
+        helper.setBlock(pos.east(), ModBlocks.FLUID_TANK.get());
+        CreativeFluidTankBlockEntity creative = be(helper, pos, CreativeFluidTankBlockEntity.class);
+        FluidTankBlockEntity tank = be(helper, pos.east(), FluidTankBlockEntity.class);
+        CreativeFluidTankMenu menu = new CreativeFluidTankMenu(0, helper.makeMockPlayer(GameType.CREATIVE).getInventory(), creative,
+                new SimpleContainerData(CreativeFluidTankBlockEntity.DATA_COUNT));
+        int water = CreativeFluidTankBlockEntity.fluids().indexOf(Fluids.WATER) + 1;
+        helper.assertTrue(water > 0, "Water isn't in the picker's list");
+        helper.assertTrue(menu.clickMenuButton(helper.makeMockPlayer(GameType.CREATIVE), water), "The picker refused water");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(tank.getTank().getAmount() >= 1_000 && tank.getTank().getFluid().is(NeoForgeMod.WATER_TYPE.value()),
+                    "The tank next to it should be filling with water, has " + tank.getTank().getStack());
+            helper.assertTrue(creative.getTank().getAmount() == FluidTankBlockEntity.CAPACITY.get(), "The creative tank should stay full");
+            menu.clickMenuButton(helper.makeMockPlayer(GameType.CREATIVE), 0);
+            helper.assertTrue(creative.getFluid() == null && creative.getTank().getAmount() == 0, "Button 0 should empty it");
+        });
+    }
+
+    /**
+     * Clicking the Creative Chest's slot with diamonds picks diamonds (the player keeps theirs); it then fills a chest
+     * next to it. Shift-clicking an inventory stack picks that item; clicking empty-handed clears it.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void creativeChestPicksAndFills(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.CREATIVE_CHEST.get());
+        helper.setBlock(pos.east(), Blocks.CHEST);
+        CreativeChestBlockEntity creative = be(helper, pos, CreativeChestBlockEntity.class);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        CreativeChestMenu menu = new CreativeChestMenu(0, player.getInventory(), creative);
+        menu.setCarried(new ItemStack(Items.DIAMOND, 3));
+        menu.clicked(0, 0, ClickType.PICKUP, player);
+        helper.assertTrue(creative.getItem().is(Items.DIAMOND), "Clicking the slot with diamonds should pick diamonds");
+        helper.assertTrue(menu.getCarried().getCount() == 3, "The player should keep their diamonds");
+        helper.succeedWhen(() -> {
+            ChestBlockEntity chest = be(helper, pos.east(), ChestBlockEntity.class);
+            helper.assertTrue(chest.countItem(Items.DIAMOND) >= 128, "The chest next to it should fill with diamonds, has "
+                    + chest.countItem(Items.DIAMOND));
+            player.getInventory().setItem(9, new ItemStack(Items.COBBLESTONE));
+            menu.quickMoveStack(player, 1); // slot 1 = the first main inventory slot (inventory index 9)
+            helper.assertTrue(creative.getItem().is(Items.COBBLESTONE), "Shift-clicking cobblestone should pick it");
+            helper.assertTrue(player.getInventory().getItem(9).is(Items.COBBLESTONE), "...without moving it");
+            menu.setCarried(ItemStack.EMPTY);
+            menu.clicked(0, 0, ClickType.PICKUP, player);
+            helper.assertTrue(creative.getItem().isEmpty(), "Clicking empty-handed should clear it");
+        });
+    }
+
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void itemPipeExtractsWithRedstone(GameTestHelper helper) {
+        BlockPos barrel = itemPipeLine(helper);
+        BarrelBlockEntity source = be(helper, barrel, BarrelBlockEntity.class);
+        source.setItem(0, new ItemStack(Items.RAW_IRON, 16));
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(source.countItem(Items.RAW_IRON) == 16, "Without a signal nothing should be pulled");
+            helper.setBlock(new BlockPos(1, 3, 2), Blocks.REDSTONE_BLOCK);
+            helper.succeedWhen(() -> {
+                ChestBlockEntity chest = be(helper, new BlockPos(4, 2, 2), ChestBlockEntity.class);
+                helper.assertTrue(chest.countItem(Items.RAW_IRON) == 16, "The chest should get all 16 raw iron, has "
+                        + chest.countItem(Items.RAW_IRON));
+                helper.assertTrue(source.countItem(Items.RAW_IRON) == 0, "The barrel should be empty");
+            });
+        });
+    }
+
+    /**
+     * With a circuit, a whitelist of raw iron and round robin, the Extract side leaves the cobblestone and shares the
+     * iron between a near chest and a far one, 8 each.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void itemPipeFilterRoundRobin(GameTestHelper helper) {
+        BlockPos barrel = itemPipeLine(helper);
+        helper.setBlock(new BlockPos(2, 2, 3), Blocks.CHEST); // next to the middle pipe: nearer than the end chest
+        BarrelBlockEntity source = be(helper, barrel, BarrelBlockEntity.class);
+        source.setItem(0, new ItemStack(Items.COBBLESTONE, 16));
+        source.setItem(1, new ItemStack(Items.RAW_IRON, 16));
+        ItemPipeBlockEntity pipe = be(helper, new BlockPos(1, 2, 2), ItemPipeBlockEntity.class);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemPipeMenu menu = new ItemPipeMenu(0, player.getInventory(), pipe, Direction.WEST);
+        menu.getSlot(ItemPipeMenu.CIRCUIT_SLOT).set(new ItemStack(ModItems.ELECTRONIC_CIRCUIT.get()));
+        menu.setGhost(player, ItemPipeMenu.FILTER_START, new ItemStack(Items.RAW_IRON));
+        helper.assertTrue(pipe.side(Direction.WEST).hasCircuit() && pipe.side(Direction.WEST).spreads(),
+                "The circuit should turn on round robin");
+        helper.setBlock(new BlockPos(1, 3, 2), Blocks.REDSTONE_BLOCK);
+        helper.succeedWhen(() -> {
+            ChestBlockEntity near = be(helper, new BlockPos(2, 2, 3), ChestBlockEntity.class);
+            ChestBlockEntity far = be(helper, new BlockPos(4, 2, 2), ChestBlockEntity.class);
+            helper.assertTrue(near.countItem(Items.RAW_IRON) == 8 && far.countItem(Items.RAW_IRON) == 8,
+                    "Round robin should give 8 raw iron to each chest, got " + near.countItem(Items.RAW_IRON) + " / " + far.countItem(Items.RAW_IRON));
+            helper.assertTrue(source.countItem(Items.COBBLESTONE) == 16, "The whitelist should leave the cobblestone");
+        });
+    }
+
+    /** The wrench's Cables/Pipes mode on a side touching a chest: Insert -> Extract -> None (cut) -> Insert. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void itemPipeWrenchCyclesMode(GameTestHelper helper) {
+        BlockPos pipePos = new BlockPos(2, 2, 2);
+        helper.setBlock(pipePos, ModBlocks.ITEM_PIPE.get());
+        helper.setBlock(pipePos.east(), Blocks.CHEST);
+        BlockPos abs = helper.absolutePos(pipePos);
+        Level level = helper.getLevel();
+        helper.assertTrue(ItemPipeBlock.mode(level, abs, Direction.EAST) == ItemPipeBlock.Mode.INSERT, "A new side should be Insert");
+        helper.assertTrue(ItemPipeBlock.cycleMode(level, abs, Direction.EAST) == ItemPipeBlock.Mode.EXTRACT, "Insert -> Extract");
+        helper.assertTrue(be(helper, pipePos, ItemPipeBlockEntity.class).side(Direction.EAST).redstone() == RedstoneMode.HIGH,
+                "Extract should start at redstone High");
+        helper.assertTrue(ItemPipeBlock.cycleMode(level, abs, Direction.EAST) == ItemPipeBlock.Mode.NONE, "Extract -> None");
+        helper.assertTrue(helper.getBlockState(pipePos).getValue(ConduitBlock.CONNECTIONS.get(Direction.EAST)) == CableConnection.DISABLED,
+                "None should cut the side");
+        helper.assertTrue(ItemPipeBlock.cycleMode(level, abs, Direction.EAST) == ItemPipeBlock.Mode.INSERT, "None -> Insert");
+        helper.assertTrue(helper.getBlockState(pipePos).getValue(ConduitBlock.CONNECTIONS.get(Direction.EAST)) == CableConnection.MACHINE,
+                "Insert should connect the side again");
+        helper.succeed();
+    }
+
+    /**
+     * The chest (and the barrel the items came from) disappear while 8 raw iron are on the way: they stay in the last
+     * pipe, which is stuffed. A chest placed back takes them and the pipe is back to normal.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void itemPipeStuffedThenRecovers(GameTestHelper helper) {
+        BlockPos barrel = itemPipeLine(helper);
+        be(helper, barrel, BarrelBlockEntity.class).setItem(0, new ItemStack(Items.RAW_IRON, 8));
+        helper.setBlock(new BlockPos(1, 3, 2), Blocks.REDSTONE_BLOCK);
+        BlockPos last = new BlockPos(3, 2, 2);
+        BlockPos chest = new BlockPos(4, 2, 2);
+        helper.runAfterDelay(3, () -> {
+            helper.setBlock(chest, Blocks.AIR);
+            helper.setBlock(barrel, Blocks.AIR);
+        });
+        helper.runAfterDelay(30, () -> {
+            ItemPipeBlockEntity pipe = be(helper, last, ItemPipeBlockEntity.class);
+            helper.assertTrue(helper.getBlockState(last).getValue(ItemPipeBlock.STUFFED), "The last pipe should be stuffed");
+            helper.assertTrue(pipe.stuck().stream().mapToInt(ItemStack::getCount).sum() == 8, "It should hold the 8 raw iron, holds " + pipe.stuck());
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(last)).inflate(3)).isEmpty(),
+                    "Nothing should drop out");
+            helper.setBlock(chest, Blocks.CHEST);
+            helper.succeedWhen(() -> {
+                ChestBlockEntity box = be(helper, chest, ChestBlockEntity.class);
+                helper.assertTrue(box.countItem(Items.RAW_IRON) == 8, "The new chest should get the 8 raw iron, has " + box.countItem(Items.RAW_IRON));
+                helper.assertFalse(helper.getBlockState(last).getValue(ItemPipeBlock.STUFFED), "The pipe should be back to normal");
+            });
+        });
+    }
+
+    /**
+     * The chest at the end has room for 8 raw iron: the pipe pulls 8 once, and while those are on the way it doesn't
+     * pull more (they'd have nowhere to go).
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void itemPipePullsOnlyWhatFits(GameTestHelper helper) {
+        BlockPos barrel = itemPipeLine(helper);
+        BarrelBlockEntity source = be(helper, barrel, BarrelBlockEntity.class);
+        source.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+        ChestBlockEntity chest = be(helper, new BlockPos(4, 2, 2), ChestBlockEntity.class);
+        for (int slot = 0; slot < 26; slot++) {
+            chest.setItem(slot, new ItemStack(Items.STONE, 64));
+        }
+        chest.setItem(26, new ItemStack(Items.RAW_IRON, 56));
+        helper.setBlock(new BlockPos(1, 3, 2), Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(25, () -> helper.assertTrue(source.countItem(Items.RAW_IRON) == 56,
+                "Only one pull of 8 should happen, the barrel has " + source.countItem(Items.RAW_IRON)));
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(chest.countItem(Items.RAW_IRON) == 64, "The chest should be full, has " + chest.countItem(Items.RAW_IRON));
+            helper.assertTrue(source.countItem(Items.RAW_IRON) == 56, "Nothing more should leave the barrel, it has " + source.countItem(Items.RAW_IRON));
+            for (int x = 1; x <= 3; x++) {
+                helper.assertFalse(helper.getBlockState(new BlockPos(x, 2, 2)).getValue(ItemPipeBlock.STUFFED), "No pipe should be stuffed");
+            }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * An Extract side goes round the source's slots (owner, 2026-11-22: an Ore Miner kept topping up its first slot, so
+     * the pipe never got to the others): with raw iron in slot 1 and coal in slot 2, the second pull already takes coal.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void itemPipeGoesRoundTheSlots(GameTestHelper helper) {
+        BlockPos barrel = itemPipeLine(helper);
+        BarrelBlockEntity source = be(helper, barrel, BarrelBlockEntity.class);
+        source.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+        source.setItem(1, new ItemStack(Items.COAL, 64));
+        helper.setBlock(new BlockPos(1, 3, 2), Blocks.REDSTONE_BLOCK);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(source.countItem(Items.RAW_IRON) < 64 && source.countItem(Items.COAL) < 64,
+                    "Both slots should be pulled from, raw iron left " + source.countItem(Items.RAW_IRON)
+                            + ", coal left " + source.countItem(Items.COAL));
+            helper.assertTrue(source.countItem(Items.RAW_IRON) > 64 - 3 * ItemPipeBlockEntity.EXTRACT_AMOUNT.get(),
+                    "It shouldn't empty the first slot before turning to the second");
+        });
+    }
+
+    /**
+     * One pull always moves the full amount when there's enough (owner, 2026-11-22): 2 raw iron in the first slot and
+     * coal in the next, the first pull takes the 2 iron and tops up with 6 coal.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void itemPipeTopsUpFromTheNextSlot(GameTestHelper helper) {
+        BlockPos barrel = itemPipeLine(helper);
+        BarrelBlockEntity source = be(helper, barrel, BarrelBlockEntity.class);
+        source.setItem(0, new ItemStack(Items.RAW_IRON, 2));
+        source.setItem(1, new ItemStack(Items.COAL, 64));
+        helper.setBlock(new BlockPos(1, 3, 2), Blocks.REDSTONE_BLOCK);
+        helper.succeedWhen(() -> helper.assertTrue(source.countItem(Items.RAW_IRON) == 0 && source.countItem(Items.COAL) == 64 - 6,
+                "The first pull should take the 2 raw iron and 6 coal; left " + source.countItem(Items.RAW_IRON) + " iron, "
+                        + source.countItem(Items.COAL) + " coal"));
+    }
+
+    /** Barrel -> 3 Fusion Item Pipes -> chest, powered: a whole stack lands in the chest at once, nothing travels. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void fusionItemPipeMovesInstantly(GameTestHelper helper) {
+        BlockPos barrel = new BlockPos(0, 2, 2);
+        helper.setBlock(barrel, Blocks.BARREL);
+        for (int x = 1; x <= 3; x++) {
+            helper.setBlock(new BlockPos(x, 2, 2), ModBlocks.FUSION_ITEM_PIPE.get());
+        }
+        helper.setBlock(new BlockPos(4, 2, 2), Blocks.CHEST);
+        BarrelBlockEntity source = be(helper, barrel, BarrelBlockEntity.class);
+        source.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+        source.setItem(1, new ItemStack(Items.RAW_GOLD, 10));
+        ItemPipeBlock.setMode(helper.getLevel(), helper.absolutePos(new BlockPos(1, 2, 2)), Direction.WEST, ItemPipeBlock.Mode.EXTRACT);
+        helper.setBlock(new BlockPos(1, 3, 2), Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(3, () -> {
+            ChestBlockEntity chest = be(helper, new BlockPos(4, 2, 2), ChestBlockEntity.class);
+            helper.assertTrue(chest.countItem(Items.RAW_IRON) == 64, "The 64 raw iron should be in the chest at once, it has " + chest.countItem(Items.RAW_IRON));
+            for (int x = 1; x <= 3; x++) {
+                helper.assertTrue(be(helper, new BlockPos(x, 2, 2), ItemPipeBlockEntity.class).items().isEmpty(), "Nothing should travel");
+            }
+            helper.succeed();
+        });
+    }
+
+    /** A Fusion Item Pipe next to an Item Pipe: neither joins the other. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void fusionItemPipeKeepsToItself(GameTestHelper helper) {
+        BlockPos fusion = new BlockPos(2, 2, 2);
+        helper.setBlock(fusion, ModBlocks.FUSION_ITEM_PIPE.get());
+        helper.setBlock(fusion.east(), ModBlocks.ITEM_PIPE.get());
+        helper.assertTrue(helper.getBlockState(fusion).getValue(ConduitBlock.CONNECTIONS.get(Direction.EAST)) == CableConnection.NONE,
+                "The Fusion Item Pipe shouldn't join an Item Pipe");
+        helper.assertTrue(helper.getBlockState(fusion.east()).getValue(ConduitBlock.CONNECTIONS.get(Direction.WEST)) == CableConnection.NONE,
+                "The Item Pipe shouldn't join a Fusion Item Pipe");
+        helper.succeed();
+    }
+
+    /**
+     * The Creative Chest gives its item endlessly through its capability (a full stack per pull, however often) and takes
+     * nothing in. (26.1 pulls 10,000 at once in a transaction; an IItemHandler slot gives a stack at a time.)
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void creativeChestEndless(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.CREATIVE_CHEST.get());
+        CreativeChestBlockEntity creative = be(helper, pos, CreativeChestBlockEntity.class);
+        creative.setItem(new ItemStack(Items.IRON_INGOT));
+        IItemHandler handler = creative.getItemHandler(Direction.UP);
+        for (int pull = 0; pull < 200; pull++) {
+            ItemStack got = handler.extractItem(0, 64, false);
+            helper.assertTrue(got.is(Items.IRON_INGOT) && got.getCount() == 64, "Pull " + pull + " should give 64 iron, gave " + got);
+        }
+        helper.assertTrue(handler.getStackInSlot(0).is(Items.IRON_INGOT), "It should hold nothing but iron");
+        ItemStack gold = new ItemStack(Items.GOLD_INGOT, 5);
+        helper.assertTrue(handler.insertItem(0, gold, false).getCount() == 5, "It should take nothing in");
+        helper.succeed();
+    }
+
     // ---- Helpers ----
+
+    /** Barrel -> 3 Item Pipes -> chest. The pipe is set to Extract from the barrel. */
+    private static BlockPos itemPipeLine(GameTestHelper helper) {
+        BlockPos barrel = new BlockPos(0, 2, 2);
+        helper.setBlock(barrel, Blocks.BARREL);
+        for (int x = 1; x <= 3; x++) {
+            helper.setBlock(new BlockPos(x, 2, 2), ModBlocks.ITEM_PIPE.get());
+        }
+        helper.setBlock(new BlockPos(4, 2, 2), Blocks.CHEST);
+        ItemPipeBlock.setMode(helper.getLevel(), helper.absolutePos(new BlockPos(1, 2, 2)), Direction.WEST, ItemPipeBlock.Mode.EXTRACT);
+        return barrel;
+    }
 
     /**
      * Builds a 7x7x7 Event Horizon Reactor at x/z 1-7, y 2-8 (on the 9x10x9 floor): Containment Frame on every edge, the

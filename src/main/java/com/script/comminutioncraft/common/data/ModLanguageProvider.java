@@ -40,6 +40,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.TRITIUM_BREEDER.get(), "Tritium Breeder");
         add(ModBlocks.PELLET_PRESS.get(), "Pellet Press");
         add(ModBlocks.ORE_PURIFIER.get(), "Ore Purifier");
+        add(ModBlocks.CREATIVE_ENERGY_BATTERY.get(), "Creative Energy Battery");
+        add(ModBlocks.CREATIVE_FLUID_TANK.get(), "Creative Fluid Tank");
+        add(ModBlocks.CREATIVE_CHEST.get(), "Creative Chest");
         add("gui.comminutioncraft.creative_chest.empty", "No item picked");
         add("gui.comminutioncraft.creative_chest.hint", "Click with an item, or drag one from JEI");
         add("gui.comminutioncraft.creative_chest.endless", "Endless %s");
@@ -209,6 +212,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add("config.jade.plugin_comminutioncraft.water_generator", "Comminution Craft water generator");
         add("jade.comminutioncraft.water_generator", "Intake %s/6 · Humidity %s%% · %s mB/t");
         add(ModBlocks.FLUID_PIPE.get(), "Fluid Pipe");
+        add(ModBlocks.ITEM_PIPE.get(), "Item Pipe");
+        add(ModBlocks.FUSION_ITEM_PIPE.get(), "Fusion Item Pipe");
         add("gui.comminutioncraft.item_pipe.title", "%s - %s");
         add("gui.comminutioncraft.direction.north", "North");
         add("gui.comminutioncraft.direction.south", "South");
@@ -244,6 +249,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("tooltip.comminutioncraft.item_pipe_circuit", "A %s in a side's GUI unlocks its filter and round robin");
         add("tooltip.comminutioncraft.fusion_item_pipe", "Moves items instantly; wrench a side touching a block to Extract to pull from it");
         add(ModBlocks.FLUID_TANK.get(), "Fluid Tank");
+        add(ModBlocks.SOARYN_CHEST.get(), "Soaryn Chest");
         add("container.comminutioncraft.soaryn_chest", "Soaryn Chest");
         add("tooltip.comminutioncraft.soaryn_chest", "Takes your inventory when placed");
         add("tooltip.comminutioncraft.soaryn_chest_hotbar", "Hotbar too (config)");

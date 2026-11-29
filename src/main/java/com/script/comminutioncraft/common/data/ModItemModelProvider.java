@@ -42,6 +42,9 @@ public class ModItemModelProvider extends ItemModelProvider {
         wrench();
         tankItem("fluid_tank");
         tankItem("containment_cell");
+        // the Soaryn Chest item is drawn by SoarynChestItemRenderer, held like a vanilla chest
+        // (1.21.1's chest items: parent item/chest, which is builtin/entity with the chest's display transforms)
+        withExistingParent("soaryn_chest", mcLoc("item/chest"));
     }
 
     /**

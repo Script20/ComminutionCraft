@@ -12,6 +12,9 @@ import com.script.comminutioncraft.common.machine.CircuitAssemblerBlockEntity;
 import com.script.comminutioncraft.common.machine.CoalGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.CoalSmelterBlockEntity;
 import com.script.comminutioncraft.common.machine.ContainmentCellBlockEntity;
+import com.script.comminutioncraft.common.machine.CreativeChestBlockEntity;
+import com.script.comminutioncraft.common.machine.CreativeEnergyBatteryBlockEntity;
+import com.script.comminutioncraft.common.machine.CreativeFluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlockEntity;
@@ -34,6 +37,8 @@ import com.script.comminutioncraft.common.machine.PlasmaSmelterBlockEntity;
 import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
 import com.script.comminutioncraft.common.machine.SingularityProcessorBlockEntity;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
+import com.script.comminutioncraft.common.pipe.ItemPipeBlockEntity;
+import com.script.comminutioncraft.common.storage.SoarynChestBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -195,6 +200,27 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyBatteryBlockEntity>> SINGULARITY_ENERGY_BATTERY =
             BLOCK_ENTITY_TYPES.register("singularity_energy_battery",
                     () -> BlockEntityType.Builder.of(EnergyBatteryBlockEntity::singularity, ModBlocks.SINGULARITY_ENERGY_BATTERY.get()).build(null));
+
+    // Pipes, creative blocks, storage
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ItemPipeBlockEntity>> ITEM_PIPE =
+            BLOCK_ENTITY_TYPES.register("item_pipe",
+                    () -> BlockEntityType.Builder.of(ItemPipeBlockEntity::new, ModBlocks.ITEM_PIPE.get(), ModBlocks.FUSION_ITEM_PIPE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativeEnergyBatteryBlockEntity>> CREATIVE_ENERGY_BATTERY =
+            BLOCK_ENTITY_TYPES.register("creative_energy_battery",
+                    () -> BlockEntityType.Builder.of(CreativeEnergyBatteryBlockEntity::new, ModBlocks.CREATIVE_ENERGY_BATTERY.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativeFluidTankBlockEntity>> CREATIVE_FLUID_TANK =
+            BLOCK_ENTITY_TYPES.register("creative_fluid_tank",
+                    () -> BlockEntityType.Builder.of(CreativeFluidTankBlockEntity::new, ModBlocks.CREATIVE_FLUID_TANK.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativeChestBlockEntity>> CREATIVE_CHEST =
+            BLOCK_ENTITY_TYPES.register("creative_chest",
+                    () -> BlockEntityType.Builder.of(CreativeChestBlockEntity::new, ModBlocks.CREATIVE_CHEST.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SoarynChestBlockEntity>> SOARYN_CHEST =
+            BLOCK_ENTITY_TYPES.register("soaryn_chest",
+                    () -> BlockEntityType.Builder.of(SoarynChestBlockEntity::new, ModBlocks.SOARYN_CHEST.get()).build(null));
 
     private ModBlockEntities() {}
 }
