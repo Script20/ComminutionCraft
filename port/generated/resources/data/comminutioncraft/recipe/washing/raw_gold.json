@@ -1,8 +1,0 @@
-{
-  "type": "comminutioncraft:washing",
-  "ingredient": "#c:raw_materials/gold",
-  "result": {
-    "count": 3,
-    "id": "comminutioncraft:washed_gold"
-  }
-}

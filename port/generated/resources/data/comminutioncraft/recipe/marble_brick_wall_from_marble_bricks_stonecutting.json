@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "comminutioncraft:marble_bricks",
-  "result": {
-    "id": "comminutioncraft:marble_brick_wall"
-  }
-}

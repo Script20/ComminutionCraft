@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "comminutioncraft:mossy_cobbled_volcanic_basalt",
-  "result": {
-    "id": "comminutioncraft:mossy_cobbled_volcanic_basalt_wall"
-  }
-}

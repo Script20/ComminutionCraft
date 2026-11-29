@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "comminutioncraft:block/circuit_assembler_front",
-    "side": "comminutioncraft:block/circuit_assembler_side",
-    "top": "comminutioncraft:block/circuit_assembler_top"
-  }
-}

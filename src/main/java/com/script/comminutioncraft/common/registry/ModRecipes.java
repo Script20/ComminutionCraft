@@ -24,8 +24,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * PORT: stages 2-6 have granulating, assembling, washing, pressing, purifying, flotation, singularity processing and the tag smelting/blasting results;
- * plus the drill bit and tool upgrade crafting recipes.
+ * Recipe types and serializers: granulating, assembling, washing, pressing, purifying, flotation, singularity processing,
+ * the tag smelting/blasting results, and the drill bit and tool upgrade crafting recipes.
  */
 public final class ModRecipes {
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =

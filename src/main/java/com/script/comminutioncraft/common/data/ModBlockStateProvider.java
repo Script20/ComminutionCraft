@@ -32,8 +32,6 @@ import org.jetbrains.annotations.Nullable;
  * Block states, block models and the block items' models. Same JSON as 26.1's ModModelProvider made, written with
  * NeoForge's 1.21.1 builders (26.1's client item definitions in {@code assets/.../items} don't exist here: a block item's
  * model is {@code models/item/<id>.json}).
- * <p>PORT: factories, miners, stone and wood come back with
- * their stages (from {@code port/java/.../common/data/ModModelProvider.java}).
  */
 public class ModBlockStateProvider extends BlockStateProvider {
     public ModBlockStateProvider(PackOutput output, ExistingFileHelper files) {

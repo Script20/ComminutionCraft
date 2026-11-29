@@ -34,7 +34,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-6 have tiers 1-6; the rest come back with their stages. */
+/** Every menu type. */
 public final class ModMenus {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ComminutionCraft.MODID);
 

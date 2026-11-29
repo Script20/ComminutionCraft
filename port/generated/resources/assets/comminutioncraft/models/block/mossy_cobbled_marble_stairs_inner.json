@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "comminutioncraft:block/mossy_cobbled_marble",
-    "side": "comminutioncraft:block/mossy_cobbled_marble",
-    "top": "comminutioncraft:block/mossy_cobbled_marble"
-  }
-}

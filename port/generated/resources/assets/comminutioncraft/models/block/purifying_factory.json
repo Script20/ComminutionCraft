@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "comminutioncraft:block/purifying_factory_front",
-    "side": "comminutioncraft:block/purifying_factory_side",
-    "top": "comminutioncraft:block/purifying_factory_top"
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "comminutioncraft:block/froth_flotation_cell_front",
-    "side": "comminutioncraft:block/froth_flotation_cell_side",
-    "top": "comminutioncraft:block/froth_flotation_cell_top"
-  }
-}

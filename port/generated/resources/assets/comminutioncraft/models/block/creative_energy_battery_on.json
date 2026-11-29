@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "comminutioncraft:block/creative_energy_battery_front_on",
-    "side": "comminutioncraft:block/creative_energy_battery_side",
-    "top": "comminutioncraft:block/creative_energy_battery_top"
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "comminutioncraft:block/purpleheart_planks",
-    "side": "comminutioncraft:block/purpleheart_planks",
-    "top": "comminutioncraft:block/purpleheart_planks"
-  }
-}

@@ -11,7 +11,6 @@ import net.neoforged.bus.api.IEventBus;
 
 /**
  * Everything the mod registers on the mod event bus: the deferred registers and the registration events.
- * <p>PORT (stage 8): the guide book's attachment.
  */
 public final class ModRegistries {
     private ModRegistries() {

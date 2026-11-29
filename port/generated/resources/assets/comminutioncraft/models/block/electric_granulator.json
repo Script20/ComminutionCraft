@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "comminutioncraft:block/electric_granulator_front",
-    "side": "comminutioncraft:block/electric_granulator_side",
-    "top": "comminutioncraft:block/electric_granulator_top"
-  }
-}

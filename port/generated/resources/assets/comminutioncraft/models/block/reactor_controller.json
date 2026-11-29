@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "comminutioncraft:block/reactor_controller_front",
-    "side": "comminutioncraft:block/reactor_controller_side",
-    "top": "comminutioncraft:block/reactor_controller_top"
-  }
-}

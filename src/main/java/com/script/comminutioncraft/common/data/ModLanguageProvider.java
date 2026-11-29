@@ -15,9 +15,8 @@ import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
 /**
- * English names and every UI string. Plain-string keys are all here already; names of blocks, items and entities
- * come back with their stages.
- * <p>PORT: later stages' block / item / entity names, stone and wood (7e).
+ * English names and every UI string (the same keys and text as 26.1's, minus the boat entities: 1.21.1's Purpleheart
+ * boats are a vanilla boat type).
  */
 public class ModLanguageProvider extends LanguageProvider {
     public ModLanguageProvider(PackOutput output) {

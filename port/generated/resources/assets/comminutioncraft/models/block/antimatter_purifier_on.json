@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "comminutioncraft:block/antimatter_purifier_front_on",
-    "side": "comminutioncraft:block/antimatter_purifier_side",
-    "top": "comminutioncraft:block/antimatter_purifier_top"
-  }
-}

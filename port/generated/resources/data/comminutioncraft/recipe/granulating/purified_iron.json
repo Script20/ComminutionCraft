@@ -1,8 +1,0 @@
-{
-  "type": "comminutioncraft:granulating",
-  "ingredient": "comminutioncraft:purified_iron",
-  "min_tier": 2,
-  "result": {
-    "id": "comminutioncraft:granulated_iron"
-  }
-}

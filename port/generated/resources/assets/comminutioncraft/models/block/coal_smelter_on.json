@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "comminutioncraft:block/coal_smelter_front_on",
-    "side": "comminutioncraft:block/coal_smelter_side",
-    "top": "comminutioncraft:block/coal_smelter_top"
-  }
-}

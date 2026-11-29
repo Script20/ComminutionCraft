@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/wall_inventory",
-  "textures": {
-    "wall": "comminutioncraft:block/volcanic_basalt_bricks"
-  }
-}

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "comminutioncraft:block/cracked_volcanic_basalt_bricks"
-  }
-}

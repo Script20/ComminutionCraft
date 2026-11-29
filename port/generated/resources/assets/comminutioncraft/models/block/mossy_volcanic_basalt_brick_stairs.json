@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "comminutioncraft:block/mossy_volcanic_basalt_bricks",
-    "side": "comminutioncraft:block/mossy_volcanic_basalt_bricks",
-    "top": "comminutioncraft:block/mossy_volcanic_basalt_bricks"
-  }
-}

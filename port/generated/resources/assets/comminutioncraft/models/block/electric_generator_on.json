@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "comminutioncraft:block/electric_generator_front_on",
-    "side": "comminutioncraft:block/electric_generator_side",
-    "top": "comminutioncraft:block/electric_generator_top"
-  }
-}

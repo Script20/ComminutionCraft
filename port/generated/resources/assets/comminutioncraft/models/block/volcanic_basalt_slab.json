@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "comminutioncraft:block/volcanic_basalt",
-    "side": "comminutioncraft:block/volcanic_basalt",
-    "top": "comminutioncraft:block/volcanic_basalt"
-  }
-}

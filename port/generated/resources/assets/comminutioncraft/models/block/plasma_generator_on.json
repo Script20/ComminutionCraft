@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "comminutioncraft:block/plasma_generator_front_on",
-    "side": "comminutioncraft:block/plasma_generator_side",
-    "top": "comminutioncraft:block/plasma_generator_top"
-  }
-}

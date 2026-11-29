@@ -23,9 +23,8 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import net.neoforged.neoforge.fluids.FluidType;
 
 /**
- * Everything drawn by our own code: block entity renderers, our fluids' textures and the tank items' renderer.
- * <p>PORT:
- * Fennec Fox and wood renderers (7) and the 3D multiblock GUI renderer (8) come back with their stages.
+ * Everything drawn by our own code: block entity renderers, entity renderers, our fluids' textures and the special item
+ * renderers. (The 3D multiblock view in JEI and the guide book draws itself: {@code MultiblockView.render}.)
  */
 public final class ModRenderers {
     private ModRenderers() {

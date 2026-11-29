@@ -140,8 +140,7 @@ import net.neoforged.neoforge.items.IItemHandler;
  * tools/gen_test_structure.py); blocks go at y = 2 along z = 2. (1.21.1 counts positions from the structure block, one
  * below the structure, so the floor is y = 1 here and every 26.1 position is one higher.)
  * <p>1.21.1 finds tests by annotation ({@code @GameTestHolder}); 26.1 registers them as TEST_FUNCTIONS.
- * <p>PORT: the tests of later stages come back with them (from {@code port/java/.../gametest/ModGameTests.java});
- * here are tiers 1-6, cables, the wrench, side config, redstone, the battery and upgrades on an electric machine.
+ * <p>The same 100 tests as 26.1's.
  */
 @GameTestHolder(ComminutionCraft.MODID)
 @PrefixGameTestTemplate(false)
@@ -1267,7 +1266,8 @@ public final class ModGameTests {
     }
 
     /**
-     * A 5x5 ring with an Input port on the west side and an Output port opposite it, on the east side, with a Containment Cell under it:
+     * A 5x5 ring with an Input port on the west side (FE from a Creative Energy Battery above, hydrogen from a Creative
+     * Fluid Tank inside the ring) and an Output port opposite it, on the east side, with a Containment Cell under it:
      * it makes antimatter, the Output port pushes it into the cell, the Input port gives none, and the ring glows.
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
@@ -1278,9 +1278,9 @@ public final class ModGameTests {
         helper.setBlock(outputPort, ModBlocks.ACCELERATOR_PORT.get().defaultBlockState().setValue(AcceleratorPortBlock.OUTPUT, true));
         helper.setBlock(outputPort.below(), ModBlocks.CONTAINMENT_CELL.get());
         helper.setBlock(port.below(), ModBlocks.CONTAINMENT_CELL.get());
-        // PORT (stage 7): 26.1 feeds it from a Creative Energy Battery and a Creative Fluid Tank (hydrogen) next to the port.
-        accelerator.getEnergy().set(ParticleAcceleratorBlockEntity.ENERGY_CAPACITY.get());
-        accelerator.getHydrogen().fill(ModFluids.HYDROGEN.get(), 1_000);
+        helper.setBlock(port.above(), ModBlocks.CREATIVE_ENERGY_BATTERY.get());
+        helper.setBlock(port.east(), ModBlocks.CREATIVE_FLUID_TANK.get());
+        be(helper, port.east(), CreativeFluidTankBlockEntity.class).setFluid(ModFluids.HYDROGEN.get());
         var cell = be(helper, outputPort.below(), ContainmentCellBlockEntity.class).getTank();
         var inputSide = be(helper, port.below(), ContainmentCellBlockEntity.class).getTank();
         helper.succeedWhen(() -> {

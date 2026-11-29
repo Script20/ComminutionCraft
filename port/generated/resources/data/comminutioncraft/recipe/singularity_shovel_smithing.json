@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:smithing_transform",
-  "addition": "comminutioncraft:singularity_shard",
-  "base": "comminutioncraft:reactor_plating_shovel",
-  "result": {
-    "id": "comminutioncraft:singularity_shovel"
-  }
-}

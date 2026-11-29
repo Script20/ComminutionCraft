@@ -33,7 +33,6 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 /**
  * Which screen opens for each menu, by tier. Machines whose menu type is declared as {@code ElectricMachineMenu} but
  * holds a subclass (washer, purifier...) cast it for their own screen.
- * <p>PORT: nothing left with their stages.
  */
 public final class ModScreens {
     private ModScreens() {

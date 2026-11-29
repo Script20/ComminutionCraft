@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "comminutioncraft:block/mossy_marble_bricks"
-  }
-}
