@@ -12,9 +12,10 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
@@ -22,7 +23,7 @@ import net.minecraft.world.item.Items;
  * layer buttons and the blocks needed (see {@link MultiblockCategory}), then any item + antimatter to ignite -> FE.
  */
 public class EventHorizonCategory extends MultiblockCategory<EventHorizonCategory.Structure> {
-    public static final IRecipeType<Structure> TYPE = IRecipeType.create(ComminutionCraft.MODID, "event_horizon", Structure.class);
+    public static final RecipeType<Structure> TYPE = RecipeType.create(ComminutionCraft.MODID, "event_horizon", Structure.class);
 
     /** The one "recipe" this category shows. */
     public enum Structure { INSTANCE }
@@ -49,14 +50,14 @@ public class EventHorizonCategory extends MultiblockCategory<EventHorizonCategor
     protected void addIoSlots(IRecipeLayoutBuilder builder) {
         builder.addSlot(RecipeIngredientRole.INPUT, ITEM_X, IO_Y + 1)
                 .setStandardSlotBackground()
-                .add(Items.COBBLESTONE)
+                .addItemStack(new ItemStack(Items.COBBLESTONE))
                 .addRichTooltipCallback((view, tooltip) -> tooltip.add(
                         Component.translatable("jei.comminutioncraft.event_horizon.any_item").withStyle(ChatFormatting.GRAY)));
         int ignition = EventHorizonReactorBlockEntity.IGNITION_ANTIMATTER.get();
         builder.addSlot(RecipeIngredientRole.INPUT, ANTIMATTER_X, IO_Y + 1)
                 .setStandardSlotBackground()
                 .setFluidRenderer(ignition, false, 16, 16)
-                .add(ModFluids.ANTIMATTER.get(), ignition)
+                .addFluidStack(ModFluids.ANTIMATTER.get(), ignition)
                 .addRichTooltipCallback((view, tooltip) -> tooltip.add(
                         Component.translatable("jei.comminutioncraft.event_horizon.ignite").withStyle(ChatFormatting.GRAY)));
     }

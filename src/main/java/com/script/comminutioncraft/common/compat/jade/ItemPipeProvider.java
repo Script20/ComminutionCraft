@@ -7,13 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.JadeUI;
+import snownee.jade.api.ui.IElementHelper;
 
 /**
  * Item Pipe: what's moving through the pipes joined to it and, when it's stuffed, says so and shows what's stuck. Both come with the
@@ -21,7 +21,7 @@ import snownee.jade.api.ui.JadeUI;
  */
 public final class ItemPipeProvider implements IBlockComponentProvider {
     public static final ItemPipeProvider INSTANCE = new ItemPipeProvider();
-    public static final Identifier UID = ComminutionCraft.id("item_pipe");
+    public static final ResourceLocation UID = ComminutionCraft.id("item_pipe");
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
@@ -55,15 +55,15 @@ public final class ItemPipeProvider implements IBlockComponentProvider {
         }
         for (int i = 0; i < merged.size(); i++) {
             if (i == 0) {
-                tooltip.add(JadeUI.item(merged.get(i)));
+                tooltip.add(IElementHelper.get().item(merged.get(i)));
             } else {
-                tooltip.append(JadeUI.item(merged.get(i)));
+                tooltip.append(IElementHelper.get().item(merged.get(i)));
             }
         }
     }
 
     @Override
-    public Identifier getUid() {
+    public ResourceLocation getUid() {
         return UID;
     }
 }

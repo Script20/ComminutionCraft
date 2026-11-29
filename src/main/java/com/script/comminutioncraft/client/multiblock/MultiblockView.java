@@ -1,24 +1,30 @@
 package com.script.comminutioncraft.client.multiblock;
 
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Util;
 import net.minecraft.world.level.block.state.BlockState;
-import org.joml.Matrix3x2f;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
-import org.joml.Vector2f;
 import org.joml.Vector3f;
-import org.jspecify.annotations.Nullable;
 
 /**
  * A multiblock shown in 3D in a GUI area (JEI page or guide book): its turn (right-drag), zoom, the layer shown, and
- * which block is under the mouse. Drawn by {@link MultiblockRenderer}.
+ * which block is under the mouse. Draws itself ({@link #render}).
  */
 public final class MultiblockView {
     private static final float DEFAULT_PITCH = 30;
@@ -88,20 +94,41 @@ public final class MultiblockView {
                 .translate(-structure.sizeX() / 2F, -structure.sizeY() / 2F, -structure.sizeZ() / 2F);
     }
 
-    /** Draws it filling (x, y, width, height) in the graphics' current pose. */
-    public void extract(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
-        Matrix3x2f pose = graphics.pose();
-        Vector2f from = pose.transformPosition(new Vector2f(x, y));
-        Vector2f to = pose.transformPosition(new Vector2f(x + width, y + height));
-        int x0 = Math.round(from.x);
-        int y0 = Math.round(from.y);
-        int x1 = Math.round(to.x);
-        int y1 = Math.round(to.y);
-        if (x1 <= x0 || y1 <= y0) {
+    /**
+     * Draws it filling (x, y, width, height) in the graphics' current pose, with the blocks' real models, clipped to the
+     * area. (26.1 renders it into its own texture; 1.21.1 has no picture-in-picture, so it's drawn straight into the GUI,
+     * in front of what's under it and behind tooltips: depth is squashed to a quarter.)
+     */
+    public void render(GuiGraphics graphics, int x, int y, int width, int height) {
+        if (width <= 0 || height <= 0) {
             return;
         }
-        graphics.submitPictureInPictureRenderState(new MultiblockRenderState(structure, layer, view(width, height),
-                x0, y0, x1, y1, (float) (x1 - x0) / width, graphics.peekScissorStack()));
+        PoseStack pose = graphics.pose();
+        // the scissor box is in screen coordinates, not the pose's
+        Matrix4f screen = pose.last().pose();
+        Vector3f from = screen.transformPosition(new Vector3f(x, y, 0));
+        Vector3f to = screen.transformPosition(new Vector3f(x + width, y + height, 0));
+        graphics.enableScissor(Math.round(from.x), Math.round(from.y), Math.round(to.x), Math.round(to.y));
+        pose.pushPose();
+        pose.translate(x + width / 2F, y + height / 2F, 200);
+        pose.scale(1, 1, 0.25F);
+        pose.mulPose(view(width, height));
+        Lighting.setupFor3DItems();
+        Minecraft minecraft = Minecraft.getInstance();
+        BlockRenderDispatcher blocks = minecraft.getBlockRenderer();
+        MultiBufferSource.BufferSource buffers = graphics.bufferSource();
+        structure.blocks().forEach((pos, state) -> {
+            if (!shows(pos)) {
+                return;
+            }
+            pose.pushPose();
+            pose.translate(pos.getX(), pos.getY(), pos.getZ());
+            blocks.renderSingleBlock(state, pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+            pose.popPose();
+        });
+        buffers.endBatch();
+        pose.popPose();
+        graphics.disableScissor();
     }
 
     /** The block under (mouseX, mouseY), both relative to the area's top left; null over empty space. */

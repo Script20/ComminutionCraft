@@ -19,11 +19,11 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -33,7 +33,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A multiblock's JEI page (owner's design, mock-up design/previews/jei_multiblock.png): the structure in 3D with the
@@ -57,7 +57,7 @@ public abstract class MultiblockCategory<T> extends AbstractRecipeCategory<T> {
 
     private final MultiblockStructure structure;
 
-    protected MultiblockCategory(IRecipeType<T> type, Component title, IDrawable icon, MultiblockStructure structure) {
+    protected MultiblockCategory(RecipeType<T> type, Component title, IDrawable icon, MultiblockStructure structure) {
         super(type, title, icon, WIDTH, HEIGHT);
         this.structure = structure;
     }
@@ -73,7 +73,7 @@ public abstract class MultiblockCategory<T> extends AbstractRecipeCategory<T> {
         addIoSlots(builder);
         // The model isn't made of slots, so list its blocks as hidden inputs: U on any of them finds this page.
         var hidden = builder.addInvisibleIngredients(RecipeIngredientRole.INPUT);
-        structure.blocks().values().stream().map(state -> state.getBlock().asItem()).distinct().forEach(hidden::add);
+        structure.blocks().values().stream().map(state -> state.getBlock().asItem()).distinct().forEach(hidden::addItemLike);
     }
 
     @Override
@@ -124,10 +124,10 @@ public abstract class MultiblockCategory<T> extends AbstractRecipeCategory<T> {
         }
 
         @Override
-        public void drawWidget(GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
+        public void drawWidget(GuiGraphics graphics, double mouseX, double mouseY) {
             Font font = Minecraft.getInstance().font;
             graphics.fill(0, 0, MODEL_W, MODEL_H, 0x30000000);
-            view.extract(graphics, 0, 0, MODEL_W, MODEL_H);
+            view.render(graphics, 0, 0, MODEL_W, MODEL_H);
             // layer buttons and the layer between them
             button(graphics, UP_Y, true, inside(mouseX, mouseY, BUTTON_X, UP_Y));
             button(graphics, DOWN_Y, false, inside(mouseX, mouseY, BUTTON_X, DOWN_Y));
@@ -135,19 +135,19 @@ public abstract class MultiblockCategory<T> extends AbstractRecipeCategory<T> {
             Component which = view.layer() < 0 ? Component.translatable("jei.comminutioncraft.multiblock.all")
                     : Component.literal((view.layer() + 1) + "/" + structure.sizeY());
             int cx = BUTTON_X + BUTTON / 2;
-            graphics.text(font, label, cx - font.width(label) / 2, 36, 0xFF404040, false);
-            graphics.text(font, which, cx - font.width(which) / 2, 48, 0xFF404040, false);
+            graphics.drawString(font, label, cx - font.width(label) / 2, 36, 0xFF404040, false);
+            graphics.drawString(font, which, cx - font.width(which) / 2, 48, 0xFF404040, false);
             // blocks needed: icon + count
             int x = 0;
             for (Map.Entry<Item, Integer> e : counts()) {
-                graphics.fakeItem(new ItemStack(e.getKey()), x, LIST_Y);
+                graphics.renderFakeItem(new ItemStack(e.getKey()), x, LIST_Y);
                 Component n = Component.literal("x" + e.getValue());
-                graphics.text(font, n, x + 18, LIST_Y + 4, 0xFF404040, false);
+                graphics.drawString(font, n, x + 18, LIST_Y + 4, 0xFF404040, false);
                 x += 18 + font.width(n) + 6;
             }
         }
 
-        private void button(GuiGraphicsExtractor graphics, int y, boolean up, boolean hover) {
+        private void button(GuiGraphics graphics, int y, boolean up, boolean hover) {
             int x = BUTTON_X;
             graphics.fill(x, y, x + BUTTON, y + BUTTON, 0xFF373737);
             graphics.fill(x, y, x + BUTTON - 1, y + BUTTON - 1, 0xFFFFFFFF);

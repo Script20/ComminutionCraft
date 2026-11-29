@@ -12,14 +12,14 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A fluid machine's page (Isotope Separator, Tritium Breeder, Electrolyser, Plasma Generator, MHD Generator,
@@ -52,7 +52,7 @@ public class FluidConversionCategory extends AbstractRecipeCategory<FluidConvers
 
     private final IDrawable energyIcon;
 
-    public FluidConversionCategory(IGuiHelper guiHelper, IRecipeType<Conversion> type, ItemLike machine) {
+    public FluidConversionCategory(IGuiHelper guiHelper, RecipeType<Conversion> type, ItemLike machine) {
         super(type, new ItemStack(machine).getHoverName(), guiHelper.createDrawableItemLike(machine), WIDTH, HEIGHT);
         energyIcon = guiHelper.drawableBuilder(ComminutionCraft.id("textures/gui/jei_energy.png"), 0, 0, 16, 16)
                 .setTextureSize(16, 16)
@@ -81,7 +81,7 @@ public class FluidConversionCategory extends AbstractRecipeCategory<FluidConvers
     private static void slot(IRecipeSlotBuilder slot, Amount amount) {
         slot.setStandardSlotBackground()
                 .setFluidRenderer(amount.millibuckets(), false, 16, 16)
-                .add(amount.fluid(), amount.millibuckets());
+                .addFluidStack(amount.fluid(), amount.millibuckets());
         if (amount.note() != null) {
             Component note = amount.note();
             slot.addRichTooltipCallback((view, tooltip) -> tooltip.add(note.copy().withStyle(ChatFormatting.GRAY)));

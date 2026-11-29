@@ -12,16 +12,17 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The Fusion Reactor's page (press U on its controller or any reactor block): the 3x3x3 as a 3D model with layer
  * buttons and the blocks needed (see {@link MultiblockCategory}), then pellets + plasma to ignite -> FE + tritium.
  */
 public class FusionReactorCategory extends MultiblockCategory<FusionReactorCategory.Structure> {
-    public static final IRecipeType<Structure> TYPE = IRecipeType.create(ComminutionCraft.MODID, "fusion_reactor", Structure.class);
+    public static final RecipeType<Structure> TYPE = RecipeType.create(ComminutionCraft.MODID, "fusion_reactor", Structure.class);
 
     /** The one "recipe" this category shows. */
     public enum Structure { INSTANCE }
@@ -49,17 +50,17 @@ public class FusionReactorCategory extends MultiblockCategory<FusionReactorCateg
     protected void addIoSlots(IRecipeLayoutBuilder builder) {
         builder.addSlot(RecipeIngredientRole.INPUT, PELLET_X, IO_Y + 1)
                 .setStandardSlotBackground()
-                .add(ModItems.FUSION_FUEL_PELLET.get());
+                .addItemStack(new ItemStack(ModItems.FUSION_FUEL_PELLET.get()));
         builder.addSlot(RecipeIngredientRole.INPUT, PLASMA_X, IO_Y + 1)
                 .setStandardSlotBackground()
                 .setFluidRenderer(1_000, false, 16, 16)
-                .add(ModFluids.PLASMA.get(), 1_000)
+                .addFluidStack(ModFluids.PLASMA.get(), 1_000)
                 .addRichTooltipCallback((view, tooltip) -> tooltip.add(
                         Component.translatable("jei.comminutioncraft.fusion_reactor.ignite").withStyle(ChatFormatting.GRAY)));
         builder.addSlot(RecipeIngredientRole.OUTPUT, TRITIUM_X, IO_Y + 1)
                 .setStandardSlotBackground()
                 .setFluidRenderer(FusionReactorBlockEntity.TRITIUM_PER_PELLET.get(), false, 16, 16)
-                .add(ModFluids.TRITIUM.get(), FusionReactorBlockEntity.TRITIUM_PER_PELLET.get())
+                .addFluidStack(ModFluids.TRITIUM.get(), FusionReactorBlockEntity.TRITIUM_PER_PELLET.get())
                 .addRichTooltipCallback((view, tooltip) -> tooltip.add(
                         Component.translatable("jei.comminutioncraft.fusion_reactor.tritium").withStyle(ChatFormatting.GRAY)));
     }

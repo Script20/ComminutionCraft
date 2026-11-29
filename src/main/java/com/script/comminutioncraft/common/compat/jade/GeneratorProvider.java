@@ -7,20 +7,20 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.StreamServerDataProvider;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.JadeUI;
+import snownee.jade.api.ui.IElementHelper;
 
 /** Jade view for the Electric Generator: its fuel, and "Generating 40 FE/t (12s left)" while burning. */
 public class GeneratorProvider implements StreamServerDataProvider<BlockAccessor, GeneratorProvider.Data> {
     public static final GeneratorProvider INSTANCE = new GeneratorProvider();
-    public static final Identifier UID = ComminutionCraft.id("generator");
+    public static final ResourceLocation UID = ComminutionCraft.id("generator");
 
     @Override
     public boolean shouldRequestData(BlockAccessor accessor) {
@@ -41,7 +41,7 @@ public class GeneratorProvider implements StreamServerDataProvider<BlockAccessor
     }
 
     @Override
-    public Identifier getUid() {
+    public ResourceLocation getUid() {
         return UID;
     }
 
@@ -68,13 +68,13 @@ public class GeneratorProvider implements StreamServerDataProvider<BlockAccessor
                 tooltip.add(Component.translatable("jade.comminutioncraft.idle").withStyle(ChatFormatting.GRAY));
             }
             if (!data.fuel().isEmpty()) {
-                tooltip.add(JadeUI.item(data.fuel()).alignSelfCenter());
-                tooltip.append(JadeUI.text(data.fuel().getHoverName()).alignSelfCenter());
+                tooltip.add(IElementHelper.get().item(data.fuel()));
+                tooltip.append(IElementHelper.get().text(data.fuel().getHoverName()));
             }
         }
 
         @Override
-        public Identifier getUid() {
+        public ResourceLocation getUid() {
             return UID;
         }
     }

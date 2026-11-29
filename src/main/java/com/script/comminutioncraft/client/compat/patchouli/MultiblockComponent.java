@@ -10,14 +10,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.Nullable;
-import vazkii.patchouli.api.ICustomComponent;
+import org.jetbrains.annotations.Nullable;
 import vazkii.patchouli.api.IComponentRenderContext;
+import vazkii.patchouli.api.ICustomComponent;
 import vazkii.patchouli.api.IMultiblock;
 import vazkii.patchouli.api.IStateMatcher;
 import vazkii.patchouli.api.IVariable;
@@ -30,7 +29,7 @@ import vazkii.patchouli.client.handler.MultiblockVisualizationHandler;
 
 /**
  * The guide book's multiblock view (template {@code comminutioncraft:multiblock}), used instead of Patchouli's own
- * page, which in its 26.1 beta neither centres nor sizes the structure. Same frame and Visualize button as Patchouli's,
+ * page (in its 26.1 beta it neither centres nor sizes the structure; kept on 1.21.1 so both versions' books match). Same frame and Visualize button as Patchouli's,
  * drawn by our {@link MultiblockView}: it turns slowly, right-drag turns it by hand, hovering a block names it.
  * Only loaded by Patchouli, so it may use Patchouli's classes.
  */
@@ -84,8 +83,7 @@ public class MultiblockComponent implements ICustomComponent {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, IComponentRenderContext context, float partialTicks,
-                                   int mouseX, int mouseY) {
+    public void render(GuiGraphics graphics, IComponentRenderContext context, float partialTicks, int mouseX, int mouseY) {
         if (context.getGui() instanceof GuiBook book) {
             GuiBook.drawFromTexture(graphics, book.book, x, y, 405, 149, FRAME, FRAME);
         }
@@ -104,7 +102,7 @@ public class MultiblockComponent implements ICustomComponent {
         }
         int modelX = x + MODEL_INSET;
         int modelY = y + MODEL_INSET;
-        view.extract(graphics, modelX, modelY, MODEL, MODEL);
+        view.render(graphics, modelX, modelY, MODEL, MODEL);
         if (!turning && context.isAreaHovered(mouseX, mouseY, modelX, modelY, MODEL, MODEL)) {
             BlockPos block = view.blockAt(mouseX - modelX, mouseY - modelY, MODEL, MODEL);
             if (block != null) {
@@ -116,16 +114,16 @@ public class MultiblockComponent implements ICustomComponent {
     }
 
     @Override
-    public boolean mouseClicked(IComponentRenderContext context, MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(IComponentRenderContext context, double mouseX, double mouseY, int button) {
         int modelX = x + MODEL_INSET;
         int modelY = y + MODEL_INSET;
-        boolean inside = event.x() >= modelX && event.y() >= modelY && event.x() < modelX + MODEL && event.y() < modelY + MODEL;
-        if (!inside || event.button() != InputConstants.MOUSE_BUTTON_RIGHT || view() == null) {
+        boolean inside = mouseX >= modelX && mouseY >= modelY && mouseX < modelX + MODEL && mouseY < modelY + MODEL;
+        if (!inside || button != InputConstants.MOUSE_BUTTON_RIGHT || view() == null) {
             return false;
         }
         turning = true; // and the right click doesn't turn the page back
-        lastX = event.x();
-        lastY = event.y();
+        lastX = mouseX;
+        lastY = mouseY;
         return true;
     }
 
@@ -143,7 +141,7 @@ public class MultiblockComponent implements ICustomComponent {
                 .offset(found.sizeX() / 2, found.sizeY() / 2, found.sizeZ() / 2)
                 .setId(ComminutionCraft.id(found.id()));
         PersistentData.Bookmark bookmark = new PersistentData.Bookmark(entry.getEntry().getId(), pageNum / 2);
-        MultiblockVisualizationHandler.INSTANCE.setMultiblock(multiblock, Component.literal(name), bookmark, true);
+        MultiblockVisualizationHandler.setMultiblock(multiblock, Component.literal(name), bookmark, true);
         entry.addBookmarkButtons();
     }
 }

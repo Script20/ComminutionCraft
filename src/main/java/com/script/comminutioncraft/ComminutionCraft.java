@@ -1,5 +1,6 @@
 package com.script.comminutioncraft;
 
+import com.script.comminutioncraft.common.compat.patchouli.GuideBook;
 import com.script.comminutioncraft.common.config.ComminutionConfig;
 import com.script.comminutioncraft.common.config.MachineConfig;
 import com.script.comminutioncraft.common.data.ModDataGenerators;
@@ -28,7 +29,8 @@ public class ComminutionCraft {
         // Data generation (./gradlew runData). 1.21.1's data run fires GatherDataEvent once, for client and server data.
         modEventBus.addListener(ModDataGenerators::gatherData);
 
-        // Game events (PORT (stage 8): the guide book on first join)
+        // Game events
+        NeoForge.EVENT_BUS.addListener(GuideBook::onPlayerLoggedIn); // the guide book on first join
         NeoForge.EVENT_BUS.addListener(OreHammer::onBlockDrops);
         NeoForge.EVENT_BUS.addListener(AreaBreaker::onBlockDrops);
         // RecipeSync is gone: 1.21.1 still sends recipes to clients itself.

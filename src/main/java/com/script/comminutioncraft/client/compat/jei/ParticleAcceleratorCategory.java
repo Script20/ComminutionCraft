@@ -12,7 +12,7 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
  * blocks needed (see {@link MultiblockCategory}), then hydrogen + FE -> antimatter, with the 7x7 numbers on hover.
  */
 public class ParticleAcceleratorCategory extends MultiblockCategory<ParticleAcceleratorCategory.Structure> {
-    public static final IRecipeType<Structure> TYPE = IRecipeType.create(ComminutionCraft.MODID, "particle_accelerator", Structure.class);
+    public static final RecipeType<Structure> TYPE = RecipeType.create(ComminutionCraft.MODID, "particle_accelerator", Structure.class);
 
     /** The one "recipe" this category shows. */
     public enum Structure { INSTANCE }
@@ -51,13 +51,13 @@ public class ParticleAcceleratorCategory extends MultiblockCategory<ParticleAcce
         builder.addSlot(RecipeIngredientRole.INPUT, HYDROGEN_X, IO_Y + 1)
                 .setStandardSlotBackground()
                 .setFluidRenderer(hydrogen, false, 16, 16)
-                .add(ModFluids.HYDROGEN.get(), hydrogen)
+                .addFluidStack(ModFluids.HYDROGEN.get(), hydrogen)
                 .addRichTooltipCallback((view, tooltip) -> tooltip.add(
                         Component.translatable("jei.comminutioncraft.particle_accelerator.hydrogen").withStyle(ChatFormatting.GRAY)));
         builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, IO_Y + 1)
                 .setStandardSlotBackground()
                 .setFluidRenderer(1, false, 16, 16)
-                .add(ModFluids.ANTIMATTER.get(), 1);
+                .addFluidStack(ModFluids.ANTIMATTER.get(), 1);
     }
 
     @Override

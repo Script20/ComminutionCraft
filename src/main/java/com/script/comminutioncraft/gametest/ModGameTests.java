@@ -78,6 +78,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -2463,6 +2464,24 @@ public final class ModGameTests {
         FennecFox baby = a.getBreedOffspring(helper.getLevel(), b);
         helper.assertTrue(baby != null && baby.isTame() && baby.isOwnedBy(player), "The baby should be tame and the same player's");
         removePlayers(helper, player);
+        helper.succeed();
+    }
+
+    /** Book + Wrench crafts Patchouli's guide book set to our book, and the Wrench comes back. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void guideBookRecipe(GameTestHelper helper) {
+        var recipes = helper.getLevel().getServer().getRecipeManager();
+        var holder = recipes.byKey(ComminutionCraft.id("guide_book"));
+        helper.assertTrue(holder.isPresent(), "The guide book recipe didn't load (is Patchouli missing?)");
+        var input = CraftingInput.of(2, 1,
+                List.of(new ItemStack(Items.BOOK), new ItemStack(ModItems.WRENCH.get())));
+        ItemStack result = ((CraftingRecipe) holder.get().value()).assemble(input, helper.getLevel().registryAccess());
+        var bookId = BuiltInRegistries.ITEM.getKey(result.getItem());
+        helper.assertTrue(bookId.toString().equals("patchouli:guide_book"), "Expected Patchouli's guide book, got " + result);
+        helper.assertTrue(result.getComponentsPatch().toString().contains("comminutioncraft:guide"),
+                "The book should be the Comminution Craft guide: " + result.getComponentsPatch());
+        ItemStack remainder = ModItems.WRENCH.get().getCraftingRemainingItem(new ItemStack(ModItems.WRENCH.get()));
+        helper.assertTrue(remainder.is(ModItems.WRENCH.get()), "The Wrench should come back after crafting");
         helper.succeed();
     }
 

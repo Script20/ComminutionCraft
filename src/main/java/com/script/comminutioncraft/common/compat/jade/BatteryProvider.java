@@ -8,8 +8,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -19,7 +19,7 @@ import snownee.jade.api.config.IPluginConfig;
 /** Jade view for the Energy Battery: "In 40 FE/t · Out 27 FE/t" (the stored FE bar is Jade's own). */
 public class BatteryProvider implements StreamServerDataProvider<BlockAccessor, BatteryProvider.Data> {
     public static final BatteryProvider INSTANCE = new BatteryProvider();
-    public static final Identifier UID = ComminutionCraft.id("battery");
+    public static final ResourceLocation UID = ComminutionCraft.id("battery");
 
     @Override
     public boolean shouldRequestData(BlockAccessor accessor) {
@@ -40,7 +40,7 @@ public class BatteryProvider implements StreamServerDataProvider<BlockAccessor, 
     }
 
     @Override
-    public Identifier getUid() {
+    public ResourceLocation getUid() {
         return UID;
     }
 
@@ -67,7 +67,7 @@ public class BatteryProvider implements StreamServerDataProvider<BlockAccessor, 
         }
 
         @Override
-        public Identifier getUid() {
+        public ResourceLocation getUid() {
             return UID;
         }
     }

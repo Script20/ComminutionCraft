@@ -1,7 +1,6 @@
 package com.script.comminutioncraft.client.compat.jei;
 
 import com.script.comminutioncraft.ComminutionCraft;
-import com.script.comminutioncraft.client.ClientRecipes;
 import com.script.comminutioncraft.client.gui.CoalGranulatorScreen;
 import com.script.comminutioncraft.client.gui.CoalSmelterScreen;
 import com.script.comminutioncraft.client.gui.CreativeChestScreen;
@@ -62,29 +61,29 @@ import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
 import mezz.jei.api.gui.handlers.IGuiClickableArea;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
-import mezz.jei.api.recipe.types.IRecipeHolderType;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * JEI: a Granulating category (both granulators), our smelters and the generator listed as smelting / fuel
@@ -93,20 +92,20 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  */
 @JeiPlugin
 public class ComminutionJeiPlugin implements IModPlugin {
-    public static final Supplier<IRecipeHolderType<GranulatingRecipe>> GRANULATING =
-            IRecipeHolderType.createDeferred(ModRecipes.GRANULATING_TYPE::get);
-    public static final Supplier<IRecipeHolderType<AssemblingRecipe>> ASSEMBLING =
-            IRecipeHolderType.createDeferred(ModRecipes.ASSEMBLING_TYPE::get);
-    public static final Supplier<IRecipeHolderType<WashingRecipe>> WASHING =
-            IRecipeHolderType.createDeferred(ModRecipes.WASHING_TYPE::get);
-    public static final Supplier<IRecipeHolderType<FlotationRecipe>> FLOTATION =
-            IRecipeHolderType.createDeferred(ModRecipes.FLOTATION_TYPE::get);
-    public static final Supplier<IRecipeHolderType<SingularityRecipe>> SINGULARITY =
-            IRecipeHolderType.createDeferred(ModRecipes.SINGULARITY_TYPE::get);
-    public static final Supplier<IRecipeHolderType<PressingRecipe>> PRESSING =
-            IRecipeHolderType.createDeferred(ModRecipes.PRESSING_TYPE::get);
-    public static final Supplier<IRecipeHolderType<PurifyingRecipe>> PURIFYING =
-            IRecipeHolderType.createDeferred(ModRecipes.PURIFYING_TYPE::get);
+    public static final Supplier<RecipeType<RecipeHolder<GranulatingRecipe>>> GRANULATING =
+            RecipeType.createFromDeferredVanilla(ModRecipes.GRANULATING_TYPE::get);
+    public static final Supplier<RecipeType<RecipeHolder<AssemblingRecipe>>> ASSEMBLING =
+            RecipeType.createFromDeferredVanilla(ModRecipes.ASSEMBLING_TYPE::get);
+    public static final Supplier<RecipeType<RecipeHolder<WashingRecipe>>> WASHING =
+            RecipeType.createFromDeferredVanilla(ModRecipes.WASHING_TYPE::get);
+    public static final Supplier<RecipeType<RecipeHolder<FlotationRecipe>>> FLOTATION =
+            RecipeType.createFromDeferredVanilla(ModRecipes.FLOTATION_TYPE::get);
+    public static final Supplier<RecipeType<RecipeHolder<SingularityRecipe>>> SINGULARITY =
+            RecipeType.createFromDeferredVanilla(ModRecipes.SINGULARITY_TYPE::get);
+    public static final Supplier<RecipeType<RecipeHolder<PressingRecipe>>> PRESSING =
+            RecipeType.createFromDeferredVanilla(ModRecipes.PRESSING_TYPE::get);
+    public static final Supplier<RecipeType<RecipeHolder<PurifyingRecipe>>> PURIFYING =
+            RecipeType.createFromDeferredVanilla(ModRecipes.PURIFYING_TYPE::get);
 
     // Positions match the GUI textures (see MachineScreen)
     private static final int ARROW_X = 79;
@@ -115,7 +114,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
     private static final int ARROW_H = 17;
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         return ComminutionCraft.id("jei");
     }
 
@@ -175,7 +174,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
                         List.of(Component.translatable("jei.comminutioncraft.singularity.needs_hole",
                                 SingularityProcessorBlockEntity.REACTOR_RANGE.get())),
                         recipe -> recipe.getByproducts().stream().map(b -> (Component) Component.translatable(
-                                "jei.comminutioncraft.singularity.byproduct", b.item().create().getHoverName(),
+                                "jei.comminutioncraft.singularity.byproduct", b.item().getHoverName(),
                                 ProcessingCategory.percent(b.chance()))).toList(),
                         new ProcessingCategory.SecondOutput<SingularityRecipe>(recipe -> recipe.getByproducts().stream()
                                 .map(b -> new ProcessingCategory.Chance(b.item(), b.chance())).toList())),
@@ -189,19 +188,19 @@ public class ComminutionJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(GRANULATING.get(), ClientRecipes.granulating());
-        registration.addRecipes(ASSEMBLING.get(), ClientRecipes.assembling());
-        registration.addRecipes(WASHING.get(), ClientRecipes.washing());
-        registration.addRecipes(PRESSING.get(), ClientRecipes.pressing());
-        registration.addRecipes(FLOTATION.get(), ClientRecipes.flotation());
-        registration.addRecipes(SINGULARITY.get(), ClientRecipes.singularity());
+        // 1.21.1 sends every recipe to the client, so JEI reads them from the client level's recipe manager
+        registration.addRecipes(GRANULATING.get(), recipes(ModRecipes.GRANULATING_TYPE.get()));
+        registration.addRecipes(ASSEMBLING.get(), recipes(ModRecipes.ASSEMBLING_TYPE.get()));
+        registration.addRecipes(WASHING.get(), recipes(ModRecipes.WASHING_TYPE.get()));
+        registration.addRecipes(PRESSING.get(), recipes(ModRecipes.PRESSING_TYPE.get()));
+        registration.addRecipes(FLOTATION.get(), recipes(ModRecipes.FLOTATION_TYPE.get()));
+        registration.addRecipes(SINGULARITY.get(), recipes(ModRecipes.SINGULARITY_TYPE.get()));
         // the Coal Drill's new-bit recipe is a special recipe JEI can't show: a plain shapeless stand-in for it
-        registration.addRecipes(RecipeTypes.CRAFTING, List.of(new RecipeHolder<>(
-                ResourceKey.create(Registries.RECIPE, ComminutionCraft.id("coal_drill_new_bit_display")),
-                new ShapelessRecipe(new Recipe.CommonInfo(false), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.EQUIPMENT, ""),
-                        new ItemStackTemplate(ModItems.COAL_DRILL.get()),
-                        List.of(Ingredient.of(ModItems.COAL_DRILL.get()), Ingredient.of(ModItems.DRILL_BIT.get()))))));
-        registration.addRecipes(PURIFYING.get(), ClientRecipes.purifying());
+        registration.addRecipes(RecipeTypes.CRAFTING, List.of(new RecipeHolder<CraftingRecipe>(
+                ComminutionCraft.id("coal_drill_new_bit_display"),
+                new ShapelessRecipe("", CraftingBookCategory.EQUIPMENT, new ItemStack(ModItems.COAL_DRILL.get()),
+                        NonNullList.of(Ingredient.EMPTY, Ingredient.of(ModItems.COAL_DRILL.get()), Ingredient.of(ModItems.DRILL_BIT.get()))))));
+        registration.addRecipes(PURIFYING.get(), recipes(ModRecipes.PURIFYING_TYPE.get()));
         registration.addRecipes(FusionReactorCategory.TYPE, List.of(FusionReactorCategory.Structure.INSTANCE));
         registration.addRecipes(ParticleAcceleratorCategory.TYPE, List.of(ParticleAcceleratorCategory.Structure.INSTANCE));
         registration.addRecipes(EventHorizonCategory.TYPE, List.of(EventHorizonCategory.Structure.INSTANCE));
@@ -212,42 +211,48 @@ public class ComminutionJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addCraftingStation(GRANULATING.get(),
+        registration.addRecipeCatalysts(GRANULATING.get(),
                 ModItems.COAL_GRANULATOR.get(), ModItems.ELECTRIC_GRANULATOR.get(), ModItems.PLASMA_GRANULATOR.get(),
                 ModItems.PLASMA_GRANULATING_FACTORY.get(), ModItems.ANTIMATTER_GRANULATOR.get(), ModItems.ANTIMATTER_GRANULATING_FACTORY.get());
-        registration.addCraftingStation(RecipeTypes.SMELTING,
+        registration.addRecipeCatalysts(RecipeTypes.SMELTING,
                 ModItems.COAL_SMELTER.get(), ModItems.ELECTRIC_SMELTER.get(), ModItems.ELECTRIC_SMELTING_FACTORY.get(),
                 ModItems.PLASMA_SMELTER.get(), ModItems.PLASMA_SMELTING_FACTORY.get(), ModItems.ANTIMATTER_SMELTER.get(),
                 ModItems.ANTIMATTER_SMELTING_FACTORY.get());
-        registration.addCraftingStation(ASSEMBLING.get(), ModItems.CIRCUIT_ASSEMBLER.get());
-        registration.addCraftingStation(WASHING.get(), ModItems.ORE_WASHER.get(), ModItems.ANTIMATTER_WASHER.get(),
+        registration.addRecipeCatalysts(ASSEMBLING.get(), ModItems.CIRCUIT_ASSEMBLER.get());
+        registration.addRecipeCatalysts(WASHING.get(), ModItems.ORE_WASHER.get(), ModItems.ANTIMATTER_WASHER.get(),
                 ModItems.ANTIMATTER_WASHING_FACTORY.get());
-        registration.addCraftingStation(FLOTATION.get(), ModItems.FROTH_FLOTATION_CELL.get());
-        registration.addCraftingStation(SINGULARITY.get(), ModItems.SINGULARITY_PROCESSOR.get());
-        registration.addCraftingStation(PRESSING.get(), ModItems.PELLET_PRESS.get());
-        registration.addCraftingStation(PURIFYING.get(), ModItems.ORE_PURIFIER.get(), ModItems.PURIFYING_FACTORY.get(),
+        registration.addRecipeCatalysts(FLOTATION.get(), ModItems.FROTH_FLOTATION_CELL.get());
+        registration.addRecipeCatalysts(SINGULARITY.get(), ModItems.SINGULARITY_PROCESSOR.get());
+        registration.addRecipeCatalysts(PRESSING.get(), ModItems.PELLET_PRESS.get());
+        registration.addRecipeCatalysts(PURIFYING.get(), ModItems.ORE_PURIFIER.get(), ModItems.PURIFYING_FACTORY.get(),
                 ModItems.ANTIMATTER_PURIFIER.get(), ModItems.ANTIMATTER_PURIFYING_FACTORY.get());
-        registration.addCraftingStation(FusionReactorCategory.TYPE, ModItems.REACTOR_CONTROLLER.get());
+        registration.addRecipeCatalysts(FusionReactorCategory.TYPE, ModItems.REACTOR_CONTROLLER.get());
         // the multiblocks' other blocks find their page through its hidden inputs (MultiblockCategory)
-        registration.addCraftingStation(EventHorizonCategory.TYPE, ModItems.HORIZON_CONTROLLER.get());
-        registration.addCraftingStation(ParticleAcceleratorCategory.TYPE, ModItems.ACCELERATOR_CONTROLLER.get());
+        registration.addRecipeCatalysts(EventHorizonCategory.TYPE, ModItems.HORIZON_CONTROLLER.get());
+        registration.addRecipeCatalysts(ParticleAcceleratorCategory.TYPE, ModItems.ACCELERATOR_CONTROLLER.get());
         for (FluidMachinePage page : fluidMachinePages()) {
-            registration.addCraftingStation(page.type(), page.machine());
+            registration.addRecipeCatalysts(page.type(), page.machine());
         }
         // Everything that burns furnace fuel
-        registration.addCraftingStation(RecipeTypes.SMELTING_FUEL,
+        registration.addRecipeCatalysts(RecipeTypes.FUELING,
                 ModItems.COAL_GRANULATOR.get(), ModItems.COAL_SMELTER.get(), ModItems.ELECTRIC_GENERATOR.get());
+    }
+
+    private static <I extends RecipeInput, R extends Recipe<I>> List<RecipeHolder<R>> recipes(
+            net.minecraft.world.item.crafting.RecipeType<R> type) { // (JEI's RecipeType has the short name here)
+        ClientLevel level = Minecraft.getInstance().level;
+        return level == null ? List.of() : level.getRecipeManager().getAllRecipesFor(type);
     }
 
     // ---- The fluid machines' pages (no recipes of their own: what they turn into what, per step) ----
 
-    private record FluidMachinePage(IRecipeType<FluidConversionCategory.Conversion> type, ItemLike machine,
+    private record FluidMachinePage(RecipeType<FluidConversionCategory.Conversion> type, ItemLike machine,
                                     FluidConversionCategory.Conversion conversion) {}
 
-    private static final Map<String, IRecipeType<FluidConversionCategory.Conversion>> PAGE_TYPES = new HashMap<>();
+    private static final Map<String, RecipeType<FluidConversionCategory.Conversion>> PAGE_TYPES = new HashMap<>();
 
-    private static IRecipeType<FluidConversionCategory.Conversion> pageType(String name) {
-        return PAGE_TYPES.computeIfAbsent(name, n -> IRecipeType.create(ComminutionCraft.MODID, n, FluidConversionCategory.Conversion.class));
+    private static RecipeType<FluidConversionCategory.Conversion> pageType(String name) {
+        return PAGE_TYPES.computeIfAbsent(name, n -> RecipeType.create(ComminutionCraft.MODID, n, FluidConversionCategory.Conversion.class));
     }
 
     private static FluidMachinePage page(String name, ItemLike machine, List<FluidConversionCategory.Amount> in,
@@ -335,7 +340,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
                     @Override
                     public void accept(I dropped) {
                         ingredient.getItemStack().ifPresent(stack ->
-                                ClientPacketDistributor.sendToServer(new SetGhostItemPayload(0, stack.copyWithCount(1))));
+                                PacketDistributor.sendToServer(new SetGhostItemPayload(0, stack.copyWithCount(1))));
                     }
                 });
             }
@@ -362,7 +367,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
                         @Override
                         public void accept(I dropped) {
                             ingredient.getItemStack().ifPresent(stack ->
-                                    ClientPacketDistributor.sendToServer(new SetGhostItemPayload(slot, stack.copyWithCount(1))));
+                                    PacketDistributor.sendToServer(new SetGhostItemPayload(slot, stack.copyWithCount(1))));
                         }
                     });
                 }
@@ -392,7 +397,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
                         @Override
                         public void accept(I dropped) {
                             ingredient.getItemStack().ifPresent(stack ->
-                                    ClientPacketDistributor.sendToServer(new SetGhostItemPayload(slot, stack.copyWithCount(1))));
+                                    PacketDistributor.sendToServer(new SetGhostItemPayload(slot, stack.copyWithCount(1))));
                         }
                     });
                 }
@@ -405,9 +410,9 @@ public class ComminutionJeiPlugin implements IModPlugin {
 
         registration.addRecipeClickArea(CoalGranulatorScreen.class, ARROW_X, ARROW_Y, ARROW_W, ARROW_H, GRANULATING.get());
         registration.addRecipeClickArea(CoalSmelterScreen.class, ARROW_X, ARROW_Y, ARROW_W, ARROW_H, RecipeTypes.SMELTING);
-        registration.addRecipeClickArea(CoalGranulatorScreen.class, 56, 36, 14, 14, RecipeTypes.SMELTING_FUEL);
-        registration.addRecipeClickArea(CoalSmelterScreen.class, 56, 36, 14, 14, RecipeTypes.SMELTING_FUEL);
-        registration.addRecipeClickArea(ElectricGeneratorScreen.class, 81, 34, 14, 14, RecipeTypes.SMELTING_FUEL);
+        registration.addRecipeClickArea(CoalGranulatorScreen.class, 56, 36, 14, 14, RecipeTypes.FUELING);
+        registration.addRecipeClickArea(CoalSmelterScreen.class, 56, 36, 14, 14, RecipeTypes.FUELING);
+        registration.addRecipeClickArea(ElectricGeneratorScreen.class, 81, 34, 14, 14, RecipeTypes.FUELING);
 
         registration.addGuiContainerHandler(ItemPipeScreen.class, new IGuiContainerHandler<>() {
             @Override
@@ -429,7 +434,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
             @Override
             public List<IGuiClickableArea> getGuiClickableAreas(ElectricMachineScreen screen, double mouseX, double mouseY) {
                 var menuType = screen.getMenu().getType();
-                IRecipeType<?> type;
+                RecipeType<?> type;
                 if (menuType == ModMenus.ELECTRIC_GRANULATOR.get() || menuType == ModMenus.PLASMA_GRANULATOR.get()
                         || menuType == ModMenus.ANTIMATTER_GRANULATOR.get()) {
                     type = GRANULATING.get();
@@ -455,7 +460,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
             @Override
             public List<IGuiClickableArea> getGuiClickableAreas(FactoryScreen screen, double mouseX, double mouseY) {
                 String block = screen.getMenu().layout().block();
-                IRecipeType<?> type = block.contains("smelting") ? RecipeTypes.SMELTING
+                RecipeType<?> type = block.contains("smelting") ? RecipeTypes.SMELTING
                         : block.contains("granulating") ? GRANULATING.get()
                         : block.contains("washing") ? WASHING.get()
                         : PURIFYING.get();

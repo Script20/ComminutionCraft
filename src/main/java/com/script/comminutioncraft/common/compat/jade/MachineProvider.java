@@ -8,15 +8,16 @@ import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.StreamServerDataProvider;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.JadeUI;
+import snownee.jade.api.ui.IElementHelper;
+import net.minecraft.world.phys.Vec2;
 
 /**
  * Jade view for processing machines (both tiers), like Jade's own furnace view:
@@ -24,7 +25,7 @@ import snownee.jade.api.ui.JadeUI;
  */
 public class MachineProvider implements StreamServerDataProvider<BlockAccessor, MachineProvider.Data> {
     public static final MachineProvider INSTANCE = new MachineProvider();
-    public static final Identifier UID = ComminutionCraft.id("machine");
+    public static final ResourceLocation UID = ComminutionCraft.id("machine");
 
     @Override
     public boolean shouldRequestData(BlockAccessor accessor) {
@@ -58,7 +59,7 @@ public class MachineProvider implements StreamServerDataProvider<BlockAccessor, 
     }
 
     @Override
-    public Identifier getUid() {
+    public ResourceLocation getUid() {
         return UID;
     }
 
@@ -90,18 +91,19 @@ public class MachineProvider implements StreamServerDataProvider<BlockAccessor, 
                 if (rows > 1 && items.stream().allMatch(ItemStack::isEmpty)) {
                     continue; // an idle factory lane
                 }
-                tooltip.add(JadeUI.item(items.getFirst()).alignSelfCenter());
+                tooltip.add(IElementHelper.get().item(items.get(0)));
                 for (ItemStack middle : items.subList(1, items.size() - 1)) {
-                    tooltip.append(JadeUI.item(middle).alignSelfCenter());
+                    tooltip.append(IElementHelper.get().item(middle));
                 }
                 float progress = data.total() == 0 ? 0 : (float) data.progress().get(row) / data.total();
-                tooltip.append(JadeUI.progressArrow(progress).alignSelfCenter().settings(s -> s.paddingHorizontal(3)));
-                tooltip.append(JadeUI.item(items.getLast()).alignSelfCenter());
+                tooltip.append(IElementHelper.get().spacer(4, 0));
+                tooltip.append(IElementHelper.get().progress(progress).translate(new Vec2(-2, 0)));
+                tooltip.append(IElementHelper.get().item(items.get(items.size() - 1)));
             }
         }
 
         @Override
-        public Identifier getUid() {
+        public ResourceLocation getUid() {
             return UID;
         }
     }

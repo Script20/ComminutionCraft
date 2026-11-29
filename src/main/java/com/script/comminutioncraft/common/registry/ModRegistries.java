@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.common.block.ModWoods;
+import com.script.comminutioncraft.common.compat.patchouli.GuideBook;
 import com.script.comminutioncraft.common.entity.FennecFox;
 import com.script.comminutioncraft.common.machine.miner.OreMinerBlockEntity;
 import com.script.comminutioncraft.common.network.SetGhostItemPayload;
@@ -18,6 +19,7 @@ public final class ModRegistries {
 
     public static void register(IEventBus modEventBus) {
         ModFluids.FLUID_TYPES.register(modEventBus);
+        GuideBook.ATTACHMENTS.register(modEventBus); // who has been given the guide book (Patchouli, optional)
         ModFluids.FLUIDS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModFeatures.FEATURES.register(modEventBus);

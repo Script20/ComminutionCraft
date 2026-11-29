@@ -9,9 +9,8 @@ import java.util.Locale;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.material.Fluid;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.stream.Collectors;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.placement.HorizontalAlignment;
@@ -19,7 +18,7 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ItemLike;
@@ -39,7 +38,7 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
     public record Station(String timeKey, int ticks) {}
 
     /** A result that only comes some of the time, with its chance (0-1) per operation. */
-    public record Chance(ItemStackTemplate stack, float chance) {}
+    public record Chance(ItemStack stack, float chance) {}
 
     /**
      * Results each recipe gives only some of the time (the Ore Purifier's by-product, the Singularity Processor's rare
@@ -47,7 +46,7 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
      * slot is what lets JEI find the recipe from the item (R on a Singularity Shard).
      */
     public record SecondOutput<R>(Function<R, List<Chance>> outputs) {
-        public SecondOutput(Function<R, ItemStackTemplate> stack, Function<R, Float> chance) {
+        public SecondOutput(Function<R, ItemStack> stack, Function<R, Float> chance) {
             this(recipe -> List.of(new Chance(stack.apply(recipe), chance.apply(recipe))));
         }
     }
@@ -65,19 +64,19 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
     private List<FluidCost> fluids = List.of();
     private Function<R, List<FluidCost>> recipeFluids = recipe -> List.of();
 
-    public ProcessingCategory(IGuiHelper guiHelper, IRecipeHolderType<R> type, Component title, ItemLike icon,
+    public ProcessingCategory(IGuiHelper guiHelper, RecipeType<RecipeHolder<R>> type, Component title, ItemLike icon,
                               List<Station> stations, List<Component> notes) {
         this(guiHelper, type, title, icon, stations, notes, recipe -> List.of());
     }
 
     /** {@code recipeNotes} adds tooltip lines for particular recipes (e.g. "Electric or Plasma Granulator only"). */
-    public ProcessingCategory(IGuiHelper guiHelper, IRecipeHolderType<R> type, Component title, ItemLike icon,
+    public ProcessingCategory(IGuiHelper guiHelper, RecipeType<RecipeHolder<R>> type, Component title, ItemLike icon,
                               List<Station> stations, List<Component> notes, Function<R, List<Component>> recipeNotes) {
         this(guiHelper, type, title, icon, stations, notes, recipeNotes, null);
     }
 
     /** With a {@code secondOutput}, the recipe gets a second output slot (to the right) with its chance under it. */
-    public ProcessingCategory(IGuiHelper guiHelper, IRecipeHolderType<R> type, Component title, ItemLike icon,
+    public ProcessingCategory(IGuiHelper guiHelper, RecipeType<RecipeHolder<R>> type, Component title, ItemLike icon,
                               List<Station> stations, List<Component> notes, Function<R, List<Component>> recipeNotes,
                               @Nullable SecondOutput<R> secondOutput) {
         super(type, title, guiHelper.createDrawableItemLike(icon), secondOutput == null ? WIDTH : WIDTH + 22, HEIGHT);
@@ -128,27 +127,27 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<R> recipe, IFocusGroup focuses) {
         builder.addInputSlot(1, 5)
                 .setStandardSlotBackground()
-                .add(recipe.value().getIngredient());
+                .addIngredients(recipe.value().getIngredient());
         builder.addOutputSlot(61, 5)
                 .setOutputSlotBackground()
-                .add(recipe.value().getResult());
+                .addItemStack(recipe.value().getResult());
         List<FluidCost> fluids = fluidsFor(recipe.value());
         for (int i = 0; i < fluids.size(); i++) {
             FluidCost cost = fluids.get(i);
             builder.addInputSlot(1 + i * 18, FLUID_Y)
                     .setStandardSlotBackground()
                     .setFluidRenderer(cost.amount(), false, 16, 16)
-                    .add(cost.fluid(), cost.amount());
+                    .addFluidStack(cost.fluid(), cost.amount());
         }
         if (secondOutput != null) {
             List<Chance> outputs = secondOutput.outputs().apply(recipe.value());
             if (!outputs.isEmpty()) {
                 var slot = builder.addOutputSlot(SECOND_OUTPUT_X, 5).setOutputSlotBackground();
                 for (Chance output : outputs) {
-                    slot.add(output.stack());
+                    slot.addItemStack(output.stack());
                 }
                 slot.addRichTooltipCallback((view, tooltip) -> view.getDisplayedItemStack().ifPresent(shown -> outputs.stream()
-                        .filter(output -> ItemStack.isSameItemSameComponents(output.stack().create(), shown))
+                        .filter(output -> ItemStack.isSameItemSameComponents(output.stack(), shown))
                         .findFirst()
                         .ifPresent(output -> tooltip.add(chanceText(output.chance()).copy().withStyle(ChatFormatting.GOLD)))));
             }
