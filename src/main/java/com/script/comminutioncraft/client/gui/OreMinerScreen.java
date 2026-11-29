@@ -5,10 +5,10 @@ import com.script.comminutioncraft.common.machine.miner.OreMinerBlockEntity;
 import com.script.comminutioncraft.common.machine.miner.OreMinerMenu;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +32,7 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
                 Tier.values()[menu.tier().ordinal() + 1], 214);
     }
 
-    private static Identifier icon(String name) {
+    private static ResourceLocation icon(String name) {
         return ComminutionCraft.id(name);
     }
 
@@ -81,8 +81,8 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        super.renderBg(graphics, partialTick, mouseX, mouseY);
         drawEnergyBar(graphics, menu.energy(), menu.energyCapacity());
         if (menu.tier().hasOptions()) {
             slotFrame(graphics, leftPos + OreMinerMenu.CIRCUIT_X, topPos + OreMinerMenu.CIRCUIT_Y);
@@ -93,7 +93,7 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
     }
 
     /** A recessed 18x18 slot round an item at (x, y). */
-    private static void slotFrame(GuiGraphicsExtractor graphics, int x, int y) {
+    private static void slotFrame(GuiGraphics graphics, int x, int y) {
         graphics.fill(x - 1, y - 1, x + 17, y + 17, SLOT);
         graphics.fill(x - 1, y - 1, x + 16, y, SLOT_DARK);
         graphics.fill(x - 1, y - 1, x, y + 16, SLOT_DARK);
@@ -102,42 +102,44 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderLabels(graphics, mouseX, mouseY);
         int chunks = menu.tier().chunks();
         Component status = switch (menu.phase()) {
             case SCANNING -> Component.translatable("gui.comminutioncraft.ore_miner.scanning", menu.chunk(), chunks);
             case MINING -> Component.translatable("gui.comminutioncraft.ore_miner.mining", menu.chunk(), chunks);
             case FINISHED -> Component.translatable("gui.comminutioncraft.ore_miner.finished", chunks);
         };
-        graphics.text(font, status, 28, 18, TITLE_COLOR, false);
+        graphics.drawString(font, status, 28, 18, TITLE_COLOR, false);
         OreMinerBlockEntity.Waiting waiting = menu.waiting();
         if (waiting != OreMinerBlockEntity.Waiting.NONE) {
-            graphics.text(font, Component.translatable("gui.comminutioncraft.ore_miner.waiting." + waiting.name().toLowerCase(Locale.ROOT)),
+            graphics.drawString(font, Component.translatable("gui.comminutioncraft.ore_miner.waiting." + waiting.name().toLowerCase(Locale.ROOT)),
                     28, 29, WAIT_COLOR, false);
         } else {
-            graphics.text(font, Component.translatable("gui.comminutioncraft.ore_miner.detail", menu.y(), menu.mined()), 28, 29, LABEL_COLOR, false);
+            graphics.drawString(font, Component.translatable("gui.comminutioncraft.ore_miner.detail", menu.y(), menu.mined()), 28, 29, LABEL_COLOR, false);
         }
         Item circuit = menu.tier().circuit();
         if (circuit != null && !menu.hasCircuit()) { // the filter only works with the tier's circuit in
-            graphics.item(new ItemStack(circuit), OreMinerMenu.CIRCUIT_X, OreMinerMenu.CIRCUIT_Y);
-            graphics.nextStratum();
+            graphics.renderItem(new ItemStack(circuit), OreMinerMenu.CIRCUIT_X, OreMinerMenu.CIRCUIT_Y);
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, 300); // over the items
             graphics.fill(OreMinerMenu.CIRCUIT_X, OreMinerMenu.CIRCUIT_Y, OreMinerMenu.CIRCUIT_X + 16, OreMinerMenu.CIRCUIT_Y + 16, LOCKED);
             for (int i = 0; i < OreMinerBlockEntity.FILTER_SLOTS; i++) {
                 int x = OreMinerMenu.FILTER_X + (i % 3) * 18;
                 int y = OreMinerMenu.FILTER_Y + (i / 3) * 18;
                 graphics.fill(x, y, x + 16, y + 16, LOCKED);
             }
+            graphics.pose().popPose();
         }
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderTooltip(graphics, mouseX, mouseY);
         energyTooltip(graphics, mouseX, mouseY, menu.energy(), menu.energyCapacity());
         Item circuit = menu.tier().circuit();
         if (circuit != null && !menu.hasCircuit() && isHovering(OreMinerMenu.CIRCUIT_X, OreMinerMenu.CIRCUIT_Y, 16, 16, mouseX, mouseY)) {
-            graphics.setTooltipForNextFrame(Component.translatable("gui.comminutioncraft.ore_miner.circuit",
+            graphics.renderTooltip(font, Component.translatable("gui.comminutioncraft.ore_miner.circuit",
                     circuit.getName(new ItemStack(circuit))), mouseX, mouseY);
         }
     }

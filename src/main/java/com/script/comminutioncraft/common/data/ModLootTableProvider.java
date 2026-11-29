@@ -78,6 +78,7 @@ public class ModLootTableProvider extends LootTableProvider {
             dropSelf(ModBlocks.SINGULARITY_PROCESSOR.get());
             dropSelf(ModBlocks.SINGULARITY_CABLE.get());
             dropSelf(ModBlocks.SINGULARITY_ENERGY_BATTERY.get());
+            ModBlocks.ORE_MINERS.forEach(miner -> dropSelf(miner.get()));
             dropSelf(ModBlocks.ELECTRIC_SMELTING_FACTORY.get());
             dropSelf(ModBlocks.PLASMA_GRANULATING_FACTORY.get());
             dropSelf(ModBlocks.PLASMA_SMELTING_FACTORY.get());

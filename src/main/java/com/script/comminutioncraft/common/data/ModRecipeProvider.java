@@ -560,6 +560,48 @@ public class ModRecipeProvider extends RecipeProvider {
                     .save(output, key(factory.factory().getId().getPath()));
         }
 
+        // Ore Miners: an Electric one from a diamond pickaxe, then each tier from the one below
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ELECTRIC_ORE_MINER.get())
+                .pattern("ICI")
+                .pattern("DPD")
+                .pattern("ICI")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('C', ModItems.ELECTRONIC_CIRCUIT.get())
+                .define('D', ProcessedMetal.commonItemTag("gems/diamond"))
+                .define('P', Items.DIAMOND_PICKAXE)
+                .unlockedBy("has_electronic_circuit", has(ModItems.ELECTRONIC_CIRCUIT.get()))
+                .save(output, key("electric_ore_miner"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PLASMA_ORE_MINER.get())
+                .pattern("IPI")
+                .pattern("GMG")
+                .pattern("IPI")
+                .define('I', ProcessedMetal.commonItemTag("ingots/iron"))
+                .define('P', ModItems.PLASMA_CIRCUIT.get())
+                .define('G', ProcessedMetal.commonItemTag("ingots/gold"))
+                .define('M', ModItems.ELECTRIC_ORE_MINER.get())
+                .unlockedBy("has_plasma_circuit", has(ModItems.PLASMA_CIRCUIT.get()))
+                .save(output, key("plasma_ore_miner"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.FUSION_ORE_MINER.get())
+                .pattern("RFR")
+                .pattern("FMF")
+                .pattern("RFR")
+                .define('R', ModItems.REACTOR_PLATING.get())
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .define('M', ModItems.PLASMA_ORE_MINER.get())
+                .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
+                .save(output, key("fusion_ore_miner"));
+        antimatterMachine(output, ModItems.ANTIMATTER_ORE_MINER.get(), ModItems.FUSION_ORE_MINER.get());
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.SINGULARITY_ORE_MINER.get())
+                .pattern("FSF")
+                .pattern("GMG")
+                .pattern("FSF")
+                .define('F', ModItems.CONTAINMENT_FRAME.get())
+                .define('S', ModItems.SINGULARITY_CIRCUIT.get())
+                .define('G', ProcessedMetal.commonItemTag("storage_blocks/gold"))
+                .define('M', ModItems.ANTIMATTER_ORE_MINER.get())
+                .unlockedBy("has_singularity_circuit", has(ModItems.SINGULARITY_CIRCUIT.get()))
+                .save(output, key("singularity_ore_miner"));
+
         // ---- Tier 6 ----
 
         // The Event Horizon Reactor

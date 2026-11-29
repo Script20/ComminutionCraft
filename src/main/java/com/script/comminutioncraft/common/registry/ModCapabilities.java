@@ -37,7 +37,7 @@ import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
  * configuration (default bottom = output, every other side = input); the generator takes fuel from any side.
  * Energy: FE machines accept it; generators give it on every side; batteries take it on Input faces and give it on Output
  * faces (none on None faces); cables on every side except ones cut with the wrench.
- * <p>PORT: tools (7), ore miners (7) come back
+ * <p>PORT: tools (7), come back
  * with their stages (full list in {@code port/java/.../common/registry/ModCapabilities.java}).
  */
 public final class ModCapabilities {
@@ -54,6 +54,7 @@ public final class ModCapabilities {
         conduits(event);
         creative(event);
         factories(event);
+        oreMiners(event);
     }
 
     private static void tier1(RegisterCapabilitiesEvent event) {
@@ -155,6 +156,12 @@ public final class ModCapabilities {
         processing(event, ModBlockEntities.PURIFYING_FACTORY.get(), OrePurifierBlockEntity::getFluidHandler);
         processing(event, ModBlockEntities.ANTIMATTER_PURIFYING_FACTORY.get(), OrePurifierBlockEntity::getFluidHandler);
         processing(event, ModBlockEntities.ANTIMATTER_WASHING_FACTORY.get(), OreWasherBlockEntity::getFluidHandler);
+    }
+
+    /** Ore Miners: their outputs come out of Output faces; FE on every face. */
+    private static void oreMiners(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.ORE_MINER.get(), SidedInvWrapper::new);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.ORE_MINER.get(), (miner, side) -> miner.getEnergyHandler());
     }
 
     /** Creative blocks: endless FE / fluid / items out of every face. */

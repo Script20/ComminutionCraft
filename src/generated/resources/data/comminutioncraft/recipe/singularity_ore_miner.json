@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "comminutioncraft:containment_frame"
+    },
+    "G": {
+      "tag": "c:storage_blocks/gold"
+    },
+    "M": {
+      "item": "comminutioncraft:antimatter_ore_miner"
+    },
+    "S": {
+      "item": "comminutioncraft:singularity_circuit"
+    }
+  },
+  "pattern": [
+    "FSF",
+    "GMG",
+    "FSF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:singularity_ore_miner"
+  }
+}

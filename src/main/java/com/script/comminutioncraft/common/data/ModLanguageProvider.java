@@ -370,6 +370,11 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.comminutioncraft.side_config.help", "Left-click: change · Right-drag: turn");
         add("gui.comminutioncraft.side_config.clear", "Clear All");
         add("gui.comminutioncraft.side_config.clear.tooltip", "Set every side to None");
+        add(ModBlocks.ELECTRIC_ORE_MINER.get(), "Electric Ore Miner");
+        add(ModBlocks.PLASMA_ORE_MINER.get(), "Plasma Ore Miner");
+        add(ModBlocks.FUSION_ORE_MINER.get(), "Fusion Ore Miner");
+        add(ModBlocks.ANTIMATTER_ORE_MINER.get(), "Antimatter Ore Miner");
+        add(ModBlocks.SINGULARITY_ORE_MINER.get(), "Singularity Ore Miner");
         add("gui.comminutioncraft.ore_miner.scanning", "Scanning Chunk: %s/%s");
         add("gui.comminutioncraft.ore_miner.mining", "Mining Chunk: %s/%s");
         add("gui.comminutioncraft.ore_miner.finished", "Finished: all %s chunks");

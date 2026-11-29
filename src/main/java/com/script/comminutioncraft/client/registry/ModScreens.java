@@ -14,6 +14,7 @@ import com.script.comminutioncraft.client.gui.FluidMachineScreen;
 import com.script.comminutioncraft.client.gui.FrothFlotationCellScreen;
 import com.script.comminutioncraft.client.gui.FusionReactorScreen;
 import com.script.comminutioncraft.client.gui.ItemPipeScreen;
+import com.script.comminutioncraft.client.gui.OreMinerScreen;
 import com.script.comminutioncraft.client.gui.OrePurifierScreen;
 import com.script.comminutioncraft.client.gui.OreWasherScreen;
 import com.script.comminutioncraft.client.gui.ParticleAcceleratorScreen;
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 /**
  * Which screen opens for each menu, by tier. Machines whose menu type is declared as {@code ElectricMachineMenu} but
  * holds a subclass (washer, purifier...) cast it for their own screen.
- * <p>PORT: ore miners come back with their stages.
+ * <p>PORT: nothing left with their stages.
  */
 public final class ModScreens {
     private ModScreens() {
@@ -93,6 +94,7 @@ public final class ModScreens {
         // Pipes and creative blocks
         event.register(ModMenus.ITEM_PIPE.get(), ItemPipeScreen::new);
         event.register(ModMenus.FACTORY.get(), FactoryScreen::new);
+        event.register(ModMenus.ORE_MINER.get(), OreMinerScreen::new);
         event.register(ModMenus.CREATIVE_FLUID_TANK.get(), CreativeFluidTankScreen::new);
         event.register(ModMenus.CREATIVE_CHEST.get(), CreativeChestScreen::new);
     }

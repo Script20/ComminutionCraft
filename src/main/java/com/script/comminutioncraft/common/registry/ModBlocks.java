@@ -46,8 +46,11 @@ import com.script.comminutioncraft.common.machine.ReactorPortBlock;
 import com.script.comminutioncraft.common.machine.SingularityProcessorBlock;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlock;
 import com.script.comminutioncraft.common.machine.WashingFactoryBlock;
+import com.script.comminutioncraft.common.machine.miner.OreMinerBlock;
+import com.script.comminutioncraft.common.machine.miner.OreMinerTier;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.storage.SoarynChestBlock;
+import java.util.List;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -325,6 +328,19 @@ public final class ModBlocks {
             "antimatter_granulating_factory", properties -> new FactoryBlock(properties, ModBlockEntities.ANTIMATTER_GRANULATING_FACTORY), tier2MachineProperties());
     public static final DeferredBlock<FactoryBlock> ANTIMATTER_SMELTING_FACTORY = BLOCKS.registerBlock(
             "antimatter_smelting_factory", properties -> new FactoryBlock(properties, ModBlockEntities.ANTIMATTER_SMELTING_FACTORY), tier2MachineProperties());
+
+    // ---- Ore Miners: one per tier 2-6 (see OreMinerTier) ----
+    public static final DeferredBlock<OreMinerBlock> ELECTRIC_ORE_MINER = BLOCKS.registerBlock(
+            "electric_ore_miner", properties -> new OreMinerBlock(properties, OreMinerTier.ELECTRIC), tier2MachineProperties());
+    public static final DeferredBlock<OreMinerBlock> PLASMA_ORE_MINER = BLOCKS.registerBlock(
+            "plasma_ore_miner", properties -> new OreMinerBlock(properties, OreMinerTier.PLASMA), tier2MachineProperties());
+    public static final DeferredBlock<OreMinerBlock> FUSION_ORE_MINER = BLOCKS.registerBlock(
+            "fusion_ore_miner", properties -> new OreMinerBlock(properties, OreMinerTier.FUSION), tier2MachineProperties());
+    public static final DeferredBlock<OreMinerBlock> ANTIMATTER_ORE_MINER = BLOCKS.registerBlock(
+            "antimatter_ore_miner", properties -> new OreMinerBlock(properties, OreMinerTier.ANTIMATTER), tier2MachineProperties());
+    public static final DeferredBlock<OreMinerBlock> SINGULARITY_ORE_MINER = BLOCKS.registerBlock(
+            "singularity_ore_miner", properties -> new OreMinerBlock(properties, OreMinerTier.SINGULARITY), tier2MachineProperties());
+    public static final List<DeferredBlock<OreMinerBlock>> ORE_MINERS = List.of(ELECTRIC_ORE_MINER, PLASMA_ORE_MINER, FUSION_ORE_MINER, ANTIMATTER_ORE_MINER, SINGULARITY_ORE_MINER);
 
     /** Same feel as a vanilla furnace: needs a pickaxe, glows while burning. */
     private static BlockBehaviour.Properties tier1MachineProperties() {

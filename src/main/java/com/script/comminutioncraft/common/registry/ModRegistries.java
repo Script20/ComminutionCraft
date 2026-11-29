@@ -1,12 +1,13 @@
 package com.script.comminutioncraft.common.registry;
 
+import com.script.comminutioncraft.common.machine.miner.OreMinerBlockEntity;
 import com.script.comminutioncraft.common.network.SetGhostItemPayload;
 import com.script.comminutioncraft.common.network.SwitchWrenchModePayload;
 import net.neoforged.bus.api.IEventBus;
 
 /**
  * Everything the mod registers on the mod event bus: the deferred registers and the registration events.
- * <p>PORT: chunk tickets, the fox and the woods come back with their stages (full list in
+ * <p>PORT: the fox and the woods come back with their stages (full list in
  * {@code port/java/.../common/registry/ModRegistries.java}).
  */
 public final class ModRegistries {
@@ -30,6 +31,7 @@ public final class ModRegistries {
 
         modEventBus.addListener(ModCapabilities::register);
         modEventBus.addListener(ModDataMaps::register);
+        modEventBus.addListener(OreMinerBlockEntity::registerTickets); // the miners' chunk loading
 
         modEventBus.addListener(SwitchWrenchModePayload::register);
         modEventBus.addListener(SetGhostItemPayload::register);

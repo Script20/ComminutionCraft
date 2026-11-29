@@ -4,7 +4,7 @@ import com.script.comminutioncraft.common.config.MachineConfig;
 import com.script.comminutioncraft.common.registry.ModItems;
 import java.util.function.Supplier;
 import net.minecraft.world.item.Item;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The five Ore Miners (owner, 2026-11-18/22): a fixed square of chunks per tier, faster and hungrier each tier (numbers in

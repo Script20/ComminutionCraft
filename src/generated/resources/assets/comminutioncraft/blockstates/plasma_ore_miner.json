@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=east,lit=false,screen=finished": {
+      "model": "comminutioncraft:block/plasma_ore_miner_finished",
+      "y": 90
+    },
+    "facing=east,lit=false,screen=idle": {
+      "model": "comminutioncraft:block/plasma_ore_miner",
+      "y": 90
+    },
+    "facing=east,lit=false,screen=mining": {
+      "model": "comminutioncraft:block/plasma_ore_miner_mining",
+      "y": 90
+    },
+    "facing=east,lit=false,screen=scanning": {
+      "model": "comminutioncraft:block/plasma_ore_miner_scanning",
+      "y": 90
+    },
+    "facing=east,lit=true,screen=finished": {
+      "model": "comminutioncraft:block/plasma_ore_miner_finished",
+      "y": 90
+    },
+    "facing=east,lit=true,screen=idle": {
+      "model": "comminutioncraft:block/plasma_ore_miner",
+      "y": 90
+    },
+    "facing=east,lit=true,screen=mining": {
+      "model": "comminutioncraft:block/plasma_ore_miner_mining",
+      "y": 90
+    },
+    "facing=east,lit=true,screen=scanning": {
+      "model": "comminutioncraft:block/plasma_ore_miner_scanning",
+      "y": 90
+    },
+    "facing=north,lit=false,screen=finished": {
+      "model": "comminutioncraft:block/plasma_ore_miner_finished"
+    },
+    "facing=north,lit=false,screen=idle": {
+      "model": "comminutioncraft:block/plasma_ore_miner"
+    },
+    "facing=north,lit=false,screen=mining": {
+      "model": "comminutioncraft:block/plasma_ore_miner_mining"
+    },
+    "facing=north,lit=false,screen=scanning": {
+      "model": "comminutioncraft:block/plasma_ore_miner_scanning"
+    },
+    "facing=north,lit=true,screen=finished": {
+      "model": "comminutioncraft:block/plasma_ore_miner_finished"
+    },
+    "facing=north,lit=true,screen=idle": {
+      "model": "comminutioncraft:block/plasma_ore_miner"
+    },
+    "facing=north,lit=true,screen=mining": {
+      "model": "comminutioncraft:block/plasma_ore_miner_mining"
+    },
+    "facing=north,lit=true,screen=scanning": {
+      "model": "comminutioncraft:block/plasma_ore_miner_scanning"
+    },
+    "facing=south,lit=false,screen=finished": {
+      "model": "comminutioncraft:block/plasma_ore_miner_finished",
+      "y": 180
+    },
+    "facing=south,lit=false,screen=idle": {
+      "model": "comminutioncraft:block/plasma_ore_miner",
+      "y": 180
+    },
+    "facing=south,lit=false,screen=mining": {
+      "model": "comminutioncraft:block/plasma_ore_miner_mining",
+      "y": 180
+    },
+    "facing=south,lit=false,screen=scanning": {
+      "model": "comminutioncraft:block/plasma_ore_miner_scanning",
+      "y": 180
+    },
+    "facing=south,lit=true,screen=finished": {
+      "model": "comminutioncraft:block/plasma_ore_miner_finished",
+      "y": 180
+    },
+    "facing=south,lit=true,screen=idle": {
+      "model": "comminutioncraft:block/plasma_ore_miner",
+      "y": 180
+    },
+    "facing=south,lit=true,screen=mining": {
+      "model": "comminutioncraft:block/plasma_ore_miner_mining",
+      "y": 180
+    },
+    "facing=south,lit=true,screen=scanning": {
+      "model": "comminutioncraft:block/plasma_ore_miner_scanning",
+      "y": 180
+    },
+    "facing=west,lit=false,screen=finished": {
+      "model": "comminutioncraft:block/plasma_ore_miner_finished",
+      "y": 270
+    },
+    "facing=west,lit=false,screen=idle": {
+      "model": "comminutioncraft:block/plasma_ore_miner",
+      "y": 270
+    },
+    "facing=west,lit=false,screen=mining": {
+      "model": "comminutioncraft:block/plasma_ore_miner_mining",
+      "y": 270
+    },
+    "facing=west,lit=false,screen=scanning": {
+      "model": "comminutioncraft:block/plasma_ore_miner_scanning",
+      "y": 270
+    },
+    "facing=west,lit=true,screen=finished": {
+      "model": "comminutioncraft:block/plasma_ore_miner_finished",
+      "y": 270
+    },
+    "facing=west,lit=true,screen=idle": {
+      "model": "comminutioncraft:block/plasma_ore_miner",
+      "y": 270
+    },
+    "facing=west,lit=true,screen=mining": {
+      "model": "comminutioncraft:block/plasma_ore_miner_mining",
+      "y": 270
+    },
+    "facing=west,lit=true,screen=scanning": {
+      "model": "comminutioncraft:block/plasma_ore_miner_scanning",
+      "y": 270
+    }
+  }
+}

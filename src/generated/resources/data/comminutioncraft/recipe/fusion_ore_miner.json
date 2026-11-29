@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "M": {
+      "item": "comminutioncraft:plasma_ore_miner"
+    },
+    "R": {
+      "item": "comminutioncraft:reactor_plating"
+    }
+  },
+  "pattern": [
+    "RFR",
+    "FMF",
+    "RFR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:fusion_ore_miner"
+  }
+}

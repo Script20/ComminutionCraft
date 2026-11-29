@@ -5,6 +5,7 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.config.MachineConfig;
 import com.script.comminutioncraft.common.energy.EnergySync;
 import com.script.comminutioncraft.common.energy.MachineEnergyStorage;
+import com.script.comminutioncraft.common.machine.BlockRemoval;
 import com.script.comminutioncraft.common.machine.MachineBlock;
 import com.script.comminutioncraft.common.machine.TickingMachine;
 import com.script.comminutioncraft.common.machine.control.ControllableMachine;
@@ -13,17 +14,22 @@ import com.script.comminutioncraft.common.machine.control.SideMode;
 import com.script.comminutioncraft.common.machine.upgrade.MachineUpgrades;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeHolder;
 import com.script.comminutioncraft.common.registry.ModBlockEntities;
+import com.script.comminutioncraft.common.registry.ModDataComponents;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -45,13 +51,11 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import org.jspecify.annotations.Nullable;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Ore Miner (owner's design, 2026-11-18/22): no digging. It works through a square of chunks, the width of its tier,
@@ -63,7 +67,7 @@ import org.jspecify.annotations.Nullable;
  * one it's working on loaded. Turning it starts it over (the area moves with its front).
  */
 public class OreMinerBlockEntity extends BaseContainerBlockEntity
-        implements WorldlyContainer, TickingMachine, ControllableMachine, UpgradeHolder {
+        implements WorldlyContainer, TickingMachine, ControllableMachine, UpgradeHolder, BlockRemoval {
     public static final int OUTPUT_SLOTS = 9;
     public static final int FILTER_SLOTS = 9;
 
@@ -194,7 +198,7 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
         return tierOf(getBlockState());
     }
 
-    public EnergyHandler getEnergyHandler() {
+    public IEnergyStorage getEnergyHandler() {
         return energy;
     }
 
@@ -232,12 +236,12 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
         int column = row % 2 == 0 ? inRow : width - 1 - inRow;
         int left = width / 2 - column;
         Direction leftward = facing.getCounterClockWise();
-        return new ChunkPos(home.x() + facing.getStepX() * row + leftward.getStepX() * left,
-                home.z() + facing.getStepZ() * row + leftward.getStepZ() * left);
+        return new ChunkPos(home.x + facing.getStepX() * row + leftward.getStepX() * left,
+                home.z + facing.getStepZ() * row + leftward.getStepZ() * left);
     }
 
     private ChunkPos currentChunk() {
-        return chunkAt(ChunkPos.containing(worldPosition), getFacing(), tier().width(), chunkIndex);
+        return chunkAt(new ChunkPos(worldPosition), getFacing(), tier().width(), chunkIndex);
     }
 
     /** Back to the first chunk (placed, or turned: the area turns with it). */
@@ -308,24 +312,24 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
     /** The miner's own chunk (so it keeps running with nobody near) and the one it works on. */
     private void keepLoaded(ServerLevel level) {
         if (!ownTicket) {
-            ChunkPos own = ChunkPos.containing(worldPosition);
-            TICKETS.forceChunk(level, worldPosition, own.x(), own.z(), true, false);
+            ChunkPos own = new ChunkPos(worldPosition);
+            TICKETS.forceChunk(level, worldPosition, own.x, own.z, true, false);
             ownTicket = true;
         }
         ChunkPos work = currentChunk();
-        long key = work.pack();
+        long key = work.toLong();
         if (workTicket != key) {
             releaseWorkTicket(level);
-            TICKETS.forceChunk(level, worldPosition, work.x(), work.z(), true, false);
+            TICKETS.forceChunk(level, worldPosition, work.x, work.z, true, false);
             workTicket = key;
         }
     }
 
     private void releaseWorkTicket(ServerLevel level) {
         if (workTicket != Long.MAX_VALUE) {
-            ChunkPos old = ChunkPos.unpack(workTicket);
-            if (!old.equals(ChunkPos.containing(worldPosition))) { // never drop the miner's own chunk with it
-                TICKETS.forceChunk(level, worldPosition, old.x(), old.z(), false, false);
+            ChunkPos old = new ChunkPos(workTicket);
+            if (!old.equals(new ChunkPos(worldPosition))) { // never drop the miner's own chunk with it
+                TICKETS.forceChunk(level, worldPosition, old.x, old.z, false, false);
             }
             workTicket = Long.MAX_VALUE;
         }
@@ -334,8 +338,8 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
     private void releaseTickets(ServerLevel level) {
         releaseWorkTicket(level);
         if (ownTicket) {
-            ChunkPos own = ChunkPos.containing(worldPosition);
-            TICKETS.forceChunk(level, worldPosition, own.x(), own.z(), false, false);
+            ChunkPos own = new ChunkPos(worldPosition);
+            TICKETS.forceChunk(level, worldPosition, own.x, own.z, false, false);
             ownTicket = false;
         }
     }
@@ -343,12 +347,12 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
     /** Looks at up to {@code scanPerTick} blocks of the current chunk, bottom up, noting the ores. Costs no FE. */
     private boolean scan(ServerLevel level) {
         ChunkPos target = currentChunk();
-        if (!level.hasChunk(target.x(), target.z())) {
+        if (!level.hasChunk(target.x, target.z)) {
             waiting = Waiting.LOADING;
             return false;
         }
-        LevelChunk chunk = level.getChunk(target.x(), target.z());
-        int minY = level.getMinY();
+        LevelChunk chunk = level.getChunk(target.x, target.z);
+        int minY = level.getMinBuildHeight();
         if (scanTop == Integer.MIN_VALUE) {
             int top = minY;
             for (int x = 0; x < 16; x++) {
@@ -644,9 +648,9 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        super.preRemoveSideEffects(pos, state);
         if (level instanceof ServerLevel serverLevel) {
             releaseTickets(serverLevel);
+            Containers.dropContents(serverLevel, pos, this);
             Containers.dropItemStack(serverLevel, pos.getX(), pos.getY(), pos.getZ(), circuit);
             circuit = ItemStack.EMPTY;
             Containers.dropContents(serverLevel, pos, upgrades); // (the wrench empties them first)
@@ -664,72 +668,77 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter components) {
+    protected void applyImplicitComponents(DataComponentInput components) {
         super.applyImplicitComponents(components);
-        upgrades.loadFrom(components);
-        energy.loadFrom(components);
-        controls.loadFrom(components);
+        upgrades.loadFrom(components.get(ModDataComponents.UPGRADES.get()));
+        energy.loadFrom(components.get(ModDataComponents.STORED_ENERGY.get()));
+        controls.loadFrom(components.get(ModDataComponents.MACHINE_SETTINGS.get()));
     }
 
     // ---- Saving ----
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         items = NonNullList.withSize(OUTPUT_SLOTS, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(input, items);
-        upgrades.load(input); // first: it sets the buffer size the FE is loaded into
-        energy.deserialize(input);
-        controls.load(input);
-        circuit = input.read("circuit", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-        List<ItemStack> list = input.read("filter", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
+        ContainerHelper.loadAllItems(tag, items, registries);
+        upgrades.load(tag, registries); // first: it sets the buffer size the FE is loaded into
+        energy.set(tag.getInt("energy"));
+        controls.load(tag);
+        RegistryOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
+        circuit = tag.contains("circuit") ? ItemStack.CODEC.parse(ops, tag.get("circuit")).result().orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+        List<ItemStack> list = tag.contains("filter")
+                ? ItemStack.OPTIONAL_CODEC.listOf().parse(ops, tag.get("filter")).result().orElse(List.of()) : List.of();
         for (int i = 0; i < FILTER_SLOTS; i++) {
             filter.set(i, i < list.size() ? list.get(i) : ItemStack.EMPTY);
         }
-        blacklist = input.getBooleanOr("blacklist", false);
-        fillStone = input.getBooleanOr("fill_stone", true);
-        oreBlocks = input.getBooleanOr("ore_blocks", false);
-        running = input.getBooleanOr("running", false);
-        startFacing = input.read("start_facing", Direction.CODEC).orElse(null);
-        phase = Phase.values()[Math.floorMod(input.getIntOr("phase", 0), Phase.values().length)];
-        chunkIndex = input.getIntOr("chunk", 0);
-        scanCursor = input.getIntOr("scan_cursor", 0);
-        scanTop = input.getIntOr("scan_top", Integer.MIN_VALUE);
+        blacklist = tag.getBoolean("blacklist");
+        fillStone = !tag.contains("fill_stone") || tag.getBoolean("fill_stone");
+        oreBlocks = tag.getBoolean("ore_blocks");
+        running = tag.getBoolean("running");
+        startFacing = tag.contains("start_facing") ? Direction.byName(tag.getString("start_facing")) : null;
+        phase = Phase.values()[Math.floorMod(tag.getInt("phase"), Phase.values().length)];
+        chunkIndex = tag.getInt("chunk");
+        scanCursor = tag.getInt("scan_cursor");
+        scanTop = (tag.contains("scan_top") ? tag.getInt("scan_top") : Integer.MIN_VALUE);
         ores.clear();
-        ores.addAll(input.read("ores", Codec.LONG.listOf()).orElse(List.of()));
-        oreIndex = input.getIntOr("ore_index", 0);
-        oreProgress = input.getIntOr("ore_progress", 0);
-        mined = input.getLongOr("mined", 0);
-        workTicket = input.getLongOr("work_ticket", Long.MAX_VALUE);
+        for (long ore : tag.getLongArray("ores")) {
+            ores.add(ore);
+        }
+        oreIndex = tag.getInt("ore_index");
+        oreProgress = tag.getInt("ore_progress");
+        mined = tag.getLong("mined");
+        workTicket = tag.contains("work_ticket") ? tag.getLong("work_ticket") : Long.MAX_VALUE;
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        ContainerHelper.saveAllItems(output, items);
-        energy.serialize(output);
-        upgrades.save(output);
-        controls.save(output);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        ContainerHelper.saveAllItems(tag, items, registries);
+        tag.putInt("energy", energy.getEnergy());
+        upgrades.save(tag, registries);
+        controls.save(tag);
+        RegistryOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
         if (!circuit.isEmpty()) {
-            output.store("circuit", ItemStack.CODEC, circuit);
+            ItemStack.CODEC.encodeStart(ops, circuit).result().ifPresent(item -> tag.put("circuit", item));
         }
-        output.store("filter", ItemStack.OPTIONAL_CODEC.listOf(), filter);
-        output.putBoolean("blacklist", blacklist);
-        output.putBoolean("fill_stone", fillStone);
-        output.putBoolean("ore_blocks", oreBlocks);
-        output.putBoolean("running", running);
+        ItemStack.OPTIONAL_CODEC.listOf().encodeStart(ops, filter).result().ifPresent(list -> tag.put("filter", list));
+        tag.putBoolean("blacklist", blacklist);
+        tag.putBoolean("fill_stone", fillStone);
+        tag.putBoolean("ore_blocks", oreBlocks);
+        tag.putBoolean("running", running);
         if (startFacing != null) {
-            output.store("start_facing", Direction.CODEC, startFacing);
+            tag.putString("start_facing", startFacing.getSerializedName());
         }
-        output.putInt("phase", phase.ordinal());
-        output.putInt("chunk", chunkIndex);
-        output.putInt("scan_cursor", scanCursor);
-        output.putInt("scan_top", scanTop);
-        output.store("ores", Codec.LONG.listOf(), ores);
-        output.putInt("ore_index", oreIndex);
-        output.putInt("ore_progress", oreProgress);
-        output.putLong("mined", mined);
-        output.putLong("work_ticket", workTicket);
+        tag.putInt("phase", phase.ordinal());
+        tag.putInt("chunk", chunkIndex);
+        tag.putInt("scan_cursor", scanCursor);
+        tag.putInt("scan_top", scanTop);
+        tag.putLongArray("ores", ores);
+        tag.putInt("ore_index", oreIndex);
+        tag.putInt("ore_progress", oreProgress);
+        tag.putLong("mined", mined);
+        tag.putLong("work_ticket", workTicket);
     }
 
     // ---- Container: the 9 output slots; Output faces give them, nothing goes in ----

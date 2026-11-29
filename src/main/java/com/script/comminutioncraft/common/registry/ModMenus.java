@@ -25,6 +25,7 @@ import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineMenu;
 import com.script.comminutioncraft.common.machine.SingularityProcessorMenu;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
+import com.script.comminutioncraft.common.machine.miner.OreMinerMenu;
 import com.script.comminutioncraft.common.pipe.ItemPipeMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
@@ -156,6 +157,10 @@ public final class ModMenus {
     /** Opened with the factory's layout (lanes, fluid gauge, by-product, block id; see ElectricMachineBlockEntity). */
     public static final DeferredHolder<MenuType<?>, MenuType<FactoryMenu>> FACTORY =
             MENUS.register("factory", () -> IMenuTypeExtension.create(FactoryMenu::client));
+
+    /** Opened with the miner's tier (see OreMinerBlock). */
+    public static final DeferredHolder<MenuType<?>, MenuType<OreMinerMenu>> ORE_MINER =
+            MENUS.register("ore_miner", () -> IMenuTypeExtension.create(OreMinerMenu::client));
 
     private ModMenus() {}
 }

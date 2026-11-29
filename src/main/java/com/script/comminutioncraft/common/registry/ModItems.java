@@ -170,6 +170,12 @@ public final class ModItems {
     public static final DeferredItem<FactoryKitItem> PLASMA_FACTORY_KIT = ITEMS.registerItem("plasma_factory_kit", FactoryKitItem::new, new Item.Properties());
     public static final DeferredItem<FactoryKitItem> FUSION_FACTORY_KIT = ITEMS.registerItem("fusion_factory_kit", FactoryKitItem::new, new Item.Properties());
     public static final DeferredItem<FactoryKitItem> ANTIMATTER_FACTORY_KIT = ITEMS.registerItem("antimatter_factory_kit", FactoryKitItem::new, new Item.Properties());
+    // Ore Miners
+    public static final DeferredItem<BlockItem> ELECTRIC_ORE_MINER = ITEMS.registerSimpleBlockItem("electric_ore_miner", ModBlocks.ELECTRIC_ORE_MINER);
+    public static final DeferredItem<BlockItem> PLASMA_ORE_MINER = ITEMS.registerSimpleBlockItem("plasma_ore_miner", ModBlocks.PLASMA_ORE_MINER);
+    public static final DeferredItem<BlockItem> FUSION_ORE_MINER = ITEMS.registerSimpleBlockItem("fusion_ore_miner", ModBlocks.FUSION_ORE_MINER);
+    public static final DeferredItem<BlockItem> ANTIMATTER_ORE_MINER = ITEMS.registerSimpleBlockItem("antimatter_ore_miner", ModBlocks.ANTIMATTER_ORE_MINER);
+    public static final DeferredItem<BlockItem> SINGULARITY_ORE_MINER = ITEMS.registerSimpleBlockItem("singularity_ore_miner", ModBlocks.SINGULARITY_ORE_MINER);
     /** Wears 1 per {@code waterPerFilterWear} mB of water it helps make (AtmosphericWaterGeneratorBlockEntity). */
     public static final DeferredItem<Item> AIR_FILTER = ITEMS.registerSimpleItem("air_filter",
             new Item.Properties().durability(AtmosphericWaterGeneratorBlockEntity.FILTER_DURABILITY));

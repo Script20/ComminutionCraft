@@ -37,10 +37,13 @@ import com.script.comminutioncraft.common.machine.PlasmaSmelterBlockEntity;
 import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
 import com.script.comminutioncraft.common.machine.SingularityProcessorBlockEntity;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
+import com.script.comminutioncraft.common.machine.miner.OreMinerBlockEntity;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlockEntity;
 import com.script.comminutioncraft.common.storage.SoarynChestBlockEntity;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -254,6 +257,11 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntimatterSmelterBlockEntity>> ANTIMATTER_SMELTING_FACTORY =
             BLOCK_ENTITY_TYPES.register("antimatter_smelting_factory", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new AntimatterSmelterBlockEntity(ModBlockEntities.ANTIMATTER_SMELTING_FACTORY.get(), pos, state, 4), ModBlocks.ANTIMATTER_SMELTING_FACTORY.get()).build(null));
+
+    /** One type for all five Ore Miners (the block says which tier). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OreMinerBlockEntity>> ORE_MINER =
+            BLOCK_ENTITY_TYPES.register("ore_miner", () -> BlockEntityType.Builder.of(OreMinerBlockEntity::new,
+                    ModBlocks.ORE_MINERS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
 
     private ModBlockEntities() {}
 }

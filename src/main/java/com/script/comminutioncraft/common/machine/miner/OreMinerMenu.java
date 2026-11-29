@@ -11,6 +11,7 @@ import com.script.comminutioncraft.common.machine.upgrade.MachineUpgrades;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeSlot;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
 import com.script.comminutioncraft.common.menu.GhostItemMenu;
+import com.script.comminutioncraft.common.menu.InventoryMenu;
 import com.script.comminutioncraft.common.registry.ModMenus;
 import java.util.Locale;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -18,21 +19,20 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Ore Miner GUI (owner-approved mock-up design/previews/ore_miner_gui.png): the 9 outputs; from tier 3 the circuit slot
  * and 9 ghost filter slots (click with an item to set one, empty-handed to clear it, or drag from JEI; they only work
  * with the tier's circuit in); the player's inventory; the upgrade slots. The tier comes with the open packet.
  */
-public class OreMinerMenu extends AbstractContainerMenu implements ControllableMenu, GhostItemMenu {
+public class OreMinerMenu extends InventoryMenu implements ControllableMenu, GhostItemMenu {
     public static final int OUTPUT_X = 116;
     public static final int OUTPUT_Y = 66;
     public static final int CIRCUIT_X = 73;
@@ -221,7 +221,7 @@ public class OreMinerMenu extends AbstractContainerMenu implements ControllableM
     // ---- Ghost filter slots ----
 
     @Override
-    public void clicked(int slotIndex, int button, ContainerInput input, Player player) {
+    public void clicked(int slotIndex, int button, ClickType input, Player player) {
         if (slotIndex >= FILTER_START && slotIndex < INVENTORY_START) {
             setGhost(player, slotIndex, getCarried());
             return;

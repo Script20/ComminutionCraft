@@ -6,6 +6,7 @@ import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.MachineBlock;
+import com.script.comminutioncraft.common.machine.miner.OreMinerBlock;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.registry.ModBlocks;
 import net.minecraft.core.Direction;
@@ -105,6 +106,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
         furnace(ModBlocks.ANTIMATTER_PURIFYING_FACTORY.get());
         furnace(ModBlocks.ANTIMATTER_GRANULATING_FACTORY.get());
         furnace(ModBlocks.ANTIMATTER_SMELTING_FACTORY.get());
+
+        // Ore Miners: the front shows its screen
+        ModBlocks.ORE_MINERS.forEach(miner -> oreMiner(miner.get()));
 
         // Item Pipes, creative blocks, the Soaryn Chest
         itemPipe(ModBlocks.ITEM_PIPE.get());
@@ -230,6 +234,25 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .modelFile(models[(state.getValue(MachineBlock.LIT) ? 1 : 0) + (state.getValue(AcceleratorPortBlock.OUTPUT) ? 2 : 0)])
                 .build());
         simpleBlockItem(block, models[0]);
+    }
+
+    /** An Ore Miner: the front shows its screen (idle = _front, scanning = _front_scan, mining = _front_on, finished = _front_done). */
+    private void oreMiner(OreMinerBlock miner) {
+        String name = name(miner);
+        ModelFile idle = models().orientable(name, texture(miner, "_side"), texture(miner, "_front"), texture(miner, "_top"));
+        horizontalBlock(miner, state -> {
+            OreMinerBlock.Screen screen = state.getValue(OreMinerBlock.SCREEN);
+            if (screen == OreMinerBlock.Screen.IDLE) {
+                return idle;
+            }
+            String front = switch (screen) {
+                case SCANNING -> "_front_scan";
+                case MINING -> "_front_on";
+                default -> "_front_done";
+            };
+            return models().orientable(name + "_" + screen.getSerializedName(), texture(miner, "_side"), texture(miner, front), texture(miner, "_top"));
+        });
+        simpleBlockItem(miner, idle);
     }
 
     /** A cube (<block>) that swaps to <block>_on while LIT, whatever else its state holds (a port's facing). */
