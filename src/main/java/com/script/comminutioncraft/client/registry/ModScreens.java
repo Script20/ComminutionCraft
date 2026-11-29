@@ -7,17 +7,22 @@ import com.script.comminutioncraft.client.gui.ElectricGeneratorScreen;
 import com.script.comminutioncraft.client.gui.ElectricMachineScreen;
 import com.script.comminutioncraft.client.gui.EnergyBatteryScreen;
 import com.script.comminutioncraft.client.gui.FluidMachineScreen;
+import com.script.comminutioncraft.client.gui.FusionReactorScreen;
+import com.script.comminutioncraft.client.gui.OrePurifierScreen;
 import com.script.comminutioncraft.client.gui.OreWasherScreen;
+import com.script.comminutioncraft.client.gui.PelletPressScreen;
 import com.script.comminutioncraft.client.gui.PlasmaMachineScreen;
 import com.script.comminutioncraft.common.machine.ElectricMachineMenu;
+import com.script.comminutioncraft.common.machine.OrePurifierMenu;
 import com.script.comminutioncraft.common.machine.OreWasherMenu;
+import com.script.comminutioncraft.common.machine.PelletPressMenu;
 import com.script.comminutioncraft.common.registry.ModMenus;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /**
  * Which screen opens for each menu, by tier. Machines whose menu type is declared as {@code ElectricMachineMenu} but
  * holds a subclass (washer, purifier...) cast it for their own screen.
- * <p>PORT: tiers 4-6, the creative blocks, item pipes, ore miners and factories come back with their stages.
+ * <p>PORT: tiers 5-6, the creative blocks, item pipes, ore miners and factories come back with their stages.
  */
 public final class ModScreens {
     private ModScreens() {
@@ -45,5 +50,15 @@ public final class ModScreens {
         event.register(ModMenus.PLASMA_GENERATOR.get(), FluidMachineScreen::plasmaGenerator);
         event.register(ModMenus.MHD_GENERATOR.get(), FluidMachineScreen::mhdGenerator);
         event.register(ModMenus.PLASMA_ENERGY_BATTERY.get(), EnergyBatteryScreen::plasma);
+
+        // Tier 4 - Fusion
+        event.register(ModMenus.ISOTOPE_SEPARATOR.get(), FluidMachineScreen::isotopeSeparator);
+        event.register(ModMenus.TRITIUM_BREEDER.get(), FluidMachineScreen::tritiumBreeder);
+        event.<ElectricMachineMenu, PelletPressScreen>register(ModMenus.PELLET_PRESS.get(),
+                (menu, inventory, title) -> new PelletPressScreen((PelletPressMenu) menu, inventory, title));
+        event.register(ModMenus.FUSION_REACTOR.get(), FusionReactorScreen::new);
+        event.<ElectricMachineMenu, OrePurifierScreen>register(ModMenus.ORE_PURIFIER.get(),
+                (menu, inventory, title) -> new OrePurifierScreen((OrePurifierMenu) menu, inventory, title));
+        event.register(ModMenus.FUSION_ENERGY_BATTERY.get(), EnergyBatteryScreen::fusion);
     }
 }

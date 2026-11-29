@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "C": {
+      "item": "comminutioncraft:reactor_casing"
+    },
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "pattern": [
+    " H ",
+    "FCF",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:reactor_port"
+  }
+}

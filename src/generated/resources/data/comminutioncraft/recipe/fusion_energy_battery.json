@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "comminutioncraft:reactor_plating"
+    },
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "R": {
+      "item": "comminutioncraft:plasma_energy_battery"
+    },
+    "X": {
+      "tag": "c:storage_blocks/redstone"
+    }
+  },
+  "pattern": [
+    "BFB",
+    "RXR",
+    "BFB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:fusion_energy_battery"
+  }
+}

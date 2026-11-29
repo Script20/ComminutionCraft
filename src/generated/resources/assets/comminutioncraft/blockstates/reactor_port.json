@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=east,lit=false": {
+      "model": "comminutioncraft:block/reactor_port"
+    },
+    "facing=east,lit=true": {
+      "model": "comminutioncraft:block/reactor_port_on"
+    },
+    "facing=north,lit=false": {
+      "model": "comminutioncraft:block/reactor_port"
+    },
+    "facing=north,lit=true": {
+      "model": "comminutioncraft:block/reactor_port_on"
+    },
+    "facing=south,lit=false": {
+      "model": "comminutioncraft:block/reactor_port"
+    },
+    "facing=south,lit=true": {
+      "model": "comminutioncraft:block/reactor_port_on"
+    },
+    "facing=west,lit=false": {
+      "model": "comminutioncraft:block/reactor_port"
+    },
+    "facing=west,lit=true": {
+      "model": "comminutioncraft:block/reactor_port_on"
+    }
+  }
+}

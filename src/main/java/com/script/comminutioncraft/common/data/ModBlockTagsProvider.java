@@ -37,6 +37,16 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.PLASMA_ENERGY_BATTERY.get())
                 .add(ModBlocks.PLASMA_CABLE.get())
                 .add(ModBlocks.FLUID_PIPE.get())
-                .add(ModBlocks.FLUID_TANK.get());
+                .add(ModBlocks.FLUID_TANK.get())
+                .add(ModBlocks.ISOTOPE_SEPARATOR.get())
+                .add(ModBlocks.TRITIUM_BREEDER.get())
+                .add(ModBlocks.PELLET_PRESS.get())
+                .add(ModBlocks.ORE_PURIFIER.get())
+                .add(ModBlocks.REACTOR_CASING.get())
+                .add(ModBlocks.REACTOR_GLASS.get())
+                .add(ModBlocks.REACTOR_PORT.get())
+                .add(ModBlocks.REACTOR_CONTROLLER.get())
+                .add(ModBlocks.FUSION_CABLE.get())
+                .add(ModBlocks.FUSION_ENERGY_BATTERY.get());
     }
 }

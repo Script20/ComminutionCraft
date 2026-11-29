@@ -1,0 +1,49 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/silver"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/silver"
+      }
+    },
+    {
+      "type": "neoforge:and",
+      "values": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/lead"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ingots/lead"
+          }
+        }
+      ]
+    }
+  ],
+  "type": "comminutioncraft:purifying",
+  "byproduct": {
+    "count": 1,
+    "id": "comminutioncraft:purified_lead"
+  },
+  "ingredient": {
+    "item": "comminutioncraft:washed_silver"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:purified_silver"
+  }
+}

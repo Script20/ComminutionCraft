@@ -23,7 +23,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
  * Block states, block models and the block items' models. Same JSON as 26.1's ModModelProvider made, written with
  * NeoForge's 1.21.1 builders (26.1's client item definitions in {@code assets/.../items} don't exist here: a block item's
  * model is {@code models/item/<id>.json}).
- * <p>PORT: tiers 3-6, multiblocks, factories, miners, pipes, tanks, creative blocks, stone and wood come back with
+ * <p>PORT: tiers 5-6, multiblocks, factories, miners, pipes, tanks, creative blocks, stone and wood come back with
  * their stages (from {@code port/java/.../common/data/ModModelProvider.java}).
  */
 public class ModBlockStateProvider extends BlockStateProvider {
@@ -54,6 +54,32 @@ public class ModBlockStateProvider extends BlockStateProvider {
         conduit(ModBlocks.PLASMA_CABLE.get());
         conduit(ModBlocks.FLUID_PIPE.get());
         tank(ModBlocks.FLUID_TANK.get());
+
+        // Tier 4
+        furnace(ModBlocks.ISOTOPE_SEPARATOR.get());
+        furnace(ModBlocks.TRITIUM_BREEDER.get());
+        furnace(ModBlocks.PELLET_PRESS.get());
+        furnace(ModBlocks.ORE_PURIFIER.get());
+        // Fusion Reactor: casing and ports glow while it burns (an _on texture); the glass is cutout; the controller is
+        // a furnace-style block (front = the screen)
+        litCube(ModBlocks.REACTOR_CASING.get());
+        litCube(ModBlocks.REACTOR_PORT.get());
+        ModelFile glass = models().cubeAll(name(ModBlocks.REACTOR_GLASS.get()), texture(ModBlocks.REACTOR_GLASS.get(), "")).renderType("cutout");
+        simpleBlock(ModBlocks.REACTOR_GLASS.get(), glass);
+        simpleBlockItem(ModBlocks.REACTOR_GLASS.get(), glass);
+        furnace(ModBlocks.REACTOR_CONTROLLER.get());
+        conduit(ModBlocks.FUSION_CABLE.get());
+        energyBattery(ModBlocks.FUSION_ENERGY_BATTERY.get());
+    }
+
+    /** A cube (<block>) that swaps to <block>_on while LIT, whatever else its state holds (a port's facing). */
+    private void litCube(Block block) {
+        String name = name(block);
+        ModelFile off = models().cubeAll(name, texture(block, ""));
+        ModelFile on = models().cubeAll(name + "_on", texture(block, "_on"));
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(MachineBlock.LIT) ? on : off).build());
+        simpleBlockItem(block, off);
     }
 
     /**

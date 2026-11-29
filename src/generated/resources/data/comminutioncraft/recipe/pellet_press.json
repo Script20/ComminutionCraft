@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "R": {
+      "item": "comminutioncraft:reactor_plating"
+    },
+    "X": {
+      "item": "comminutioncraft:circuit_assembler"
+    }
+  },
+  "pattern": [
+    "RFR",
+    "PXP",
+    "RFR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:pellet_press"
+  }
+}

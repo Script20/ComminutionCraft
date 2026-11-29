@@ -20,11 +20,17 @@ import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FuelMachineBlockEntity;
+import com.script.comminutioncraft.common.machine.FusionReactorBlockEntity;
+import com.script.comminutioncraft.common.machine.IsotopeSeparatorBlockEntity;
 import com.script.comminutioncraft.common.machine.MachineBlock;
 import com.script.comminutioncraft.common.machine.MhdGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.OrePurifierBlockEntity;
 import com.script.comminutioncraft.common.machine.OreWasherBlockEntity;
+import com.script.comminutioncraft.common.machine.PelletPressBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineBlockEntity;
+import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
+import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import com.script.comminutioncraft.common.machine.control.ControllableMenu;
 import com.script.comminutioncraft.common.machine.control.MachineControls;
 import com.script.comminutioncraft.common.machine.control.RedstoneMode;
@@ -87,7 +93,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * below the structure, so the floor is y = 1 here and every 26.1 position is one higher.)
  * <p>1.21.1 finds tests by annotation ({@code @GameTestHolder}); 26.1 registers them as TEST_FUNCTIONS.
  * <p>PORT: the tests of later stages come back with them (from {@code port/java/.../gametest/ModGameTests.java});
- * here are tiers 1-2, cables, the wrench, side config, redstone, the battery and upgrades on an electric machine.
+ * here are tiers 1-4, cables, the wrench, side config, redstone, the battery and upgrades on an electric machine.
  */
 @GameTestHolder(ComminutionCraft.MODID)
 @PrefixGameTestTemplate(false)
@@ -979,7 +985,186 @@ public final class ModGameTests {
         });
     }
 
+    /**
+     * An Energy Cable next to a Plasma Cable or a Fusion Cable doesn't connect to it either way (conduits only join
+     * their own kind).
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void cableTiersDontJoin(GameTestHelper helper) {
+        BlockPos energy = new BlockPos(1, 2, 2);
+        BlockPos plasma = new BlockPos(2, 2, 2);
+        placeConduit(helper, energy, ModBlocks.ENERGY_CABLE.get());
+        placeConduit(helper, plasma, ModBlocks.PLASMA_CABLE.get());
+        assertConnection(helper, energy, Direction.EAST, CableConnection.NONE);
+        assertConnection(helper, plasma, Direction.WEST, CableConnection.NONE);
+        BlockPos fusion = new BlockPos(1, 2, 3);
+        placeConduit(helper, fusion, ModBlocks.FUSION_CABLE.get());
+        assertConnection(helper, energy, Direction.SOUTH, CableConnection.NONE);
+        assertConnection(helper, fusion, Direction.NORTH, CableConnection.NONE);
+        helper.succeed();
+    }
+
+    /**
+     * The Isotope Separator spins 20 mB of water into each mB of deuterium (1 mB/t); the Tritium Breeder turns
+     * deuterium into tritium 1:1.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void separatorAndBreederMakeFusionFuel(GameTestHelper helper) {
+        BlockPos separatorPos = new BlockPos(1, 2, 2);
+        BlockPos breederPos = new BlockPos(3, 2, 2);
+        helper.setBlock(separatorPos, ModBlocks.ISOTOPE_SEPARATOR.get());
+        helper.setBlock(breederPos, ModBlocks.TRITIUM_BREEDER.get());
+        IsotopeSeparatorBlockEntity separator = be(helper, separatorPos, IsotopeSeparatorBlockEntity.class);
+        TritiumBreederBlockEntity breeder = be(helper, breederPos, TritiumBreederBlockEntity.class);
+        separator.setEnergy(IsotopeSeparatorBlockEntity.ENERGY_CAPACITY.get());
+        breeder.setEnergy(TritiumBreederBlockEntity.ENERGY_CAPACITY.get());
+        separator.getTanks().get(IsotopeSeparatorBlockEntity.TANK_WATER).fill(Fluids.WATER, 1_000);
+        breeder.getTanks().get(TritiumBreederBlockEntity.TANK_DEUTERIUM).fill(ModFluids.DEUTERIUM.get(), 50);
+        helper.runAfterDelay(30, () -> {
+            int deuterium = separator.getTanks().get(IsotopeSeparatorBlockEntity.TANK_DEUTERIUM).getAmount();
+            int waterUsed = 1_000 - separator.getTanks().get(IsotopeSeparatorBlockEntity.TANK_WATER).getAmount();
+            helper.assertTrue(deuterium > 0 && waterUsed == deuterium * IsotopeSeparatorBlockEntity.WATER_PER_MB.get(),
+                    "Expected 20 mB water per mB deuterium, used " + waterUsed + " for " + deuterium);
+            int tritium = breeder.getTanks().get(TritiumBreederBlockEntity.TANK_TRITIUM).getAmount();
+            int deuteriumLeft = breeder.getTanks().get(TritiumBreederBlockEntity.TANK_DEUTERIUM).getAmount();
+            helper.assertTrue(tritium > 0 && tritium + deuteriumLeft == 50,
+                    "Expected deuterium -> tritium 1:1, got " + tritium + " tritium with " + deuteriumLeft + " deuterium left");
+            helper.succeed();
+        });
+    }
+
+    /** 100 mB deuterium + 100 mB tritium + an iron nugget -> a Fusion Fuel Pellet. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void pelletPressMakesAPellet(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.PELLET_PRESS.get());
+        PelletPressBlockEntity press = be(helper, pos, PelletPressBlockEntity.class);
+        ((MachineEnergyStorage) press.getEnergyHandler()).set(ElectricMachineBlockEntity.TIER3_ENERGY_CAPACITY.get());
+        press.getDeuterium().fill(ModFluids.DEUTERIUM.get(), 150);
+        press.getTritium().fill(ModFluids.TRITIUM.get(), 150);
+        press.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.IRON_NUGGET, 2));
+        helper.succeedWhen(() -> {
+            ItemStack output = press.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(output.is(ModItems.FUSION_FUEL_PELLET.get()) && output.getCount() == 1,
+                    "Expected one pellet (only enough fuel for one), got " + output);
+            helper.assertTrue(press.getDeuterium().getAmount() == 50 && press.getTritium().getAmount() == 50,
+                    "Expected 50 mB of each left, have " + press.getDeuterium().getAmount() + " / " + press.getTritium().getAmount());
+        });
+    }
+
+    /** The Circuit Assembler forges an iron block into 2 Reactor Plating and a Plasma Circuit into a Fusion Circuit. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void assemblerForgesReactorParts(GameTestHelper helper) {
+        BlockPos platingPos = new BlockPos(1, 2, 2);
+        BlockPos circuitPos = new BlockPos(3, 2, 2);
+        PlasmaMachineBlockEntity plating = placeAssembler(helper, platingPos, new ItemStack(Items.IRON_BLOCK));
+        PlasmaMachineBlockEntity circuit = placeAssembler(helper, circuitPos, new ItemStack(ModItems.PLASMA_CIRCUIT.get()));
+        helper.succeedWhen(() -> {
+            ItemStack forged = plating.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(forged.is(ModItems.REACTOR_PLATING.get()), "No Reactor Plating yet");
+            helper.assertTrue(forged.getCount() == 2, "One iron block should forge 2 Reactor Plating, got " + forged.getCount());
+            helper.assertTrue(circuit.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT).is(ModItems.FUSION_CIRCUIT.get()), "No Fusion Circuit yet");
+        });
+    }
+
+    /** A complete 3x3x3 forms at once; taking a corner casing away unforms it at the next check. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void reactorFormsAndUnforms(GameTestHelper helper) {
+        FusionReactorBlockEntity reactor = buildReactor(helper);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(reactor.isFormed(), "The complete reactor didn't form");
+            helper.setBlock(new BlockPos(1, 1, 1), Blocks.AIR);
+            helper.runAfterDelay(FusionReactorBlockEntity.FORM_CHECK_INTERVAL + 2, () -> {
+                helper.assertTrue(!reactor.isFormed(), "The reactor stayed formed with a corner missing");
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * Given plasma and two pellets, the reactor heats up, burns a pellet for FE (pushed out of the port's Output face
+     * into a battery) and gets tritium back when the pellet is spent.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void reactorBurnsPelletsForFe(GameTestHelper helper) {
+        FusionReactorBlockEntity reactor = buildReactor(helper);
+        reactor.getPlasma().fill(ModFluids.PLASMA.get(), 1_500);
+        reactor.setItem(FusionReactorBlockEntity.SLOT_PELLETS, new ItemStack(ModItems.FUSION_FUEL_PELLET.get(), 2));
+        BlockPos batteryPos = new BlockPos(4, 2, 2);
+        helper.setBlock(batteryPos, ModBlocks.ENERGY_BATTERY.get());
+        EnergyBatteryBlockEntity battery = be(helper, batteryPos, EnergyBatteryBlockEntity.class);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(battery.getEnergy() > 0, "No FE has reached the battery yet (core heat " + reactor.getHeat() + "%)");
+            helper.assertTrue(reactor.getTritium().getAmount() >= FusionReactorBlockEntity.TRITIUM_PER_PELLET.get(),
+                    "No tritium back yet (" + reactor.getTritium().getAmount() + " mB)");
+        });
+    }
+
+    /**
+     * 5 Washed Iron + 250 mB oxygen -> 5 Purified Iron, using 50 mB oxygen each. Any by-product is Purified Gold (no
+     * mod adds nickel in the test world, so the fallback recipe is the one that loaded).
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void orePurifierPurifiesWithOxygen(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.ORE_PURIFIER.get());
+        OrePurifierBlockEntity purifier = be(helper, pos, OrePurifierBlockEntity.class);
+        ((MachineEnergyStorage) purifier.getEnergyHandler()).set(ElectricMachineBlockEntity.TIER3_ENERGY_CAPACITY.get());
+        purifier.getOxygen().fill(ModFluids.OXYGEN.get(), 300);
+        purifier.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(ModItems.WASHED_IRON.get(), 5));
+        helper.succeedWhen(() -> {
+            ItemStack output = purifier.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(output.is(ModItems.PURIFIED_IRON.get()) && output.getCount() == 5, "Expected 5 Purified Iron, got " + output);
+            helper.assertTrue(purifier.getOxygen().getAmount() == 50, "Expected 50 mB oxygen left, has " + purifier.getOxygen().getAmount());
+            ItemStack byproduct = purifier.getItem(OrePurifierBlockEntity.SLOT_BYPRODUCT);
+            helper.assertTrue(byproduct.isEmpty() || byproduct.is(ModItems.PURIFIED_GOLD.get()), "Unexpected by-product " + byproduct);
+        });
+    }
+
+    /** An Electric Granulator turns Purified ore into granulated ore, 1 for 1. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void granulatorTakesPurifiedOre(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.ELECTRIC_GRANULATOR.get());
+        ElectricMachineBlockEntity machine = be(helper, pos, ElectricMachineBlockEntity.class);
+        ((MachineEnergyStorage) machine.getEnergyHandler()).set(ElectricMachineBlockEntity.ENERGY_CAPACITY.get());
+        machine.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(ModItems.PURIFIED_COPPER.get(), 2));
+        helper.succeedWhen(() -> {
+            ItemStack output = machine.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(output.is(ModItems.GRANULATED_COPPER.get()) && output.getCount() == 2, "Expected 2 granulated copper, got " + output);
+        });
+    }
+
     // ---- Helpers ----
+
+    /**
+     * Builds a 3x3x3 Fusion Reactor at x 1-3, y 1-3, z 1-3 (it replaces part of the floor): casing frame, glass in
+     * the face centres, the controller in the south face's centre (facing south) and a port in the east face's centre
+     * with its east face set to Output.
+     */
+    private static FusionReactorBlockEntity buildReactor(GameTestHelper helper) {
+        BlockPos core = new BlockPos(2, 2, 2);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos p = core.offset(dx, dy, dz);
+                    int centred = (dx == 0 ? 1 : 0) + (dy == 0 ? 1 : 0) + (dz == 0 ? 1 : 0);
+                    if (centred == 3) {
+                        helper.setBlock(p, Blocks.AIR);
+                    } else {
+                        helper.setBlock(p, centred == 2 ? ModBlocks.REACTOR_GLASS.get() : ModBlocks.REACTOR_CASING.get());
+                    }
+                }
+            }
+        }
+        BlockPos controllerPos = core.south();
+        helper.setBlock(controllerPos, ModBlocks.REACTOR_CONTROLLER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.SOUTH));
+        BlockPos portPos = core.east();
+        helper.setBlock(portPos, ModBlocks.REACTOR_PORT.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        // Facing north, the port's left is east (away from the reactor).
+        be(helper, portPos, ReactorPortBlockEntity.class).getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT);
+        return be(helper, controllerPos, FusionReactorBlockEntity.class);
+    }
 
     /** An Atmospheric Water Generator facing north, optionally with an Air Filter. */
     private static AtmosphericWaterGeneratorBlockEntity placeWaterGenerator(GameTestHelper helper, BlockPos pos, boolean filter) {

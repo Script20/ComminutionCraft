@@ -1,0 +1,10 @@
+{
+  "type": "comminutioncraft:assembling",
+  "ingredient": {
+    "item": "comminutioncraft:plasma_circuit"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:fusion_circuit"
+  }
+}

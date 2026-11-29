@@ -11,17 +11,23 @@ import com.script.comminutioncraft.common.machine.ElectricSmelterBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.FusionReactorBlockEntity;
+import com.script.comminutioncraft.common.machine.IsotopeSeparatorBlockEntity;
 import com.script.comminutioncraft.common.machine.MhdGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.OrePurifierBlockEntity;
 import com.script.comminutioncraft.common.machine.OreWasherBlockEntity;
+import com.script.comminutioncraft.common.machine.PelletPressBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaSmelterBlockEntity;
+import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
+import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-3 have tiers 1-3; the rest come back with their stages. */
+/** PORT: stages 2-4 have tiers 1-4; the rest come back with their stages. */
 public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ComminutionCraft.MODID);
@@ -90,6 +96,35 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MhdGeneratorBlockEntity>> MHD_GENERATOR =
             BLOCK_ENTITY_TYPES.register("mhd_generator",
                     () -> BlockEntityType.Builder.of(MhdGeneratorBlockEntity::new, ModBlocks.MHD_GENERATOR.get()).build(null));
+
+    // Tier 4
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IsotopeSeparatorBlockEntity>> ISOTOPE_SEPARATOR =
+            BLOCK_ENTITY_TYPES.register("isotope_separator",
+                    () -> BlockEntityType.Builder.of(IsotopeSeparatorBlockEntity::new, ModBlocks.ISOTOPE_SEPARATOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TritiumBreederBlockEntity>> TRITIUM_BREEDER =
+            BLOCK_ENTITY_TYPES.register("tritium_breeder",
+                    () -> BlockEntityType.Builder.of(TritiumBreederBlockEntity::new, ModBlocks.TRITIUM_BREEDER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PelletPressBlockEntity>> PELLET_PRESS =
+            BLOCK_ENTITY_TYPES.register("pellet_press",
+                    () -> BlockEntityType.Builder.of(PelletPressBlockEntity::new, ModBlocks.PELLET_PRESS.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FusionReactorBlockEntity>> FUSION_REACTOR =
+            BLOCK_ENTITY_TYPES.register("fusion_reactor",
+                    () -> BlockEntityType.Builder.of(FusionReactorBlockEntity::new, ModBlocks.REACTOR_CONTROLLER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ReactorPortBlockEntity>> REACTOR_PORT =
+            BLOCK_ENTITY_TYPES.register("reactor_port",
+                    () -> BlockEntityType.Builder.of(ReactorPortBlockEntity::new, ModBlocks.REACTOR_PORT.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OrePurifierBlockEntity>> ORE_PURIFIER =
+            BLOCK_ENTITY_TYPES.register("ore_purifier",
+                    () -> BlockEntityType.Builder.of(OrePurifierBlockEntity::new, ModBlocks.ORE_PURIFIER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyBatteryBlockEntity>> FUSION_ENERGY_BATTERY =
+            BLOCK_ENTITY_TYPES.register("fusion_energy_battery",
+                    () -> BlockEntityType.Builder.of(EnergyBatteryBlockEntity::fusion, ModBlocks.FUSION_ENERGY_BATTERY.get()).build(null));
 
     private ModBlockEntities() {}
 }

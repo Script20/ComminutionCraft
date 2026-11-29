@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-3 have the plain items, the wrench and the tier 1-3 block items; tools and the rest come back with their stages. */
+/** PORT: stages 2-4 have the plain items, the wrench and the tier 1-4 block items; tools and the rest come back with their stages. */
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ComminutionCraft.MODID);
 
@@ -111,6 +111,19 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PLASMA_CABLE = ITEMS.registerSimpleBlockItem("plasma_cable", ModBlocks.PLASMA_CABLE);
     public static final DeferredItem<BlockItem> FLUID_PIPE = ITEMS.registerSimpleBlockItem("fluid_pipe", ModBlocks.FLUID_PIPE);
     public static final DeferredItem<BlockItem> FLUID_TANK = ITEMS.registerSimpleBlockItem("fluid_tank", ModBlocks.FLUID_TANK);
+    // Tier 4
+    public static final DeferredItem<BlockItem> ISOTOPE_SEPARATOR = ITEMS.registerSimpleBlockItem("isotope_separator", ModBlocks.ISOTOPE_SEPARATOR);
+    public static final DeferredItem<BlockItem> TRITIUM_BREEDER = ITEMS.registerSimpleBlockItem("tritium_breeder", ModBlocks.TRITIUM_BREEDER);
+    public static final DeferredItem<BlockItem> PELLET_PRESS = ITEMS.registerSimpleBlockItem("pellet_press", ModBlocks.PELLET_PRESS);
+    public static final DeferredItem<BlockItem> REACTOR_CASING = ITEMS.registerSimpleBlockItem("reactor_casing", ModBlocks.REACTOR_CASING);
+    public static final DeferredItem<BlockItem> REACTOR_GLASS = ITEMS.registerSimpleBlockItem("reactor_glass", ModBlocks.REACTOR_GLASS);
+    public static final DeferredItem<BlockItem> REACTOR_PORT = ITEMS.registerSimpleBlockItem("reactor_port", ModBlocks.REACTOR_PORT);
+    public static final DeferredItem<BlockItem> REACTOR_CONTROLLER = ITEMS.registerSimpleBlockItem("reactor_controller", ModBlocks.REACTOR_CONTROLLER);
+    public static final DeferredItem<BlockItem> FUSION_CABLE = ITEMS.registerSimpleBlockItem("fusion_cable", ModBlocks.FUSION_CABLE);
+    public static final DeferredItem<EnergyBatteryItem> FUSION_ENERGY_BATTERY = ITEMS.registerItem("fusion_energy_battery",
+            properties -> new EnergyBatteryItem(ModBlocks.FUSION_ENERGY_BATTERY.get(), properties, EnergyBatteryBlockEntity.FUSION_CAPACITY, 0x60FF80),
+            new Item.Properties());
+    public static final DeferredItem<BlockItem> ORE_PURIFIER = ITEMS.registerSimpleBlockItem("ore_purifier", ModBlocks.ORE_PURIFIER);
     /** Wears 1 per {@code waterPerFilterWear} mB of water it helps make (AtmosphericWaterGeneratorBlockEntity). */
     public static final DeferredItem<Item> AIR_FILTER = ITEMS.registerSimpleItem("air_filter",
             new Item.Properties().durability(AtmosphericWaterGeneratorBlockEntity.FILTER_DURABILITY));

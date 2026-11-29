@@ -34,6 +34,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.ATMOSPHERIC_WATER_GENERATOR.get(), "Atmospheric Water Generator");
         add(ModBlocks.ELECTROLYSER.get(), "Electrolyser");
         add(ModBlocks.MHD_GENERATOR.get(), "MHD Generator");
+        add(ModBlocks.ISOTOPE_SEPARATOR.get(), "Isotope Separator");
+        add(ModBlocks.TRITIUM_BREEDER.get(), "Tritium Breeder");
+        add(ModBlocks.PELLET_PRESS.get(), "Pellet Press");
+        add(ModBlocks.ORE_PURIFIER.get(), "Ore Purifier");
         add("gui.comminutioncraft.creative_chest.empty", "No item picked");
         add("gui.comminutioncraft.creative_chest.hint", "Click with an item, or drag one from JEI");
         add("gui.comminutioncraft.creative_chest.endless", "Endless %s");
@@ -60,6 +64,12 @@ public class ModLanguageProvider extends LanguageProvider {
         add("jei.comminutioncraft.fusion_reactor.ignite", "Heats the core to ignition (1,000 mB from cold)");
         add("jei.comminutioncraft.fusion_reactor.tritium", "Given back by each spent pellet");
         add("jei.comminutioncraft.fusion_reactor.output", "%s FE/t while burning");
+        add(ModBlocks.REACTOR_CASING.get(), "Reactor Casing");
+        add(ModBlocks.REACTOR_GLASS.get(), "Reactor Glass");
+        add(ModBlocks.REACTOR_PORT.get(), "Reactor Port");
+        add(ModBlocks.REACTOR_CONTROLLER.get(), "Fusion Reactor Controller");
+        add(ModBlocks.FUSION_CABLE.get(), "Fusion Cable");
+        add(ModBlocks.FUSION_ENERGY_BATTERY.get(), "Fusion Energy Battery");
         add("jei.comminutioncraft.flotation", "Froth Flotation");
         add("jei.comminutioncraft.time.froth_flotation_cell", "Froth Flotation Cell: %s");
         add("jei.comminutioncraft.time.antimatter_granulator", "Antimatter Granulator: %s");

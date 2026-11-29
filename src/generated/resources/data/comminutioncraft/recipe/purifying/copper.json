@@ -1,0 +1,14 @@
+{
+  "type": "comminutioncraft:purifying",
+  "byproduct": {
+    "count": 1,
+    "id": "comminutioncraft:purified_gold"
+  },
+  "ingredient": {
+    "item": "comminutioncraft:washed_copper"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:purified_copper"
+  }
+}

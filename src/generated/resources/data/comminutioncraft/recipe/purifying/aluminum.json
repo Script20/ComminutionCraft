@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/aluminum"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/aluminum"
+      }
+    }
+  ],
+  "type": "comminutioncraft:purifying",
+  "byproduct": {
+    "count": 1,
+    "id": "comminutioncraft:purified_iron"
+  },
+  "ingredient": {
+    "item": "comminutioncraft:washed_aluminum"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:purified_aluminum"
+  }
+}

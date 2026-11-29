@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "P": {
+      "item": "comminutioncraft:plasma_circuit"
+    },
+    "R": {
+      "item": "comminutioncraft:reactor_plating"
+    },
+    "X": {
+      "item": "comminutioncraft:plasma_generator"
+    }
+  },
+  "pattern": [
+    "RFR",
+    "PXP",
+    "RFR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:tritium_breeder"
+  }
+}

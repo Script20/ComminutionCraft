@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.data;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.advancement.MachineEventTrigger;
 import com.script.comminutioncraft.common.registry.ModItems;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -26,7 +27,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
  * one tree per tier for the ore processing progression; a Special Parts tree (circuits, Reactor Plating, Fusion Fuel
  * Pellet, Singularity Shard). Most are "have the item"; the machine moments use MachineEventTrigger. Titles
  * and descriptions are lang keys ({@link #LANG}, written by ModLanguageProvider).
- * <p>PORT: the tier 4-6 trees, the rest of Special Parts and the machine-event ones (MachineEventTrigger, stages 4-6)
+ * <p>PORT: the tier 5-6 trees, the rest of Special Parts and their machine-event ones (stages 5-6)
  * come back with their stages (from {@code port/java/.../common/data/ModAdvancements.java}).
  */
 public class ModAdvancements implements AdvancementProvider.AdvancementGenerator {
@@ -78,12 +79,25 @@ public class ModAdvancements implements AdvancementProvider.AdvancementGenerator
         AdvancementHolder plasmaGranulator = item(washed, "plasma_granulator", ModItems.PLASMA_GRANULATOR.get(), "Finer Grit", "Build a Plasma Granulator");
         item(plasmaGranulator, "plasma_smelter", ModItems.PLASMA_SMELTER.get(), "White Hot", "Build a Plasma Smelter");
 
-        // PORT (stages 4-6): the Fusion, Antimatter and Singularity trees.
+        // Tier 4 - Fusion
+        AdvancementHolder separator = item(root, "isotope_separator", ModItems.ISOTOPE_SEPARATOR.get(), "Heavy Water", "Build an Isotope Separator");
+        AdvancementHolder breeder = item(separator, "tritium_breeder", ModItems.TRITIUM_BREEDER.get(), "Breeding Program", "Build a Tritium Breeder");
+        AdvancementHolder press = item(breeder, "pellet_press", ModItems.PELLET_PRESS.get(), "Under Pressure", "Build a Pellet Press");
+        event(press, "star_in_a_box", ModItems.REACTOR_CONTROLLER.get(), AdvancementType.GOAL, false,
+                "Star in a Box", "Light a Fusion Reactor", MachineEventTrigger.FUSION_REACTOR_LIT);
+        AdvancementHolder purifier = item(separator, "ore_purifier", ModItems.ORE_PURIFIER.get(), "Purity Test", "Build an Ore Purifier");
+        event(purifier, "bonus_round", ModItems.PURIFIED_IRON.get(), AdvancementType.TASK, false,
+                "Bonus Round", "Get a by-product from an Ore Purifier", MachineEventTrigger.PURIFIER_BYPRODUCT);
+
+        // PORT (stages 5-6): the Antimatter and Singularity trees.
 
         // Special parts
         AdvancementHolder electronic = item(root, "electronic_circuit", ModItems.ELECTRONIC_CIRCUIT.get(), "Circuitry", "Craft an Electronic Circuit");
-        item(electronic, "plasma_circuit", ModItems.PLASMA_CIRCUIT.get(), "Plasma-Forged", "Assemble a Plasma Circuit");
-        // PORT (stages 4-6): fusion -> antimatter -> singularity circuits, the shard, plating and the pellet.
+        AdvancementHolder plasma = item(electronic, "plasma_circuit", ModItems.PLASMA_CIRCUIT.get(), "Plasma-Forged", "Assemble a Plasma Circuit");
+        item(plasma, "fusion_circuit", ModItems.FUSION_CIRCUIT.get(), "Fused", "Assemble a Fusion Circuit");
+        // PORT (stages 5-6): antimatter -> singularity circuits and the shard (after the Fusion Circuit).
+        AdvancementHolder plating = item(plasma, "reactor_plating", ModItems.REACTOR_PLATING.get(), "Plated", "Forge Reactor Plating");
+        item(plating, "fusion_fuel_pellet", ModItems.FUSION_FUEL_PELLET.get(), "Fuel Up", "Press a Fusion Fuel Pellet");
     }
 
     // ---- helpers ----
@@ -116,6 +130,15 @@ public class ModAdvancements implements AdvancementProvider.AdvancementGenerator
         return Advancement.Builder.advancement().parent(parent)
                 .display(icon, title(name, title), description(name, how), null, type, true, true, false)
                 .addCriterion("has", has(icon))
+                .save(out, id(name));
+    }
+
+    /** A machine moment ({@link MachineEventTrigger}): a reactor lighting up, a purifier's by-product... */
+    private AdvancementHolder event(AdvancementHolder parent, String name, ItemLike icon, AdvancementType type, boolean hidden,
+                                    String title, String how, String event) {
+        return Advancement.Builder.advancement().parent(parent)
+                .display(icon, title(name, title), description(name, how), null, type, true, true, hidden)
+                .addCriterion(event, MachineEventTrigger.TriggerInstance.of(event))
                 .save(out, id(name));
     }
 

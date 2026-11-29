@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "comminutioncraft:electrolyser"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "P": {
+      "item": "comminutioncraft:plasma_circuit"
+    },
+    "R": {
+      "item": "comminutioncraft:reactor_plating"
+    }
+  },
+  "pattern": [
+    "RPR",
+    "GEG",
+    "RPR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:isotope_separator"
+  }
+}

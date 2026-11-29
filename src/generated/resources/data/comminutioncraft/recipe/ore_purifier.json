@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "R": {
+      "item": "comminutioncraft:reactor_plating"
+    },
+    "W": {
+      "item": "comminutioncraft:ore_washer"
+    }
+  },
+  "pattern": [
+    "RFR",
+    "GWG",
+    "RFR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:ore_purifier"
+  }
+}

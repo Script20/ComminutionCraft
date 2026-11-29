@@ -8,17 +8,22 @@ import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryMenu;
 import com.script.comminutioncraft.common.machine.FluidMachineMenu;
 import com.script.comminutioncraft.common.machine.FuelMachineMenu;
+import com.script.comminutioncraft.common.machine.FusionReactorMenu;
+import com.script.comminutioncraft.common.machine.IsotopeSeparatorBlockEntity;
 import com.script.comminutioncraft.common.machine.MhdGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.OrePurifierMenu;
 import com.script.comminutioncraft.common.machine.OreWasherMenu;
+import com.script.comminutioncraft.common.machine.PelletPressMenu;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineMenu;
+import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-3 have tiers 1-3; the rest come back with their stages. */
+/** PORT: stages 2-4 have tiers 1-4; the rest come back with their stages. */
 public final class ModMenus {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ComminutionCraft.MODID);
 
@@ -70,6 +75,27 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<OreWasherMenu>> ORE_WASHER =
             MENUS.register("ore_washer", () -> new MenuType<>(OreWasherMenu::client, FeatureFlags.VANILLA_SET));
+
+    // Tier 4
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidMachineMenu>> ISOTOPE_SEPARATOR = MENUS.register("isotope_separator",
+            () -> new MenuType<>((id, inventory) -> FluidMachineMenu.client(ModMenus.ISOTOPE_SEPARATOR.get(), id, inventory,
+                    IsotopeSeparatorBlockEntity.TANK_COUNT), FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidMachineMenu>> TRITIUM_BREEDER = MENUS.register("tritium_breeder",
+            () -> new MenuType<>((id, inventory) -> FluidMachineMenu.client(ModMenus.TRITIUM_BREEDER.get(), id, inventory,
+                    TritiumBreederBlockEntity.TANK_COUNT), FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<PelletPressMenu>> PELLET_PRESS =
+            MENUS.register("pellet_press", () -> new MenuType<>(PelletPressMenu::client, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FusionReactorMenu>> FUSION_REACTOR =
+            MENUS.register("reactor_controller", () -> new MenuType<>(FusionReactorMenu::client, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnergyBatteryMenu>> FUSION_ENERGY_BATTERY =
+            MENUS.register("fusion_energy_battery", () -> new MenuType<>(EnergyBatteryMenu::clientFusion, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<OrePurifierMenu>> ORE_PURIFIER =
+            MENUS.register("ore_purifier", () -> new MenuType<>(OrePurifierMenu::client, FeatureFlags.VANILLA_SET));
 
     private ModMenus() {}
 }

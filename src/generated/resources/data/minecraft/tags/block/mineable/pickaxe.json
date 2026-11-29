@@ -18,6 +18,16 @@
     "comminutioncraft:plasma_energy_battery",
     "comminutioncraft:plasma_cable",
     "comminutioncraft:fluid_pipe",
-    "comminutioncraft:fluid_tank"
+    "comminutioncraft:fluid_tank",
+    "comminutioncraft:isotope_separator",
+    "comminutioncraft:tritium_breeder",
+    "comminutioncraft:pellet_press",
+    "comminutioncraft:ore_purifier",
+    "comminutioncraft:reactor_casing",
+    "comminutioncraft:reactor_glass",
+    "comminutioncraft:reactor_port",
+    "comminutioncraft:reactor_controller",
+    "comminutioncraft:fusion_cable",
+    "comminutioncraft:fusion_energy_battery"
   ]
 }

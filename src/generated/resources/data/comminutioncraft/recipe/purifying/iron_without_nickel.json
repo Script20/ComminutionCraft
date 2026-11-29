@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:and",
+        "values": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "neoforge:tag_empty",
+              "tag": "c:raw_materials/nickel"
+            }
+          },
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "neoforge:tag_empty",
+              "tag": "c:ingots/nickel"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "type": "comminutioncraft:purifying",
+  "byproduct": {
+    "count": 1,
+    "id": "comminutioncraft:purified_gold"
+  },
+  "ingredient": {
+    "item": "comminutioncraft:washed_iron"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:purified_iron"
+  }
+}

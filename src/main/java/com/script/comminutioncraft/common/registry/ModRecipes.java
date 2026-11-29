@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
+import com.script.comminutioncraft.common.recipe.PressingRecipe;
+import com.script.comminutioncraft.common.recipe.PurifyingRecipe;
 import com.script.comminutioncraft.common.recipe.TagBlastingRecipe;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.recipe.WashingRecipe;
@@ -17,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * PORT: stages 2-3 have granulating, assembling, washing and the tag smelting/blasting results; purifying, pressing (4),
+ * PORT: stages 2-4 have granulating, assembling, washing, pressing, purifying and the tag smelting/blasting results;
  * flotation (5), singularity processing (6), drill bit + tool upgrade (7) come back with their stages.
  */
 public final class ModRecipes {
@@ -46,6 +48,20 @@ public final class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<WashingRecipe>> WASHING_SERIALIZER =
             RECIPE_SERIALIZERS.register("washing", () -> serializer(WashingRecipe.CODEC, WashingRecipe.STREAM_CODEC));
+
+    /** "comminutioncraft:pressing" — Pellet Press (tier 4). */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<PressingRecipe>> PRESSING_TYPE =
+            RECIPE_TYPES.register("pressing", () -> RecipeType.simple(ComminutionCraft.id("pressing")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PressingRecipe>> PRESSING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("pressing", () -> serializer(PressingRecipe.CODEC, PressingRecipe.STREAM_CODEC));
+
+    /** "comminutioncraft:purifying" — Ore Purifier (tier 4): washed -> purified ore, maybe a by-product. */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<PurifyingRecipe>> PURIFYING_TYPE =
+            RECIPE_TYPES.register("purifying", () -> RecipeType.simple(ComminutionCraft.id("purifying")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PurifyingRecipe>> PURIFYING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("purifying", () -> serializer(PurifyingRecipe.CODEC, PurifyingRecipe.STREAM_CODEC));
 
     /** Smelting / blasting whose result is an item tag, for other mods' metals (see TagResult). */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TagSmeltingRecipe>> TAG_SMELTING_SERIALIZER =

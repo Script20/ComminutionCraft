@@ -13,12 +13,20 @@ import com.script.comminutioncraft.common.machine.ElectricSmelterBlock;
 import com.script.comminutioncraft.common.machine.ElectrolyserBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.FluidTankBlock;
+import com.script.comminutioncraft.common.machine.IsotopeSeparatorBlock;
 import com.script.comminutioncraft.common.machine.MachineBlock;
 import com.script.comminutioncraft.common.machine.MhdGeneratorBlock;
+import com.script.comminutioncraft.common.machine.OrePurifierBlock;
 import com.script.comminutioncraft.common.machine.OreWasherBlock;
+import com.script.comminutioncraft.common.machine.PelletPressBlock;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlock;
 import com.script.comminutioncraft.common.machine.PlasmaGranulatorBlock;
 import com.script.comminutioncraft.common.machine.PlasmaSmelterBlock;
+import com.script.comminutioncraft.common.machine.ReactorCasingBlock;
+import com.script.comminutioncraft.common.machine.ReactorControllerBlock;
+import com.script.comminutioncraft.common.machine.ReactorGlassBlock;
+import com.script.comminutioncraft.common.machine.ReactorPortBlock;
+import com.script.comminutioncraft.common.machine.TritiumBreederBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -26,7 +34,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-3 have tiers 1-3; tier 4-6 blocks, factories, miners, pipes, creative blocks, stone and wood come back with their stages. */
+/** PORT: stages 2-4 have tiers 1-4; tier 4-6 blocks, factories, miners, pipes, creative blocks, stone and wood come back with their stages. */
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ComminutionCraft.MODID);
 
@@ -111,6 +119,53 @@ public final class ModBlocks {
                     .isViewBlocking((state, level, pos) -> false)
                     .isSuffocating((state, level, pos) -> false)
                     .isRedstoneConductor((state, level, pos) -> false));
+
+    // Tier 4 (fusion), phase 4A: fuel
+    public static final DeferredBlock<IsotopeSeparatorBlock> ISOTOPE_SEPARATOR = BLOCKS.registerBlock(
+            "isotope_separator", IsotopeSeparatorBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<TritiumBreederBlock> TRITIUM_BREEDER = BLOCKS.registerBlock(
+            "tritium_breeder", TritiumBreederBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<PelletPressBlock> PELLET_PRESS = BLOCKS.registerBlock(
+            "pellet_press", PelletPressBlock::new, tier2MachineProperties());
+
+    // Tier 4 phase 4C: the by-product step
+    public static final DeferredBlock<OrePurifierBlock> ORE_PURIFIER = BLOCKS.registerBlock(
+            "ore_purifier", OrePurifierBlock::new, tier2MachineProperties());
+
+    // Tier 4 phase 4B: the 3x3x3 Fusion Reactor and the fast power blocks
+    public static final DeferredBlock<ReactorCasingBlock> REACTOR_CASING = BLOCKS.registerBlock(
+            "reactor_casing", ReactorCasingBlock::new, tier2MachineProperties());
+
+    /** See-through (cutout) window, so it mustn't hide its neighbours' faces or suffocate. */
+    public static final DeferredBlock<ReactorGlassBlock> REACTOR_GLASS = BLOCKS.registerBlock(
+            "reactor_glass", ReactorGlassBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.5F)
+                    .sound(SoundType.GLASS)
+                    .noOcclusion()
+                    .isViewBlocking((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isRedstoneConductor((state, level, pos) -> false));
+
+    public static final DeferredBlock<ReactorPortBlock> REACTOR_PORT = BLOCKS.registerBlock(
+            "reactor_port", ReactorPortBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<ReactorControllerBlock> REACTOR_CONTROLLER = BLOCKS.registerBlock(
+            "reactor_controller", ReactorControllerBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<EnergyCableBlock> FUSION_CABLE = BLOCKS.registerBlock(
+            "fusion_cable", properties -> new EnergyCableBlock(properties, EnergyCableBlock.FUSION_CABLE_RATE), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GREEN)
+                    .strength(0.5F)
+                    .sound(SoundType.COPPER)
+                    .noOcclusion());
+
+    public static final DeferredBlock<EnergyBatteryBlock> FUSION_ENERGY_BATTERY = BLOCKS.registerBlock(
+            "fusion_energy_battery", properties -> new EnergyBatteryBlock(properties, () -> ModBlockEntities.FUSION_ENERGY_BATTERY.get()),
+            tier2MachineProperties());
 
     /** Same feel as a vanilla furnace: needs a pickaxe, glows while burning. */
     private static BlockBehaviour.Properties tier1MachineProperties() {

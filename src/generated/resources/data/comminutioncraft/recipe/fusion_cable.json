@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "comminutioncraft:energy_cable"
+    },
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "CFC",
+    "CCC"
+  ],
+  "result": {
+    "count": 8,
+    "id": "comminutioncraft:fusion_cable"
+  }
+}

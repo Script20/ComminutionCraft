@@ -3,11 +3,14 @@ package com.script.comminutioncraft.common.data;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
+import com.script.comminutioncraft.common.recipe.PressingRecipe;
+import com.script.comminutioncraft.common.recipe.PurifyingRecipe;
 import com.script.comminutioncraft.common.recipe.TagBlastingRecipe;
 import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.recipe.WashingRecipe;
 import com.script.comminutioncraft.common.registry.ModItems;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,13 +29,15 @@ import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.common.conditions.AndCondition;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 
 /**
  * Crafting, machine and smelting recipes.
- * <p>PORT: flotation, singularity and purifying recipes per metal (stages 4-6), the tier 4-6 machines, the later
- * assembler and the press recipes, factory kits, Soaryn Chest, stone, wood and tools come back with their stages (from
+ * <p>PORT: flotation and singularity recipes per metal (stages 5-6), the tier 5-6 machines, the later
+ * assembler recipes, factory kits, Soaryn Chest, stone, wood and tools come back with their stages (from
  * {@code port/java/.../common/data/ModRecipeProvider.java}).
  */
 public class ModRecipeProvider extends RecipeProvider {
@@ -41,6 +46,33 @@ public class ModRecipeProvider extends RecipeProvider {
 
     public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
+    }
+
+    /** Chance per operation of the Ore Purifier's by-product. */
+    private static final float BYPRODUCT_CHANCE = 0.2F;
+
+    /**
+     * Washed -> purified ore, sometimes with 1 purified ore of the by-product metal (owner, 2026-11-18: purified ore, not
+     * nuggets). A by-product from another mod only counts when that mod is installed; without it the recipe gives a
+     * vanilla metal's purified ore instead (Purified Gold with iron, Purified Iron otherwise). Exactly one version loads.
+     */
+    private void purifying(RecipeOutput out, ProcessedMetal metal) {
+        ProcessedMetal partner = ProcessedMetal.byName(metal.byproduct());
+        ItemStack result = new ItemStack(metal.purified().get());
+        Ingredient washed = Ingredient.of(metal.washed().get());
+        ItemStack partnerByproduct = new ItemStack(partner.purified().get());
+        if (!partner.fromOtherMods()) {
+            out.accept(key("purifying/" + metal.name()), new PurifyingRecipe(washed, result, partnerByproduct, BYPRODUCT_CHANCE), null);
+            return;
+        }
+        ICondition partnerAvailable = new AndCondition(List.of(
+                new NotCondition(new TagEmptyCondition(partner.rawTag())),
+                new NotCondition(new TagEmptyCondition(partner.ingotTag()))));
+        out.withConditions(partnerAvailable).accept(key("purifying/" + metal.name()),
+                new PurifyingRecipe(washed, result, partnerByproduct, BYPRODUCT_CHANCE), null);
+        ItemStack fallback = new ItemStack(ProcessedMetal.byName(metal.name().equals("iron") ? "gold" : "iron").purified().get());
+        out.withConditions(new NotCondition(partnerAvailable)).accept(key("purifying/" + metal.name() + "_without_" + partner.name()),
+                new PurifyingRecipe(washed, result, fallback, BYPRODUCT_CHANCE), null);
     }
 
     @Override
@@ -65,7 +97,8 @@ public class ModRecipeProvider extends RecipeProvider {
             out.withConditions(new NotCondition(new TagEmptyCondition(metal.oreTag()))).accept(key("washing/ore_" + metal.name()),
                     new WashingRecipe(Ingredient.of(metal.oreTag()), new ItemStack(metal.washed().get(), 3)),
                     null);
-            // PORT (stages 4-6): purifying, flotation (+ concentrate -> washed) and singularity recipes per metal.
+            purifying(out, metal);
+            // PORT (stages 5-6): flotation (+ concentrate -> washed) and singularity recipes per metal.
             out.accept(key("granulating/washed_" + metal.name()),
                     new GranulatingRecipe(Ingredient.of(metal.washed().get()), new ItemStack(metal.granulated().get()), 2),
                     null);
@@ -210,6 +243,120 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_plasma_circuit", has(ModItems.PLASMA_CIRCUIT.get()))
                 .save(output, key("mhd_generator"));
 
+        // ---- Tier 4 ----
+
+        // The "plasma-forged parts": the Circuit Assembler forges plating and fusion circuits with plasma.
+        output.accept(key("assembling/reactor_plating"),
+                new AssemblingRecipe(Ingredient.of(ProcessedMetal.commonItemTag("storage_blocks/iron")), new ItemStack(ModItems.REACTOR_PLATING.get(), 2)),
+                null);
+        output.accept(key("assembling/fusion_circuit"),
+                new AssemblingRecipe(Ingredient.of(ModItems.PLASMA_CIRCUIT.get()), new ItemStack(ModItems.FUSION_CIRCUIT.get())),
+                null);
+        // A fuel pellet is an iron-nugget casing filled with deuterium and tritium in the Pellet Press.
+        output.accept(key("pressing/fusion_fuel_pellet"),
+                new PressingRecipe(Ingredient.of(ProcessedMetal.commonItemTag("nuggets/iron")), new ItemStack(ModItems.FUSION_FUEL_PELLET.get())),
+                null);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ISOTOPE_SEPARATOR.get())
+                .pattern("RPR")
+                .pattern("GEG")
+                .pattern("RPR")
+                .define('R', ModItems.REACTOR_PLATING.get())
+                .define('P', ModItems.PLASMA_CIRCUIT.get())
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .define('E', ModItems.ELECTROLYSER.get())
+                .unlockedBy("has_reactor_plating", has(ModItems.REACTOR_PLATING.get()))
+                .save(output, key("isotope_separator"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.TRITIUM_BREEDER.get())
+                .pattern("RFR")
+                .pattern("PXP")
+                .pattern("RFR")
+                .define('R', ModItems.REACTOR_PLATING.get())
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .define('P', ModItems.PLASMA_CIRCUIT.get())
+                .define('X', ModItems.PLASMA_GENERATOR.get())
+                .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
+                .save(output, key("tritium_breeder"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.PELLET_PRESS.get())
+                .pattern("RFR")
+                .pattern("PXP")
+                .pattern("RFR")
+                .define('R', ModItems.REACTOR_PLATING.get())
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .define('P', Items.PISTON)
+                .define('X', ModItems.CIRCUIT_ASSEMBLER.get())
+                .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
+                .save(output, key("pellet_press"));
+
+        // The Fusion Reactor and the fast power blocks
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ORE_PURIFIER.get())
+                .pattern("RFR")
+                .pattern("GWG")
+                .pattern("RFR")
+                .define('R', ModItems.REACTOR_PLATING.get())
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .define('W', ModItems.ORE_WASHER.get())
+                .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
+                .save(output, key("ore_purifier"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.REACTOR_CASING.get(), 2)
+                .pattern("PP")
+                .pattern("PP")
+                .define('P', ModItems.REACTOR_PLATING.get())
+                .unlockedBy("has_reactor_plating", has(ModItems.REACTOR_PLATING.get()))
+                .save(output, key("reactor_casing"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.REACTOR_GLASS.get(), 2)
+                .pattern("GPG")
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .define('P', ModItems.REACTOR_PLATING.get())
+                .unlockedBy("has_reactor_plating", has(ModItems.REACTOR_PLATING.get()))
+                .save(output, key("reactor_glass"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.REACTOR_PORT.get())
+                .pattern(" H ")
+                .pattern("FCF")
+                .pattern(" B ")
+                .define('H', Items.HOPPER)
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .define('C', ModItems.REACTOR_CASING.get())
+                .define('B', Items.BUCKET)
+                .unlockedBy("has_reactor_casing", has(ModItems.REACTOR_CASING.get()))
+                .save(output, key("reactor_port"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.REACTOR_CONTROLLER.get())
+                .pattern("CFC")
+                .pattern("FMF")
+                .pattern("CFC")
+                .define('C', ModItems.REACTOR_CASING.get())
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .define('M', ModItems.MHD_GENERATOR.get())
+                .unlockedBy("has_reactor_casing", has(ModItems.REACTOR_CASING.get()))
+                .save(output, key("reactor_controller"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.FUSION_CABLE.get(), 8)
+                .pattern("CCC")
+                .pattern("CFC")
+                .pattern("CCC")
+                .define('C', ModItems.ENERGY_CABLE.get())
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
+                .save(output, key("fusion_cable"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.FUSION_ENERGY_BATTERY.get())
+                .pattern("BFB")
+                .pattern("RXR")
+                .pattern("BFB")
+                .define('R', ModItems.PLASMA_ENERGY_BATTERY.get())
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .define('B', ModItems.REACTOR_PLATING.get())
+                .define('X', ProcessedMetal.commonItemTag("storage_blocks/redstone"))
+                .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
+                .save(output, key("fusion_energy_battery"));
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CIRCUIT_ASSEMBLER.get())
                 .pattern("IPI")
                 .pattern("EXE")
@@ -226,7 +373,7 @@ public class ModRecipeProvider extends RecipeProvider {
         output.accept(key("assembling/plasma_circuit"),
                 new AssemblingRecipe(Ingredient.of(ModItems.ELECTRONIC_CIRCUIT.get()), new ItemStack(ModItems.PLASMA_CIRCUIT.get())),
                 null);
-        // PORT (stages 4-6): the assembler's Reactor Plating, Fusion / Antimatter / Singularity Circuit recipes.
+        // PORT (stages 5-6): the assembler's Antimatter / Singularity Circuit recipes.
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ORE_WASHER.get())
                 .pattern("IBI")

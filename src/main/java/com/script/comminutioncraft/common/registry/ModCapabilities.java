@@ -11,8 +11,11 @@ import com.script.comminutioncraft.common.machine.ElectricMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.OrePurifierBlockEntity;
 import com.script.comminutioncraft.common.machine.OreWasherBlockEntity;
+import com.script.comminutioncraft.common.machine.PelletPressBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineBlockEntity;
+import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
 import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -28,7 +31,7 @@ import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
  * configuration (default bottom = output, every other side = input); the generator takes fuel from any side.
  * Energy: FE machines accept it; generators give it on every side; batteries take it on Input faces and give it on Output
  * faces (none on None faces); cables on every side except ones cut with the wrench.
- * <p>PORT: tools (7), tiers 4-6, factories (7), ore miners (7), item pipes (7) and creative blocks (7) come back
+ * <p>PORT: tools (7), tiers 5-6, factories (7), ore miners (7), item pipes (7) and creative blocks (7) come back
  * with their stages (full list in {@code port/java/.../common/registry/ModCapabilities.java}).
  */
 public final class ModCapabilities {
@@ -39,6 +42,7 @@ public final class ModCapabilities {
         tier1(event);
         tier2(event);
         tier3(event);
+        tier4(event);
         conduits(event);
     }
 
@@ -57,7 +61,7 @@ public final class ModCapabilities {
     /**
      * Plasma machines, the tier-3 power chain (water generator: filters in, water out; electrolyser / plasma generator:
      * FE in, fluids in and out by face; MHD generator: plasma in, FE out) and the Fluid Tank.
-     * PORT (stages 4/5): the Isotope Separator, Tritium Breeder and Annihilation Generator join the fluid machine list.
+     * PORT (stage 5): the Annihilation Generator joins the fluid machine list.
      */
     private static void tier3(RegisterCapabilitiesEvent event) {
         processing(event, ModBlockEntities.PLASMA_GRANULATOR.get(), ModBlockEntities.PLASMA_SMELTER.get());
@@ -68,11 +72,27 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.ATMOSPHERIC_WATER_GENERATOR.get(),
                 AtmosphericWaterGeneratorBlockEntity::getFluidHandler);
         for (BlockEntityType<? extends FluidMachineBlockEntity> type : List.of(ModBlockEntities.ELECTROLYSER.get(),
-                ModBlockEntities.PLASMA_GENERATOR.get(), ModBlockEntities.MHD_GENERATOR.get())) {
+                ModBlockEntities.PLASMA_GENERATOR.get(), ModBlockEntities.MHD_GENERATOR.get(),
+                ModBlockEntities.ISOTOPE_SEPARATOR.get(), ModBlockEntities.TRITIUM_BREEDER.get())) {
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type, (machine, side) -> machine.getEnergyHandler());
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, FluidMachineBlockEntity::getFluidHandler);
         }
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.FLUID_TANK.get(), FluidTankBlockEntity::getFluidHandler);
+    }
+
+    /** Fusion: the reactor through its ports; Ore Purifier (oxygen in through Input faces) and Pellet Press (D + T in). */
+    private static void tier4(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.REACTOR_PORT.get(), ReactorPortBlockEntity::getItemHandler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.REACTOR_PORT.get(), ReactorPortBlockEntity::getFluidHandler);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.REACTOR_PORT.get(), ReactorPortBlockEntity::getEnergyHandler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.FUSION_REACTOR.get(), SidedInvWrapper::new);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.FUSION_REACTOR.get(),
+                (reactor, side) -> side == null ? reactor.getTanks() : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.FUSION_REACTOR.get(),
+                (reactor, side) -> side == null ? reactor.getEnergy() : null);
+        processing(event, ModBlockEntities.ORE_PURIFIER.get(), OrePurifierBlockEntity::getFluidHandler);
+        processing(event, ModBlockEntities.PELLET_PRESS.get(), PelletPressBlockEntity::getFluidHandler);
+        battery(event, ModBlockEntities.FUSION_ENERGY_BATTERY.get());
     }
 
     /** Pipes and cables store nothing: their handlers route straight to the network (not through a cut arm). */
@@ -84,7 +104,7 @@ public final class ModCapabilities {
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, blockEntity, side) ->
                 side != null && state.getValue(EnergyCableBlock.CONNECTIONS.get(side)) == CableConnection.DISABLED
                         ? null : new CableEnergyHandler(level, pos, side, ((EnergyCableBlock) state.getBlock()).getTransferRate()),
-                ModBlocks.ENERGY_CABLE.get());
+                ModBlocks.ENERGY_CABLE.get(), ModBlocks.FUSION_CABLE.get());
     }
 
     // ---- Shared shapes ----

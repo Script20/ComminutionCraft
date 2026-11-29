@@ -1,0 +1,10 @@
+{
+  "type": "comminutioncraft:pressing",
+  "ingredient": {
+    "tag": "c:nuggets/iron"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:fusion_fuel_pellet"
+  }
+}
