@@ -47,6 +47,9 @@ description='''
 Ore processing and doubling. Granulate raw ore, then smelt it for twice the ingots.
 '''
 
+# Purpleheart boats: a Boat.Type added by NeoForge's enum extension (common/block/ModBoats)
+enumExtensions="META-INF/enumextensions.json"
+
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
 #[[mixins]]
 #config="${mod_id}.mixins.json"

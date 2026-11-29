@@ -3,6 +3,7 @@ package com.script.comminutioncraft.client.registry;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.client.render.BlackHoleEntityRenderer;
 import com.script.comminutioncraft.client.render.BlackHoleRenderer;
+import com.script.comminutioncraft.client.render.FennecFoxRenderer;
 import com.script.comminutioncraft.client.render.FluidTankRenderer;
 import com.script.comminutioncraft.client.render.FusionReactorRenderer;
 import com.script.comminutioncraft.client.render.ItemPipeRenderer;
@@ -42,6 +43,7 @@ public final class ModRenderers {
         // the Event Horizon Reactor's black hole and field; the summonable black hole
         event.registerBlockEntityRenderer(ModBlockEntities.EVENT_HORIZON_REACTOR.get(), context -> new BlackHoleRenderer());
         event.registerEntityRenderer(ModEntities.BLACK_HOLE.get(), BlackHoleEntityRenderer::new);
+        event.registerEntityRenderer(ModEntities.FENNEC_FOX.get(), FennecFoxRenderer::new);
         // a burning Fusion Reactor's glowing core
         event.registerBlockEntityRenderer(ModBlockEntities.FUSION_REACTOR.get(), context -> new FusionReactorRenderer());
     }

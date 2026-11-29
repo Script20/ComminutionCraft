@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "comminutioncraft:polished_volcanic_basalt"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:volcanic_basalt_pillar"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "mossy_marble_bricks",
+  "ingredients": [
+    {
+      "item": "comminutioncraft:marble_bricks"
+    },
+    {
+      "item": "minecraft:moss_block"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:mossy_marble_bricks"
+  }
+}

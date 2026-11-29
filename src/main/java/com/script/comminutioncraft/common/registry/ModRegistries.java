@@ -1,5 +1,7 @@
 package com.script.comminutioncraft.common.registry;
 
+import com.script.comminutioncraft.common.block.ModWoods;
+import com.script.comminutioncraft.common.entity.FennecFox;
 import com.script.comminutioncraft.common.machine.miner.OreMinerBlockEntity;
 import com.script.comminutioncraft.common.network.SetGhostItemPayload;
 import com.script.comminutioncraft.common.network.SwitchDrillModePayload;
@@ -8,8 +10,7 @@ import net.neoforged.bus.api.IEventBus;
 
 /**
  * Everything the mod registers on the mod event bus: the deferred registers and the registration events.
- * <p>PORT: the fox and the woods come back with their stages (full list in
- * {@code port/java/.../common/registry/ModRegistries.java}).
+ * <p>PORT (stage 8): the guide book's attachment.
  */
 public final class ModRegistries {
     private ModRegistries() {
@@ -19,6 +20,7 @@ public final class ModRegistries {
         ModFluids.FLUID_TYPES.register(modEventBus);
         ModFluids.FLUIDS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
+        ModFeatures.FEATURES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
@@ -33,6 +35,9 @@ public final class ModRegistries {
         modEventBus.addListener(ModCapabilities::register);
         modEventBus.addListener(ModDataMaps::register);
         modEventBus.addListener(OreMinerBlockEntity::registerTickets); // the miners' chunk loading
+        modEventBus.addListener(FennecFox::registerAttributes);
+        modEventBus.addListener(FennecFox::registerSpawnPlacements);
+        ModWoods.register(modEventBus); // signs, flammability, flower pot
 
         modEventBus.addListener(SwitchWrenchModePayload::register);
         modEventBus.addListener(SwitchDrillModePayload::register);

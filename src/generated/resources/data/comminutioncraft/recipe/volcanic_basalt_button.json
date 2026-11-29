@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "comminutioncraft:volcanic_basalt"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:volcanic_basalt_button"
+  }
+}

@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.data;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.block.StoneSet;
 import com.script.comminutioncraft.common.machine.Factories;
 import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
 import com.script.comminutioncraft.common.recipe.DrillBitRecipe;
@@ -14,6 +15,7 @@ import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.recipe.ToolUpgradeRecipe;
 import com.script.comminutioncraft.common.recipe.WashingRecipe;
+import com.script.comminutioncraft.common.registry.ModBlocks;
 import com.script.comminutioncraft.common.registry.ModItems;
 import java.util.HashMap;
 import java.util.List;
@@ -27,8 +29,10 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SingleItemRecipeBuilder;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -40,6 +44,8 @@ import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
 import net.neoforged.neoforge.common.conditions.AndCondition;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
@@ -48,8 +54,6 @@ import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
  * Crafting, machine and smelting recipes.
- * <p>PORT: stone and wood come back with their stage (from
- * {@code port/java/.../common/data/ModRecipeProvider.java}).
  */
 public class ModRecipeProvider extends RecipeProvider {
     private static final int SMELTING_TIME = 200;
@@ -777,6 +781,85 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_coal", has(Items.COAL))
                 .save(output, key("tiny_coal"));
         toolRecipes(output);
+        ModBlocks.STONE_SETS.forEach(set -> stoneRecipes(output, set));
+        purpleheartRecipes(output);
+    }
+
+    // ---- Purpleheart (vanilla's oak recipes) ----
+
+    private void purpleheartRecipes(RecipeOutput output) {
+        var wood = ModBlocks.PURPLEHEART;
+        planksFromLogs(output, wood.planks.get(), WoodFamily.logsItemTag(wood), 4);
+        woodFromLogs(output, wood.wood.get(), wood.log.get());
+        woodFromLogs(output, wood.strippedWood.get(), wood.strippedLog.get());
+        hangingSign(output, ModItems.PURPLEHEART_HANGING_SIGN.get(), wood.strippedLog.get());
+        woodenBoat(output, ModItems.PURPLEHEART_BOAT.get(), wood.planks.get());
+        chestBoat(output, ModItems.PURPLEHEART_CHEST_BOAT.get(), ModItems.PURPLEHEART_BOAT.get());
+        // stairs, slab, fence, fence gate, door, trapdoor, pressure plate, button, sign
+        generateRecipes(output, WoodFamily.of(wood), FeatureFlags.VANILLA_SET);
+    }
+
+    // ---- Decorative stone (same recipes as vanilla stone / granite / deepslate) ----
+
+    private void stoneRecipes(RecipeOutput output, StoneSet set) {
+        // Stairs, slabs, walls, button, polished (2x2 stone), chiseled (2 brick slabs),
+        // cracked bricks (smelt bricks). Ids come from the result item, so they land in our namespace.
+        StoneFamilies.of(set).all().forEach(family -> generateRecipes(output, family, FeatureFlags.VANILLA_SET));
+
+        smeltingResultFromBase(output, set.stone.get(), set.cobbled.get());
+        smeltingResultFromBase(output, set.smooth.get(), set.stone.get());
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, set.bricks.get(), 4)
+                .define('#', set.polished.get())
+                .pattern("##")
+                .pattern("##")
+                .unlockedBy(getHasName(set.polished.get()), has(set.polished.get()))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, set.pillar.get(), 2)
+                .define('#', set.polished.get())
+                .pattern("#")
+                .pattern("#")
+                .unlockedBy(getHasName(set.polished.get()), has(set.polished.get()))
+                .save(output);
+
+        mossy(output, set.mossyCobbled.get(), set.cobbled.get());
+        mossy(output, set.mossyBricks.get(), set.bricks.get());
+
+        // Stonecutter: every worked form can be cut from the rougher forms above it.
+        stonecutting(output, set.stone.get(), set.stairs.get(), set.slab.get(),
+                set.polished.get(), set.polishedStairs.get(), set.polishedSlab.get(),
+                set.bricks.get(), set.brickStairs.get(), set.brickSlab.get(), set.brickWall.get(),
+                set.chiseled.get(), set.pillar.get());
+        stonecutting(output, set.polished.get(), set.polishedStairs.get(), set.polishedSlab.get(),
+                set.bricks.get(), set.brickStairs.get(), set.brickSlab.get(), set.brickWall.get(),
+                set.chiseled.get(), set.pillar.get());
+        stonecutting(output, set.bricks.get(), set.brickStairs.get(), set.brickSlab.get(), set.brickWall.get(), set.chiseled.get());
+        stonecutting(output, set.cobbled.get(), set.cobbledStairs.get(), set.cobbledSlab.get(), set.cobbledWall.get());
+        stonecutting(output, set.mossyCobbled.get(), set.mossyCobbledStairs.get(), set.mossyCobbledSlab.get(), set.mossyCobbledWall.get());
+        stonecutting(output, set.mossyBricks.get(), set.mossyBrickStairs.get(), set.mossyBrickSlab.get(), set.mossyBrickWall.get());
+        stonecutting(output, set.smooth.get(), set.smoothSlab.get());
+    }
+
+    /** Mossy variant from the plain block plus a vine or a moss block (like vanilla's mossy cobblestone). */
+    private static void mossy(RecipeOutput output, Block result, Block base) {
+        for (ItemLike moss : new ItemLike[] {Items.VINE, Items.MOSS_BLOCK}) {
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, result)
+                    .requires(base)
+                    .requires(moss)
+                    .group(getItemName(result))
+                    .unlockedBy(getHasName(moss), has(moss))
+                    .save(output, key(getItemName(result) + "_from_" + getItemName(moss)));
+        }
+    }
+
+    /** One stonecutter recipe per result (2 for slabs). Vanilla's helper would put these in the minecraft namespace. */
+    private static void stonecutting(RecipeOutput output, Block base, Block... results) {
+        for (Block result : results) {
+            SingleItemRecipeBuilder.stonecutting(Ingredient.of(base), RecipeCategory.BUILDING_BLOCKS, result,
+                            result instanceof SlabBlock ? 2 : 1)
+                    .unlockedBy(getHasName(base), has(base))
+                    .save(output, key(getConversionRecipeName(result, base) + "_stonecutting"));
+        }
     }
 
     // ---- Tools (owner, 2026-11-16) ----

@@ -17,7 +17,6 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /**
  * Plain items (flat, one texture each) and the wrench. Block items' models come from {@link ModBlockStateProvider}.
- * <p>PORT: boats / spawn egg (7e) come back with their stage.
  */
 public class ModItemModelProvider extends ItemModelProvider {
     public ModItemModelProvider(PackOutput output, ExistingFileHelper files) {
@@ -41,6 +40,11 @@ public class ModItemModelProvider extends ItemModelProvider {
             basicItem(metal.purified().get());
         }
         wrench();
+        // Purpleheart's own items and the spawn egg (26.1: the vanilla fox egg recoloured, drawn whole)
+        for (Item item : new Item[] {ModItems.PURPLEHEART_DOOR.get(), ModItems.PURPLEHEART_SIGN.get(), ModItems.PURPLEHEART_HANGING_SIGN.get(),
+                ModItems.PURPLEHEART_BOAT.get(), ModItems.PURPLEHEART_CHEST_BOAT.get(), ModItems.FENNEC_FOX_SPAWN_EGG.get()}) {
+            basicItem(item);
+        }
         // Tools: the bit is a flat item, everything you swing is held like a vanilla tool
         basicItem(ModItems.DRILL_BIT.get());
         handheldItem(ModItems.ORE_HAMMER.get());

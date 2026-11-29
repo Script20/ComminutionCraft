@@ -440,6 +440,16 @@ public class ModLanguageProvider extends LanguageProvider {
         add("config.jade.plugin_comminutioncraft.item_pipe", "Comminution Craft item pipes");
         add("jade.comminutioncraft.battery_flow", "In %s FE/t · Out %s FE/t");
         add("jade.comminutioncraft.no_filter", "No Air Filter (half as much water)");
+        // Decorative stone and Purpleheart (names from the ids); the wall signs take their sign's name (dropsLike)
+        ModBlocks.STONE_SETS.forEach(set -> set.all().forEach(block -> add(block.get(), titleCase(block.getId().getPath()))));
+        ModBlocks.PURPLEHEART.withItems().forEach(block -> add(block.get(), titleCase(block.getId().getPath())));
+        add(ModBlocks.PURPLEHEART.sign.get(), "Purpleheart Sign");
+        add(ModBlocks.PURPLEHEART.hangingSign.get(), "Purpleheart Hanging Sign");
+        add(ModBlocks.PURPLEHEART.pottedSapling.get(), "Potted Purpleheart Sapling");
+        add(ModItems.PURPLEHEART_BOAT.get(), "Purpleheart Boat");
+        add(ModItems.PURPLEHEART_CHEST_BOAT.get(), "Purpleheart Boat with Chest");
+        add(ModEntities.FENNEC_FOX.get(), "Fennec Fox");
+        add(ModItems.FENNEC_FOX_SPAWN_EGG.get(), "Fennec Fox Spawn Egg");
         for (ProcessedMetal metal : ProcessedMetal.ALL) {
             add(metal.granulated().get(), metal.displayName());
             add(metal.washed().get(), metal.washedDisplayName());

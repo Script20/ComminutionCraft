@@ -7,8 +7,10 @@ import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
 import com.script.comminutioncraft.common.cable.FluidPipeBlock;
 import com.script.comminutioncraft.common.config.MachineConfig;
+import com.script.comminutioncraft.common.data.ModWorldGen;
 import com.script.comminutioncraft.common.data.ProcessedMetal;
 import com.script.comminutioncraft.common.energy.MachineEnergyStorage;
+import com.script.comminutioncraft.common.entity.FennecFox;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.item.WrenchMode;
 import com.script.comminutioncraft.common.item.tool.DrillItem;
@@ -66,6 +68,7 @@ import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.registry.ModBlocks;
 import com.script.comminutioncraft.common.registry.ModDataComponents;
 import com.script.comminutioncraft.common.registry.ModDataMaps;
+import com.script.comminutioncraft.common.registry.ModEntities;
 import com.script.comminutioncraft.common.registry.ModFluids;
 import com.script.comminutioncraft.common.registry.ModItems;
 import com.script.comminutioncraft.common.storage.SoarynChestBlockEntity;
@@ -106,10 +109,15 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -2263,7 +2271,200 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+    /** The world-gen crust feature turns stone next to lava into volcanic basalt, but not stone 3+ blocks away. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void lavaGetsVolcanicBasaltCrust(GameTestHelper helper) {
+        fillWithStone(helper);
+        BlockPos lava = new BlockPos(2, 2, 2);
+        helper.setBlock(lava, Blocks.LAVA);
+        helper.assertTrue(placeCrust(helper, lava), "Crust feature reported nothing placed next to lava");
+
+        BlockState basalt = ModBlocks.VOLCANIC_BASALT.stone.get().defaultBlockState();
+        for (BlockPos touching : new BlockPos[] {new BlockPos(1, 2, 2), new BlockPos(3, 2, 2), new BlockPos(2, 2, 1),
+                new BlockPos(2, 2, 3), new BlockPos(2, 3, 2), new BlockPos(2, 1, 2)}) {
+            helper.assertBlockState(touching, state -> state == basalt,
+                    () -> "Stone touching the lava at " + touching + " should be volcanic basalt, but is " + helper.getBlockState(touching));
+        }
+        // (4, 3, 4) is exactly 3 blocks from the lava; the crust is always thinner than that.
+        BlockPos far = new BlockPos(4, 3, 4);
+        helper.assertBlockState(far, state -> state.is(Blocks.STONE),
+                () -> "Stone 3 blocks from the lava should be untouched, but is " + helper.getBlockState(far));
+        helper.assertBlockState(lava, state -> state.is(Blocks.LAVA), () -> "The lava itself was replaced");
+        helper.succeed();
+    }
+
+    /** With no lava within range the feature changes nothing. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void noCrustWithoutLava(GameTestHelper helper) {
+        fillWithStone(helper);
+        BlockPos centre = new BlockPos(2, 2, 2);
+        helper.assertFalse(placeCrust(helper, centre), "Crust feature placed blocks with no lava nearby");
+        helper.assertBlockState(centre, state -> state.is(Blocks.STONE), () -> "Stone changed without lava: " + helper.getBlockState(centre));
+        helper.succeed();
+    }
+
+    /**
+     * Sneak + Configure-mode wrench: an Energy Cable and natural Marble go straight into the inventory (the marble as
+     * itself, like Silk Touch); a vanilla block stays put.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void wrenchPicksUpAnyModBlock(GameTestHelper helper) {
+        BlockPos cable = new BlockPos(1, 2, 2);
+        BlockPos marble = new BlockPos(2, 2, 2);
+        BlockPos stone = new BlockPos(3, 2, 2);
+        helper.setBlock(cable, ModBlocks.ENERGY_CABLE.get());
+        helper.setBlock(marble, ModBlocks.MARBLE.stone.get());
+        helper.setBlock(stone, Blocks.STONE);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        ItemStack wrench = WrenchItem.withMode(WrenchMode.CONFIGURE);
+        for (BlockPos pos : List.of(cable, marble, stone)) {
+            useWrench(helper, player, wrench, pos, new Vec3(0, 0.5, 0), Direction.UP);
+        }
+        helper.assertBlockNotPresent(ModBlocks.ENERGY_CABLE.get(), cable);
+        helper.assertBlockNotPresent(ModBlocks.MARBLE.stone.get(), marble);
+        helper.assertBlockPresent(Blocks.STONE, stone);
+        helper.assertTrue(player.getInventory().countItem(ModItems.ENERGY_CABLE.get()) == 1, "The cable should be in the inventory");
+        helper.assertTrue(player.getInventory().countItem(ModBlocks.MARBLE.stone.get().asItem()) == 1,
+                "The marble should come up as marble, not cobbled");
+        helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(cable)).inflate(3)).isEmpty(),
+                "Nothing should drop on the ground");
+        helper.succeed();
+    }
+
+    /** A purpleheart sapling on dirt grows into a tall, straight tree: a trunk of 9-14 logs with leaves on top. */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT, skyAccess = true)
+    public static void purpleheartSaplingGrows(GameTestHelper helper) {
+        var wood = ModBlocks.PURPLEHEART;
+        BlockPos pos = new BlockPos(4, 2, 4);
+        helper.setBlock(pos.below(), Blocks.DIRT);
+        helper.setBlock(pos, wood.sapling.get());
+        BlockPos absolute = helper.absolutePos(pos);
+        var level = helper.getLevel();
+        for (int i = 0; i < 20 && !level.getBlockState(absolute).is(wood.log.get()); i++) {
+            var state = level.getBlockState(absolute);
+            if (state.getBlock() instanceof SaplingBlock sapling) {
+                sapling.advanceTree(level, absolute, state, level.getRandom());
+            }
+        }
+        helper.assertBlockPresent(wood.log.get(), pos);
+        int trunk = 0;
+        while (level.getBlockState(absolute.above(trunk)).is(wood.log.get())) {
+            trunk++;
+        }
+        helper.assertTrue(trunk >= 9 && trunk <= 14, "The trunk should be 9-14 logs tall, but is " + trunk);
+        helper.assertTrue(level.getBlockState(absolute.above(trunk)).is(wood.leaves.get()), "The crown should sit on top of the trunk");
+        helper.succeed();
+    }
+
+    /** Right-clicking a purpleheart log with an axe strips it (the neoforge:strippables data map). */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void purpleheartAxeStripsLog(GameTestHelper helper) {
+        var wood = ModBlocks.PURPLEHEART;
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, wood.log.get());
+        ServerPlayer player = serverPlayer(helper);
+        ItemStack axe = new ItemStack(Items.IRON_AXE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, axe);
+        BlockPos absolute = helper.absolutePos(pos);
+        player.gameMode.useItemOn(player, helper.getLevel(), axe, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(absolute).add(0, 0.5, 0), Direction.UP, absolute, false));
+        helper.assertBlockPresent(wood.strippedLog.get(), pos);
+        helper.succeed();
+    }
+
+    /** Purpleheart burns and fuels furnaces like oak, its signs get sign block entities, and its sapling fits in a pot. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void purpleheartWoodBasics(GameTestHelper helper) {
+        var wood = ModBlocks.PURPLEHEART;
+        var level = helper.getLevel();
+        BlockPos planks = new BlockPos(1, 2, 1);
+        BlockPos sign = new BlockPos(3, 2, 1);
+        BlockPos hangingSign = new BlockPos(3, 3, 3);
+        helper.setBlock(planks, wood.planks.get());
+        helper.setBlock(sign, wood.sign.get());
+        helper.setBlock(hangingSign.above(), Blocks.OAK_PLANKS);
+        helper.setBlock(hangingSign, wood.hangingSign.get());
+
+        var planksState = level.getBlockState(helper.absolutePos(planks));
+        helper.assertTrue(planksState.getFlammability(level, helper.absolutePos(planks), Direction.UP) == 20,
+                "Purpleheart planks should burn like oak planks");
+        helper.assertTrue(wood.leaves.get().defaultBlockState().getFlammability(level, helper.absolutePos(planks), Direction.UP) == 60,
+                "Purpleheart leaves should burn like oak leaves");
+        helper.assertTrue(new ItemStack(wood.planks.get()).getBurnTime(RecipeType.SMELTING) == 300, "Purpleheart planks should be furnace fuel");
+        helper.assertTrue(new ItemStack(wood.log.get()).getBurnTime(RecipeType.SMELTING) == 300, "Purpleheart logs should be furnace fuel");
+        helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(sign)) instanceof SignBlockEntity,
+                "A purpleheart sign should have a sign block entity");
+        helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(hangingSign)) instanceof HangingSignBlockEntity,
+                "A purpleheart hanging sign should have a hanging sign block entity");
+        var pots = ((FlowerPotBlock) Blocks.FLOWER_POT).getFullPotsView();
+        helper.assertTrue(pots.containsKey(wood.sapling.getId()) && pots.get(wood.sapling.getId()).get() == wood.pottedSapling.get(),
+                "A flower pot should take the purpleheart sapling");
+        helper.succeed();
+    }
+
+    /**
+     * Fennec Fox taming (owner, 2026-11-22): raw rabbit does nothing for a player who isn't sneaking; sneaking, each one
+     * is a 1 in 3 chance, and a tamed fox belongs to that player and sits.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void fennecFoxTamesOnlyWhenSneaking(GameTestHelper helper) {
+        FennecFox fox = helper.spawn(ModEntities.FENNEC_FOX.get(), new BlockPos(2, 2, 2));
+        // in the level: 1.21.1's isOwnedBy finds the owner among the level's players
+        ServerPlayer player = levelPlayer(helper, GameType.SURVIVAL, new Vec3(0.5, 2.0, 0.5));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RABBIT, 64));
+        fox.mobInteract(player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(!fox.isTame() && player.getMainHandItem().getCount() == 64, "Standing up, the fox shouldn't take the rabbit");
+        player.setShiftKeyDown(true);
+        for (int i = 0; i < 60 && !fox.isTame(); i++) {
+            fox.mobInteract(player, InteractionHand.MAIN_HAND);
+        }
+        helper.assertTrue(fox.isTame() && fox.isOwnedBy(player) && fox.isOrderedToSit(), "Sneaking with raw rabbit should tame it (and it sits)");
+        helper.assertTrue(player.getMainHandItem().getCount() < 64, "Taming should use up rabbit");
+        removePlayers(helper, player);
+        helper.succeed();
+    }
+
+    /** Two tamed Fennec Foxes in love can breed, and the baby belongs to the same owner; a wild one can't breed. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void fennecFoxBreedsWhenTamed(GameTestHelper helper) {
+        ServerPlayer player = levelPlayer(helper, GameType.SURVIVAL, new Vec3(0.5, 2.0, 0.5));
+        FennecFox a = helper.spawn(ModEntities.FENNEC_FOX.get(), new BlockPos(1, 2, 2));
+        FennecFox b = helper.spawn(ModEntities.FENNEC_FOX.get(), new BlockPos(3, 2, 2));
+        FennecFox wild = helper.spawn(ModEntities.FENNEC_FOX.get(), new BlockPos(2, 2, 3));
+        a.tame(player);
+        b.tame(player);
+        for (FennecFox fox : List.of(a, b, wild)) {
+            fox.setInLove(player);
+        }
+        helper.assertTrue(a.canMate(b), "Two tamed foxes in love should be able to breed");
+        helper.assertTrue(!a.canMate(wild) && !wild.canMate(b), "A wild fox mustn't breed");
+        FennecFox baby = a.getBreedOffspring(helper.getLevel(), b);
+        helper.assertTrue(baby != null && baby.isTame() && baby.isOwnedBy(player), "The baby should be tame and the same player's");
+        removePlayers(helper, player);
+        helper.succeed();
+    }
+
     // ---- Helpers ----
+
+    private static void fillWithStone(GameTestHelper helper) {
+        for (int x = 0; x < 5; x++) {
+            for (int y = 2; y < 4; y++) {
+                for (int z = 0; z < 5; z++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+    }
+
+    /** Runs the real, datagen'd volcanic basalt crust feature at a position in the test. */
+    private static boolean placeCrust(GameTestHelper helper, BlockPos pos) {
+        ConfiguredFeature<?, ?> crust = helper.getLevel().registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
+                .getHolderOrThrow(ModWorldGen.VOLCANIC_BASALT_CRUST).value();
+        return crust.place(helper.getLevel(), helper.getLevel().getChunkSource().getGenerator(),
+                helper.getLevel().getRandom(), helper.absolutePos(pos));
+    }
+
 
     /** A survival player at the test's north-west corner, facing north, holding {@code tool}. */
     private static ServerPlayer toolPlayer(GameTestHelper helper, ItemStack tool) {

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "mossy_cobbled_volcanic_basalt",
+  "ingredients": [
+    {
+      "item": "comminutioncraft:cobbled_volcanic_basalt"
+    },
+    {
+      "item": "minecraft:vine"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:mossy_cobbled_volcanic_basalt"
+  }
+}

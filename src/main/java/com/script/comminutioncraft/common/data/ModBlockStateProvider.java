@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.data;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.block.StoneSet;
 import com.script.comminutioncraft.common.cable.CableConnection;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
@@ -9,11 +10,15 @@ import com.script.comminutioncraft.common.machine.MachineBlock;
 import com.script.comminutioncraft.common.machine.miner.OreMinerBlock;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.registry.ModBlocks;
+import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
@@ -21,6 +26,7 @@ import net.neoforged.neoforge.client.model.generators.ModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Block states, block models and the block items' models. Same JSON as 26.1's ModModelProvider made, written with
@@ -106,6 +112,10 @@ public class ModBlockStateProvider extends BlockStateProvider {
         furnace(ModBlocks.ANTIMATTER_PURIFYING_FACTORY.get());
         furnace(ModBlocks.ANTIMATTER_GRANULATING_FACTORY.get());
         furnace(ModBlocks.ANTIMATTER_SMELTING_FACTORY.get());
+
+        // Decorative stone and Purpleheart (26.1: vanilla's BlockFamily model expansion)
+        ModBlocks.STONE_SETS.forEach(this::stoneSet);
+        purpleheart();
 
         // Ore Miners: the front shows its screen
         ModBlocks.ORE_MINERS.forEach(miner -> oreMiner(miner.get()));
@@ -234,6 +244,91 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .modelFile(models[(state.getValue(MachineBlock.LIT) ? 1 : 0) + (state.getValue(AcceleratorPortBlock.OUTPUT) ? 2 : 0)])
                 .build());
         simpleBlockItem(block, models[0]);
+    }
+
+    /** Every block of a stone, named like vanilla's (marble_stairs_inner, cobbled_marble_wall_post...). */
+    private void stoneSet(StoneSet set) {
+        for (var full : List.of(set.stone, set.cobbled, set.mossyCobbled, set.polished, set.smooth, set.bricks, set.crackedBricks,
+                set.mossyBricks, set.chiseled)) {
+            simpleBlockWithItem(full.get(), cubeAll(full.get()));
+        }
+        // Pillar: <name>_pillar on the sides, <name>_pillar_top on the ends (like quartz pillars), lying down too
+        axisBlock(set.pillar.get(), texture(set.pillar.get(), ""), texture(set.pillar.get(), "_top"));
+        simpleBlockItem(set.pillar.get(), new ModelFile.UncheckedModelFile(modLoc("block/" + name(set.pillar.get()))));
+
+        shapes(set.stone.get(), set.stairs.get(), set.slab.get(), null);
+        shapes(set.cobbled.get(), set.cobbledStairs.get(), set.cobbledSlab.get(), set.cobbledWall.get());
+        shapes(set.mossyCobbled.get(), set.mossyCobbledStairs.get(), set.mossyCobbledSlab.get(), set.mossyCobbledWall.get());
+        shapes(set.polished.get(), set.polishedStairs.get(), set.polishedSlab.get(), null);
+        shapes(set.smooth.get(), null, set.smoothSlab.get(), null);
+        shapes(set.bricks.get(), set.brickStairs.get(), set.brickSlab.get(), set.brickWall.get());
+        shapes(set.mossyBricks.get(), set.mossyBrickStairs.get(), set.mossyBrickSlab.get(), set.mossyBrickWall.get());
+
+        ResourceLocation stone = texture(set.stone.get(), "");
+        buttonBlock(set.button.get(), stone);
+        itemModels().withExistingParent(name(set.button.get()), mcLoc("block/button_inventory")).texture("texture", stone);
+    }
+
+    /** The stairs, slab and wall of one full block, all with its texture (any may be null). */
+    private void shapes(Block base, @Nullable StairBlock stairs, @Nullable SlabBlock slab, @Nullable WallBlock wall) {
+        ResourceLocation tex = texture(base, "");
+        if (stairs != null) {
+            stairsBlock(stairs, tex);
+            blockItem(stairs);
+        }
+        if (slab != null) {
+            slabBlock(slab, modLoc("block/" + name(base)), tex);
+            blockItem(slab);
+        }
+        if (wall != null) {
+            wallBlock(wall, tex);
+            itemModels().withExistingParent(name(wall), mcLoc("block/wall_inventory")).texture("wall", tex);
+        }
+    }
+
+    /** The block item uses the block's own model (block/<name>). */
+    private void blockItem(Block block) {
+        simpleBlockItem(block, new ModelFile.UncheckedModelFile(modLoc("block/" + name(block))));
+    }
+
+    /** Purpleheart, like vanilla's oak models (leaves keep their own colours: nothing tints them). */
+    private void purpleheart() {
+        var wood = ModBlocks.PURPLEHEART;
+        ResourceLocation planks = texture(wood.planks.get(), "");
+        logBlock(wood.log.get());
+        blockItem(wood.log.get());
+        axisBlock(wood.wood.get(), texture(wood.log.get(), ""), texture(wood.log.get(), ""));
+        blockItem(wood.wood.get());
+        logBlock(wood.strippedLog.get());
+        blockItem(wood.strippedLog.get());
+        axisBlock(wood.strippedWood.get(), texture(wood.strippedLog.get(), ""), texture(wood.strippedLog.get(), ""));
+        blockItem(wood.strippedWood.get());
+        simpleBlockWithItem(wood.planks.get(), cubeAll(wood.planks.get()));
+        stairsBlock(wood.stairs.get(), planks);
+        blockItem(wood.stairs.get());
+        slabBlock(wood.slab.get(), modLoc("block/" + name(wood.planks.get())), planks);
+        blockItem(wood.slab.get());
+        fenceBlock(wood.fence.get(), planks);
+        itemModels().withExistingParent(name(wood.fence.get()), mcLoc("block/fence_inventory")).texture("texture", planks);
+        fenceGateBlock(wood.fenceGate.get(), planks);
+        simpleBlockItem(wood.fenceGate.get(), new ModelFile.UncheckedModelFile(modLoc("block/" + name(wood.fenceGate.get()))));
+        doorBlockWithRenderType(wood.door.get(), texture(wood.door.get(), "_bottom"), texture(wood.door.get(), "_top"), "cutout");
+        trapdoorBlockWithRenderType(wood.trapdoor.get(), texture(wood.trapdoor.get(), ""), true, "cutout");
+        simpleBlockItem(wood.trapdoor.get(), new ModelFile.UncheckedModelFile(modLoc("block/" + name(wood.trapdoor.get()) + "_bottom")));
+        pressurePlateBlock(wood.pressurePlate.get(), planks);
+        blockItem(wood.pressurePlate.get());
+        buttonBlock(wood.button.get(), planks);
+        itemModels().withExistingParent(name(wood.button.get()), mcLoc("block/button_inventory")).texture("texture", planks);
+        signBlock(wood.sign.get(), wood.wallSign.get(), planks);
+        // hanging signs show the stripped log as their particle, like vanilla's
+        hangingSignBlock(wood.hangingSign.get(), wood.wallHangingSign.get(), texture(wood.strippedLog.get(), ""));
+        simpleBlockWithItem(wood.leaves.get(), models().leaves(name(wood.leaves.get()), texture(wood.leaves.get(), ""))
+                .renderType("cutout_mipped"));
+        ResourceLocation sapling = texture(wood.sapling.get(), "");
+        simpleBlock(wood.sapling.get(), models().cross(name(wood.sapling.get()), sapling).renderType("cutout"));
+        itemModels().withExistingParent(name(wood.sapling.get()), mcLoc("item/generated")).texture("layer0", sapling);
+        simpleBlock(wood.pottedSapling.get(), models().withExistingParent(name(wood.pottedSapling.get()), mcLoc("block/flower_pot_cross"))
+                .texture("plant", sapling).renderType("cutout"));
     }
 
     /** An Ore Miner: the front shows its screen (idle = _front, scanning = _front_scan, mining = _front_on, finished = _front_done). */

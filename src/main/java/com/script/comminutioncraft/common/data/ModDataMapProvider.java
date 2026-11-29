@@ -1,5 +1,6 @@
 package com.script.comminutioncraft.common.data;
 
+import com.script.comminutioncraft.common.registry.ModBlocks;
 import com.script.comminutioncraft.common.registry.ModDataMaps;
 import com.script.comminutioncraft.common.registry.ModItems;
 import java.util.Map;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.DataMapProvider;
 import net.neoforged.neoforge.registries.datamaps.builtin.FurnaceFuel;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
+import net.neoforged.neoforge.registries.datamaps.builtin.Strippable;
 
 /**
  * Masses for the Event Horizon Reactor's black hole (owner, 2026-11-14): everything else weighs 1 (stone, cobble, dirt,
@@ -154,7 +156,11 @@ public class ModDataMapProvider extends DataMapProvider {
         builder(NeoForgeDataMaps.FURNACE_FUELS)
                 .add(ModItems.TINY_COAL.getId(), new FurnaceFuel(200), false);
 
-        // PORT (stage 7): an axe strips Purpleheart logs and wood (NeoForgeDataMaps.STRIPPABLES).
+        // An axe strips Purpleheart logs and wood
+        var strip = builder(NeoForgeDataMaps.STRIPPABLES);
+        var wood = ModBlocks.PURPLEHEART;
+        strip.add(wood.log.getId(), new Strippable(wood.strippedLog.get()), false);
+        strip.add(wood.wood.getId(), new Strippable(wood.strippedWood.get()), false);
     }
 
     /** A gem: the gem, its block (9 x) and its ore (roughly what it drops). */

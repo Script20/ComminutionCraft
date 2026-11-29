@@ -1,6 +1,8 @@
 package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.block.StoneSet;
+import com.script.comminutioncraft.common.block.WoodSet;
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
 import com.script.comminutioncraft.common.cable.FluidPipeBlock;
 import com.script.comminutioncraft.common.machine.AcceleratorControllerBlock;
@@ -50,6 +52,7 @@ import com.script.comminutioncraft.common.machine.miner.OreMinerBlock;
 import com.script.comminutioncraft.common.machine.miner.OreMinerTier;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.storage.SoarynChestBlock;
+import com.script.comminutioncraft.common.worldgen.ModTrees;
 import java.util.List;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -59,7 +62,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-6 have tiers 1-6; tier 4-6 blocks, factories, miners, pipes, creative blocks, stone and wood come back with their stages. */
+/** PORT: stages 2-6 have tiers 1-6; tier 4-6 blocks, the rest come back with their stages. */
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ComminutionCraft.MODID);
 
@@ -341,6 +344,15 @@ public final class ModBlocks {
     public static final DeferredBlock<OreMinerBlock> SINGULARITY_ORE_MINER = BLOCKS.registerBlock(
             "singularity_ore_miner", properties -> new OreMinerBlock(properties, OreMinerTier.SINGULARITY), tier2MachineProperties());
     public static final List<DeferredBlock<OreMinerBlock>> ORE_MINERS = List.of(ELECTRIC_ORE_MINER, PLASMA_ORE_MINER, FUSION_ORE_MINER, ANTIMATTER_ORE_MINER, SINGULARITY_ORE_MINER);
+
+    // Decorative stone (marble generates like granite; volcanic basalt crusts underground lava pools)
+    public static final StoneSet MARBLE = new StoneSet(BLOCKS, "marble", MapColor.QUARTZ, 1.5F, 6.0F, SoundType.STONE);
+    public static final StoneSet VOLCANIC_BASALT = new StoneSet(BLOCKS, "volcanic_basalt", MapColor.COLOR_BLACK, 2.0F, 6.0F, SoundType.BASALT);
+    public static final List<StoneSet> STONE_SETS = List.of(MARBLE, VOLCANIC_BASALT);
+
+    // Purpleheart wood (a tall, straight jungle tree; purple heartwood)
+    public static final WoodSet PURPLEHEART = new WoodSet(BLOCKS, "purpleheart", MapColor.COLOR_PURPLE, MapColor.COLOR_GRAY,
+            ModTrees.PURPLEHEART_GROWER);
 
     /** Same feel as a vanilla furnace: needs a pickaxe, glows while burning. */
     private static BlockBehaviour.Properties tier1MachineProperties() {

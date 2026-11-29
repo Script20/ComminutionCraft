@@ -1,6 +1,8 @@
 package com.script.comminutioncraft.client.registry;
 
 import com.script.comminutioncraft.client.ModKeyMappings;
+import com.script.comminutioncraft.client.render.FennecFoxRenderer;
+import com.script.comminutioncraft.client.render.WoodRenderers;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.registry.ModItems;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -9,8 +11,6 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 /**
  * Everything the client registers on the mod event bus: screens, renderers, fluid models, key mappings.
- * <p>PORT: later stages' renderers (4 on), Fennec Fox + wood renderers (stage 7) come back
- * with their stages.
  */
 public final class ClientRegistries {
     private ClientRegistries() {
@@ -28,5 +28,7 @@ public final class ClientRegistries {
         modEventBus.addListener(ModRenderers::registerClientExtensions);
         modEventBus.addListener(ClientRegistries::setup);
         modEventBus.addListener(ModKeyMappings::register);
+        modEventBus.addListener(FennecFoxRenderer::registerLayers);
+        WoodRenderers.register(modEventBus); // purpleheart signs
     }
 }

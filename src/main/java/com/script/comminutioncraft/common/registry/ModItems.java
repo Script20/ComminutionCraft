@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.block.ModBoats;
 import com.script.comminutioncraft.common.item.EnergyBatteryItem;
 import com.script.comminutioncraft.common.item.FactoryKitItem;
 import com.script.comminutioncraft.common.item.WrenchItem;
@@ -15,13 +16,18 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BoatItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SignItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -253,6 +259,32 @@ public final class ModItems {
 
     // Tools
     public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem("wrench", WrenchItem::new, new Item.Properties().stacksTo(1));
+
+    // Purpleheart: the door, signs and boats need their own item classes; every other block gets a plain block item below
+    public static final DeferredItem<DoubleHighBlockItem> PURPLEHEART_DOOR = ITEMS.registerItem("purpleheart_door",
+            properties -> new DoubleHighBlockItem(ModBlocks.PURPLEHEART.door.get(), properties));
+    public static final DeferredItem<SignItem> PURPLEHEART_SIGN = ITEMS.registerItem("purpleheart_sign",
+            properties -> new SignItem(properties, ModBlocks.PURPLEHEART.sign.get(), ModBlocks.PURPLEHEART.wallSign.get()),
+            new Item.Properties().stacksTo(16));
+    public static final DeferredItem<HangingSignItem> PURPLEHEART_HANGING_SIGN = ITEMS.registerItem("purpleheart_hanging_sign",
+            properties -> new HangingSignItem(ModBlocks.PURPLEHEART.hangingSign.get(), ModBlocks.PURPLEHEART.wallHangingSign.get(), properties),
+            new Item.Properties().stacksTo(16));
+    /** Vanilla boats of our Boat.Type (see ModBoats). */
+    public static final DeferredItem<BoatItem> PURPLEHEART_BOAT = ITEMS.registerItem("purpleheart_boat",
+            properties -> new BoatItem(false, ModBoats.PURPLEHEART.getValue(), properties), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<BoatItem> PURPLEHEART_CHEST_BOAT = ITEMS.registerItem("purpleheart_chest_boat",
+            properties -> new BoatItem(true, ModBoats.PURPLEHEART.getValue(), properties), new Item.Properties().stacksTo(1));
+    /** Its texture is drawn whole (26.1: the vanilla fox egg recoloured), so both tint colours are white. */
+    public static final DeferredItem<DeferredSpawnEggItem> FENNEC_FOX_SPAWN_EGG = ITEMS.registerItem("fennec_fox_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.FENNEC_FOX, 0xFFFFFF, 0xFFFFFF, properties));
+
+    // Block items for every decorative stone block and the plain Purpleheart blocks
+    static {
+        ModBlocks.STONE_SETS.forEach(set -> set.all().forEach(ITEMS::registerSimpleBlockItem));
+        ModBlocks.PURPLEHEART.withItems().stream()
+                .filter(block -> block != ModBlocks.PURPLEHEART.door)
+                .forEach(ITEMS::registerSimpleBlockItem);
+    }
 
     private ModItems() {}
 }

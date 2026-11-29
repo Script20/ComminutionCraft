@@ -1,5 +1,6 @@
 package com.script.comminutioncraft.common.data;
 
+import com.script.comminutioncraft.common.block.StoneSet;
 import com.script.comminutioncraft.common.registry.ModBlocks;
 import java.util.List;
 import java.util.Set;
@@ -15,8 +16,6 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Block drops. Machines drop themselves as a plain item (mining forgets FE and settings; the wrench keeps them).
- * <p>PORT: the later stages' blocks (stone and wood sets with their silk-touch / door / leaves tables) come back with
- * their stages.
  */
 public class ModLootTableProvider extends LootTableProvider {
     public ModLootTableProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
@@ -93,11 +92,42 @@ public class ModLootTableProvider extends LootTableProvider {
             dropSelf(ModBlocks.CREATIVE_FLUID_TANK.get());
             dropSelf(ModBlocks.CREATIVE_CHEST.get());
             add(ModBlocks.SOARYN_CHEST.get(), createNameableBlockEntityTable(ModBlocks.SOARYN_CHEST.get()));
+            woodLoot();
+
+            // Natural stone drops its cobbled form (silk touch keeps it); slabs drop 2 when doubled.
+            for (StoneSet set : ModBlocks.STONE_SETS) {
+                var slabs = set.allSlabs();
+                for (var block : set.all()) {
+                    if (block == set.stone) {
+                        add(block.get(), createSingleItemTableWithSilkTouch(block.get(), set.cobbled.get()));
+                    } else if (slabs.contains(block)) {
+                        add(block.get(), createSlabItemTable(block.get()));
+                    } else {
+                        dropSelf(block.get());
+                    }
+                }
+            }
+        }
+
+        /** Purpleheart: like oak (leaves drop saplings and sticks, no apples); wall signs use the sign tables. */
+        private void woodLoot() {
+            var wood = ModBlocks.PURPLEHEART;
+            for (var block : List.of(wood.log, wood.wood, wood.strippedLog, wood.strippedWood, wood.planks, wood.stairs, wood.fence,
+                    wood.fenceGate, wood.trapdoor, wood.pressurePlate, wood.button, wood.sign, wood.hangingSign, wood.sapling)) {
+                dropSelf(block.get());
+            }
+            add(wood.slab.get(), createSlabItemTable(wood.slab.get()));
+            add(wood.door.get(), createDoorTable(wood.door.get()));
+            add(wood.leaves.get(), createLeavesDrops(wood.leaves.get(), wood.sapling.get(), NORMAL_LEAVES_SAPLING_CHANCES));
+            dropPottedContents(wood.pottedSapling.get());
         }
 
         @Override
         protected Iterable<Block> getKnownBlocks() {
-            return ModBlocks.BLOCKS.getEntries().stream().<Block>map(DeferredHolder::get).toList();
+            // wall signs share their sign's loot table, so they have none of their own
+            return ModBlocks.BLOCKS.getEntries().stream().<Block>map(DeferredHolder::get)
+                    .filter(block -> block != ModBlocks.PURPLEHEART.wallSign.get() && block != ModBlocks.PURPLEHEART.wallHangingSign.get())
+                    .toList();
         }
     }
 }
