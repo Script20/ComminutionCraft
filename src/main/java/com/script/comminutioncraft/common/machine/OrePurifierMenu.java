@@ -25,7 +25,10 @@ public class OrePurifierMenu extends ElectricMachineMenu {
                 new SimpleContainer(ElectricMachineBlockEntity.SLOT_COUNT + 1), new SimpleContainerData(OrePurifierBlockEntity.DATA_COUNT));
     }
 
-    // PORT (stage 5): clientAntimatter (the Antimatter Purifier's menu type).
+    public static OrePurifierMenu clientAntimatter(int containerId, Inventory inventory) {
+        return new OrePurifierMenu(ModMenus.ANTIMATTER_PURIFIER.get(), containerId, inventory,
+                new SimpleContainer(ElectricMachineBlockEntity.SLOT_COUNT + 1), new SimpleContainerData(OrePurifierBlockEntity.DATA_COUNT));
+    }
 
     public OrePurifierMenu(int containerId, Inventory inventory, Container container, ContainerData data) {
         this(ModMenus.ORE_PURIFIER.get(), containerId, inventory, container, data);

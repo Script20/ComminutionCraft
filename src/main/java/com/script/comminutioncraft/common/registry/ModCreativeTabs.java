@@ -33,6 +33,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.PLASMA_SMELTER.get());
                         output.accept(ModItems.ORE_WASHER.get());
                         output.accept(ModItems.ORE_PURIFIER.get());
+                        output.accept(ModItems.ANTIMATTER_GRANULATOR.get());
+                        output.accept(ModItems.ANTIMATTER_SMELTER.get());
+                        output.accept(ModItems.FROTH_FLOTATION_CELL.get());
+                        output.accept(ModItems.ANTIMATTER_WASHER.get());
+                        output.accept(ModItems.ANTIMATTER_PURIFIER.get());
                         // Machines
                         output.accept(ModItems.ATMOSPHERIC_WATER_GENERATOR.get());
                         output.accept(ModItems.ELECTROLYSER.get());
@@ -40,11 +45,16 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ELECTRIC_GENERATOR.get());
                         output.accept(ModItems.PLASMA_GENERATOR.get());
                         output.accept(ModItems.MHD_GENERATOR.get());
+                        output.accept(ModItems.ANNIHILATION_GENERATOR.get());
                         // Fusion reactor
                         output.accept(ModItems.REACTOR_CONTROLLER.get());
                         output.accept(ModItems.REACTOR_CASING.get());
                         output.accept(ModItems.REACTOR_GLASS.get());
                         output.accept(ModItems.REACTOR_PORT.get());
+                        // Particle accelerator
+                        output.accept(ModItems.ACCELERATOR_CONTROLLER.get());
+                        output.accept(ModItems.ACCELERATOR_SEGMENT.get());
+                        output.accept(ModItems.ACCELERATOR_PORT.get());
                         // Fuel and parts
                         output.accept(ModItems.CIRCUIT_ASSEMBLER.get());
                         output.accept(ModItems.ISOTOPE_SEPARATOR.get());
@@ -54,12 +64,16 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ENERGY_BATTERY.get());
                         output.accept(ModItems.PLASMA_ENERGY_BATTERY.get());
                         output.accept(ModItems.FUSION_ENERGY_BATTERY.get());
+                        output.accept(ModItems.ANTIMATTER_ENERGY_BATTERY.get());
                         output.accept(ModItems.FLUID_TANK.get());
+                        output.accept(ModItems.CONTAINMENT_CELL.get());
                         // Cables and pipes
                         output.accept(ModItems.ENERGY_CABLE.get());
                         output.accept(ModItems.FUSION_CABLE.get());
+                        output.accept(ModItems.ANTIMATTER_CABLE.get());
                         output.accept(ModItems.FLUID_PIPE.get());
                         output.accept(ModItems.PLASMA_CABLE.get());
+                        output.accept(ModItems.MAGNETIC_CONDUIT.get());
                         // Items
                         output.accept(ModItems.ELECTRONIC_CIRCUIT.get());
                         output.accept(ModItems.PLASMA_CIRCUIT.get());

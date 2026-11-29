@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "tag": "c:storage_blocks/copper"
+    },
+    "M": {
+      "item": "comminutioncraft:magnetic_conduit"
+    },
+    "P": {
+      "item": "comminutioncraft:reactor_plating"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "CMC",
+    "PCP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "comminutioncraft:accelerator_segment"
+  }
+}

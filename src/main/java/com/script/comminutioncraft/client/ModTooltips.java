@@ -5,6 +5,9 @@ import com.script.comminutioncraft.common.cable.FluidPipeBlock;
 import com.script.comminutioncraft.common.item.EnergyBatteryItem;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.item.WrenchMode;
+import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
+import com.script.comminutioncraft.common.machine.ContainmentCellBlock;
+import com.script.comminutioncraft.common.machine.ContainmentCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlock;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
@@ -68,8 +71,8 @@ public final class ModTooltips {
         SimpleFluidContent fluid = stack.get(ModDataComponents.STORED_FLUID.get());
         FluidStack contents = fluid == null ? FluidStack.EMPTY : fluid.copy();
 
-        // PORT: ore miners, factories (7), item pipes (7), creative blocks (7), Soaryn Chest (7), accelerator / horizon
-        // ports (5/6) and the Containment Cell (5) add their lines here.
+        // PORT: ore miners, factories (7), item pipes (7), creative blocks (7), Soaryn Chest (7) and the horizon
+        // port / controller (6) add their lines here.
         if (block instanceof EnergyCableBlock cable) {
             lines.add(gray("tooltip.comminutioncraft.cable_rate", number(cable.getTransferRate())));
         } else if (block instanceof FluidPipeBlock pipe) {
@@ -80,11 +83,19 @@ public final class ModTooltips {
                 lines.add(Component.translatable("tooltip.comminutioncraft.plasma_only").withStyle(ChatFormatting.LIGHT_PURPLE));
             }
         } else if (block instanceof FluidTankBlock) {
-            String capacity = number(FluidTankBlockEntity.CAPACITY.get());
+            boolean cell = block instanceof ContainmentCellBlock;
+            String capacity = number(cell ? ContainmentCellBlockEntity.CAPACITY.get()
+                    : FluidTankBlockEntity.CAPACITY.get());
+            if (cell) {
+                lines.add(Component.translatable("tooltip.comminutioncraft.antimatter_only").withStyle(ChatFormatting.WHITE));
+            }
             lines.add(contents.isEmpty()
                     ? gray("tooltip.comminutioncraft.tank_amount", "0", capacity)
                     : gray("tooltip.comminutioncraft.tank_amount_fluid", contents.getHoverName(), number(contents.getAmount()), capacity));
             contents = FluidStack.EMPTY;  // shown already
+        } else if (block instanceof AcceleratorPortBlock) {
+            lines.add(gray("tooltip.comminutioncraft.accelerator_port"));
+            lines.add(Component.translatable("tooltip.comminutioncraft.accelerator_port.switch").withStyle(ChatFormatting.DARK_GRAY));
         }
 
         Integer energy = stack.get(ModDataComponents.STORED_ENERGY.get());

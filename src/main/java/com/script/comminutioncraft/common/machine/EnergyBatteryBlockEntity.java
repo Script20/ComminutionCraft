@@ -53,8 +53,9 @@ public class EnergyBatteryBlockEntity extends BlockEntity implements TickingMach
     public static final ConfigInt PLASMA_TRANSFER_RATE = MachineConfig.PLASMA_ENERGY_BATTERY_TRANSFER_RATE;
     public static final ConfigInt FUSION_CAPACITY = MachineConfig.FUSION_ENERGY_BATTERY_CAPACITY;
     public static final ConfigInt FUSION_TRANSFER_RATE = MachineConfig.FUSION_ENERGY_BATTERY_TRANSFER_RATE;
-    // PORT (stages 5-6): the Antimatter / Singularity batteries are factories here too
-    // (EnergyBatteryBlockEntity::antimatter / ::singularity with their own block entity + menu types).
+    public static final ConfigInt ANTIMATTER_CAPACITY = MachineConfig.ANTIMATTER_ENERGY_BATTERY_CAPACITY;
+    public static final ConfigInt ANTIMATTER_TRANSFER_RATE = MachineConfig.ANTIMATTER_ENERGY_BATTERY_TRANSFER_RATE;
+    // PORT (stage 6): the Singularity battery is a factory here too (::singularity with its own block entity + menu types).
     /** Charge cells on the front texture (blockstate {@code charge} 0..CELLS). */
     public static final int CELLS = 6;
 
@@ -144,6 +145,12 @@ public class EnergyBatteryBlockEntity extends BlockEntity implements TickingMach
     public static EnergyBatteryBlockEntity fusion(BlockPos pos, BlockState state) {
         return new EnergyBatteryBlockEntity(ModBlockEntities.FUSION_ENERGY_BATTERY.get(), ModMenus.FUSION_ENERGY_BATTERY.get(),
                 pos, state, FUSION_CAPACITY.get(), FUSION_TRANSFER_RATE.get());
+    }
+
+    /** Tier 5 Antimatter Energy Battery. */
+    public static EnergyBatteryBlockEntity antimatter(BlockPos pos, BlockState state) {
+        return new EnergyBatteryBlockEntity(ModBlockEntities.ANTIMATTER_ENERGY_BATTERY.get(), ModMenus.ANTIMATTER_ENERGY_BATTERY.get(),
+                pos, state, ANTIMATTER_CAPACITY.get(), ANTIMATTER_TRANSFER_RATE.get());
     }
 
     private EnergyBatteryBlockEntity(BlockEntityType<?> type, MenuType<EnergyBatteryMenu> menuType, BlockPos pos,

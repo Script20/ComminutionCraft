@@ -7,12 +7,15 @@ import com.script.comminutioncraft.client.gui.ElectricGeneratorScreen;
 import com.script.comminutioncraft.client.gui.ElectricMachineScreen;
 import com.script.comminutioncraft.client.gui.EnergyBatteryScreen;
 import com.script.comminutioncraft.client.gui.FluidMachineScreen;
+import com.script.comminutioncraft.client.gui.FrothFlotationCellScreen;
 import com.script.comminutioncraft.client.gui.FusionReactorScreen;
 import com.script.comminutioncraft.client.gui.OrePurifierScreen;
 import com.script.comminutioncraft.client.gui.OreWasherScreen;
+import com.script.comminutioncraft.client.gui.ParticleAcceleratorScreen;
 import com.script.comminutioncraft.client.gui.PelletPressScreen;
 import com.script.comminutioncraft.client.gui.PlasmaMachineScreen;
 import com.script.comminutioncraft.common.machine.ElectricMachineMenu;
+import com.script.comminutioncraft.common.machine.FrothFlotationCellMenu;
 import com.script.comminutioncraft.common.machine.OrePurifierMenu;
 import com.script.comminutioncraft.common.machine.OreWasherMenu;
 import com.script.comminutioncraft.common.machine.PelletPressMenu;
@@ -22,7 +25,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 /**
  * Which screen opens for each menu, by tier. Machines whose menu type is declared as {@code ElectricMachineMenu} but
  * holds a subclass (washer, purifier...) cast it for their own screen.
- * <p>PORT: tiers 5-6, the creative blocks, item pipes, ore miners and factories come back with their stages.
+ * <p>PORT: tier 6, the creative blocks, item pipes, ore miners and factories come back with their stages.
  */
 public final class ModScreens {
     private ModScreens() {
@@ -60,5 +63,18 @@ public final class ModScreens {
         event.<ElectricMachineMenu, OrePurifierScreen>register(ModMenus.ORE_PURIFIER.get(),
                 (menu, inventory, title) -> new OrePurifierScreen((OrePurifierMenu) menu, inventory, title));
         event.register(ModMenus.FUSION_ENERGY_BATTERY.get(), EnergyBatteryScreen::fusion);
+
+        // Tier 5 - Antimatter
+        event.register(ModMenus.PARTICLE_ACCELERATOR.get(), ParticleAcceleratorScreen::new);
+        event.register(ModMenus.ANNIHILATION_GENERATOR.get(), FluidMachineScreen::annihilationGenerator);
+        event.register(ModMenus.ANTIMATTER_GRANULATOR.get(), ElectricMachineScreen::antimatterGranulator);
+        event.register(ModMenus.ANTIMATTER_SMELTER.get(), ElectricMachineScreen::antimatterSmelter);
+        event.<ElectricMachineMenu, FrothFlotationCellScreen>register(ModMenus.FROTH_FLOTATION_CELL.get(),
+                (menu, inventory, title) -> new FrothFlotationCellScreen((FrothFlotationCellMenu) menu, inventory, title));
+        event.<ElectricMachineMenu, OreWasherScreen>register(ModMenus.ANTIMATTER_WASHER.get(),
+                (menu, inventory, title) -> OreWasherScreen.antimatter((OreWasherMenu) menu, inventory, title));
+        event.<ElectricMachineMenu, OrePurifierScreen>register(ModMenus.ANTIMATTER_PURIFIER.get(),
+                (menu, inventory, title) -> OrePurifierScreen.antimatter((OrePurifierMenu) menu, inventory, title));
+        event.register(ModMenus.ANTIMATTER_ENERGY_BATTERY.get(), EnergyBatteryScreen::antimatter);
     }
 }

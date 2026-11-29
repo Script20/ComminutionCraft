@@ -2,6 +2,7 @@ package com.script.comminutioncraft.common.item;
 
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
+import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
 import com.script.comminutioncraft.common.machine.control.ControllableMachine;
 import com.script.comminutioncraft.common.machine.control.RelativeSide;
 import com.script.comminutioncraft.common.machine.control.SideMode;
@@ -133,7 +134,19 @@ public class WrenchItem extends Item {
         if (!(level.getBlockEntity(pos) instanceof ControllableMachine machine)) {
             return InteractionResult.PASS;
         }
-        // PORT (stages 5/6): an Accelerator / Horizon Port is Input or Output as a whole; the wrench switches it here.
+        if (level.getBlockState(pos).getBlock() instanceof AcceleratorPortBlock) {
+            // An Accelerator Port is Input or Output as a whole: the wrench switches it.
+            // PORT (stage 6): a Horizon Port is one too (its own message, "horizon_port").
+            if (!level.isClientSide()) {
+                boolean output = AcceleratorPortBlock.toggle(level, pos);
+                if (context.getPlayer() != null) {
+                    context.getPlayer().displayClientMessage(Component.translatable(
+                            "message.comminutioncraft.wrench.port" + (output ? "_output" : "_input")), true);
+                }
+                level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.4F, 1.2F);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (!level.isClientSide()) {
             RelativeSide side = RelativeSide.of(machine.getFacing(), context.getClickedFace());
             SideMode mode = machine.getControls().cycleSide(side);

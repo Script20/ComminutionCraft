@@ -3,6 +3,7 @@ package com.script.comminutioncraft.common.registry;
 import com.mojang.serialization.MapCodec;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
+import com.script.comminutioncraft.common.recipe.FlotationRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
 import com.script.comminutioncraft.common.recipe.PressingRecipe;
 import com.script.comminutioncraft.common.recipe.PurifyingRecipe;
@@ -19,7 +20,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * PORT: stages 2-4 have granulating, assembling, washing, pressing, purifying and the tag smelting/blasting results;
+ * PORT: stages 2-5 have granulating, assembling, washing, pressing, purifying, flotation and the tag smelting/blasting results;
  * flotation (5), singularity processing (6), drill bit + tool upgrade (7) come back with their stages.
  */
 public final class ModRecipes {
@@ -62,6 +63,13 @@ public final class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PurifyingRecipe>> PURIFYING_SERIALIZER =
             RECIPE_SERIALIZERS.register("purifying", () -> serializer(PurifyingRecipe.CODEC, PurifyingRecipe.STREAM_CODEC));
+
+    /** "comminutioncraft:flotation" — Froth Flotation Cell (tier 5, the 4x step). */
+    public static final DeferredHolder<RecipeType<?>, RecipeType<FlotationRecipe>> FLOTATION_TYPE =
+            RECIPE_TYPES.register("flotation", () -> RecipeType.simple(ComminutionCraft.id("flotation")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<FlotationRecipe>> FLOTATION_SERIALIZER =
+            RECIPE_SERIALIZERS.register("flotation", () -> serializer(FlotationRecipe.CODEC, FlotationRecipe.STREAM_CODEC));
 
     /** Smelting / blasting whose result is an item tag, for other mods' metals (see TagResult). */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<TagSmeltingRecipe>> TAG_SMELTING_SERIALIZER =

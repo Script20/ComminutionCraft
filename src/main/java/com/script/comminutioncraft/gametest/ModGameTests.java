@@ -11,7 +11,13 @@ import com.script.comminutioncraft.common.data.ProcessedMetal;
 import com.script.comminutioncraft.common.energy.MachineEnergyStorage;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.item.WrenchMode;
+import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
+import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.AntimatterPurifierBlockEntity;
+import com.script.comminutioncraft.common.machine.AntimatterWasherBlockEntity;
 import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.CircuitAssemblerBlockEntity;
+import com.script.comminutioncraft.common.machine.ContainmentCellBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlockEntity;
@@ -19,6 +25,7 @@ import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FuelMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.FusionReactorBlockEntity;
 import com.script.comminutioncraft.common.machine.IsotopeSeparatorBlockEntity;
@@ -26,6 +33,7 @@ import com.script.comminutioncraft.common.machine.MachineBlock;
 import com.script.comminutioncraft.common.machine.MhdGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.OrePurifierBlockEntity;
 import com.script.comminutioncraft.common.machine.OreWasherBlockEntity;
+import com.script.comminutioncraft.common.machine.ParticleAcceleratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PelletPressBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineBlockEntity;
@@ -93,7 +101,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * below the structure, so the floor is y = 1 here and every 26.1 position is one higher.)
  * <p>1.21.1 finds tests by annotation ({@code @GameTestHolder}); 26.1 registers them as TEST_FUNCTIONS.
  * <p>PORT: the tests of later stages come back with them (from {@code port/java/.../gametest/ModGameTests.java});
- * here are tiers 1-4, cables, the wrench, side config, redstone, the battery and upgrades on an electric machine.
+ * here are tiers 1-5, cables, the wrench, side config, redstone, the battery and upgrades on an electric machine.
  */
 @GameTestHolder(ComminutionCraft.MODID)
 @PrefixGameTestTemplate(false)
@@ -932,8 +940,7 @@ public final class ModGameTests {
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void waterBucketFillsOreWasher(GameTestHelper helper) {
-        // PORT (stage 5): 26.1 checks the Antimatter Washer here too.
-        for (var block : List.of(ModBlocks.ORE_WASHER.get())) {
+        for (var block : List.of(ModBlocks.ORE_WASHER.get(), ModBlocks.ANTIMATTER_WASHER.get())) {
             BlockPos pos = block == ModBlocks.ORE_WASHER.get() ? new BlockPos(1, 2, 2) : new BlockPos(3, 2, 2);
             helper.setBlock(pos, block);
             ServerPlayer player = serverPlayer(helper);
@@ -1135,7 +1142,251 @@ public final class ModGameTests {
         });
     }
 
+    /** A Containment Cell takes antimatter and nothing else; a Fluid Tank refuses antimatter. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void containmentCellHoldsOnlyAntimatter(GameTestHelper helper) {
+        BlockPos cellPos = new BlockPos(1, 2, 2);
+        BlockPos tankPos = new BlockPos(3, 2, 2);
+        helper.setBlock(cellPos, ModBlocks.CONTAINMENT_CELL.get());
+        helper.setBlock(tankPos, ModBlocks.FLUID_TANK.get());
+        var cell = be(helper, cellPos, ContainmentCellBlockEntity.class).getTank();
+        var tank = be(helper, tankPos, FluidTankBlockEntity.class).getTank();
+        IFluidHandler.FluidAction execute = IFluidHandler.FluidAction.EXECUTE;
+        int water = cell.fill(new FluidStack(Fluids.WATER, 1_000), execute);
+        int contained = cell.fill(new FluidStack(ModFluids.ANTIMATTER.get(), 1_000), execute);
+        int tanked = tank.fill(new FluidStack(ModFluids.ANTIMATTER.get(), 1_000), execute);
+        helper.assertTrue(water == 0, "The Containment Cell took " + water + " mB of water");
+        helper.assertTrue(contained == 1_000 && cell.getAmount() == 1_000, "The Containment Cell should hold 1,000 mB of antimatter, took " + contained);
+        helper.assertTrue(tanked == 0 && tank.getAmount() == 0, "The Fluid Tank took " + tanked + " mB of antimatter");
+        helper.assertTrue(cell.getCapacity() == ContainmentCellBlockEntity.CAPACITY.get(),
+                "The Containment Cell should be its configured size");
+        helper.succeed();
+    }
+
+    /** Magnetic Conduit -> Containment Cell carries antimatter only, never joins a Fluid Pipe, and the pipe refuses antimatter. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void magneticConduitCarriesOnlyAntimatter(GameTestHelper helper) {
+        BlockPos pipe = new BlockPos(1, 2, 2);
+        BlockPos conduit = new BlockPos(2, 2, 2);
+        BlockPos cellPos = new BlockPos(3, 2, 2);
+        helper.setBlock(cellPos, ModBlocks.CONTAINMENT_CELL.get());
+        placeConduit(helper, pipe, ModBlocks.FLUID_PIPE.get());
+        placeConduit(helper, conduit, ModBlocks.MAGNETIC_CONDUIT.get());
+        assertConnection(helper, conduit, Direction.EAST, CableConnection.MACHINE);
+        assertConnection(helper, conduit, Direction.WEST, CableConnection.NONE);
+
+        var conduitHandler = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(conduit), Direction.UP);
+        var pipeHandler = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pipe), Direction.UP);
+        helper.assertTrue(conduitHandler != null && pipeHandler != null, "The conduit or pipe has no fluid capability");
+        IFluidHandler.FluidAction execute = IFluidHandler.FluidAction.EXECUTE;
+        int water = conduitHandler.fill(new FluidStack(Fluids.WATER, 500), execute);
+        int carried = conduitHandler.fill(new FluidStack(ModFluids.ANTIMATTER.get(), 500), execute);
+        int piped = pipeHandler.fill(new FluidStack(ModFluids.ANTIMATTER.get(), 500), execute);
+        var cell = be(helper, cellPos, ContainmentCellBlockEntity.class).getTank();
+        helper.assertTrue(water == 0, "The Magnetic Conduit carried " + water + " mB of water");
+        helper.assertTrue(carried == 500 && cell.getAmount() == 500, "Expected 500 mB of antimatter in the cell, carried " + carried);
+        helper.assertTrue(piped == 0, "The Fluid Pipe carried " + piped + " mB of antimatter");
+        helper.succeed();
+    }
+
+    /**
+     * A 5x5 ring forms; a missing corner unforms it; an extra segment touching the inside of the ring keeps it unformed;
+     * taking that away forms it again.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void acceleratorRingFormsAndUnforms(GameTestHelper helper) {
+        ParticleAcceleratorBlockEntity accelerator = buildAccelerator(helper);
+        BlockPos corner = new BlockPos(0, 2, 0);
+        BlockPos inside = new BlockPos(1, 2, 1);
+        int wait = ParticleAcceleratorBlockEntity.FORM_CHECK_INTERVAL + 2;
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(accelerator.isFormed() && accelerator.getRingSide() == 5,
+                    "The 5x5 ring didn't form (side " + accelerator.getRingSide() + ")");
+            helper.setBlock(corner, Blocks.AIR);
+            helper.runAfterDelay(wait, () -> {
+                helper.assertTrue(!accelerator.isFormed(), "The ring stayed formed with a corner missing");
+                helper.setBlock(corner, ModBlocks.ACCELERATOR_SEGMENT.get());
+                helper.setBlock(inside, ModBlocks.ACCELERATOR_SEGMENT.get());
+                helper.runAfterDelay(wait, () -> {
+                    helper.assertTrue(!accelerator.isFormed(), "A segment touching the inside of the ring should break it");
+                    helper.setBlock(inside, Blocks.AIR);
+                    helper.runAfterDelay(wait, () -> {
+                        helper.assertTrue(accelerator.isFormed(), "The ring should form again");
+                        helper.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    /**
+     * A 5x5 ring with an Input port on the west side and an Output port opposite it, on the east side, with a Containment Cell under it:
+     * it makes antimatter, the Output port pushes it into the cell, the Input port gives none, and the ring glows.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void acceleratorMakesAntimatter(GameTestHelper helper) {
+        ParticleAcceleratorBlockEntity accelerator = buildAccelerator(helper);
+        BlockPos port = new BlockPos(0, 2, 2);
+        BlockPos outputPort = new BlockPos(4, 2, 2);
+        helper.setBlock(outputPort, ModBlocks.ACCELERATOR_PORT.get().defaultBlockState().setValue(AcceleratorPortBlock.OUTPUT, true));
+        helper.setBlock(outputPort.below(), ModBlocks.CONTAINMENT_CELL.get());
+        helper.setBlock(port.below(), ModBlocks.CONTAINMENT_CELL.get());
+        // PORT (stage 7): 26.1 feeds it from a Creative Energy Battery and a Creative Fluid Tank (hydrogen) next to the port.
+        accelerator.getEnergy().set(ParticleAcceleratorBlockEntity.ENERGY_CAPACITY.get());
+        accelerator.getHydrogen().fill(ModFluids.HYDROGEN.get(), 1_000);
+        var cell = be(helper, outputPort.below(), ContainmentCellBlockEntity.class).getTank();
+        var inputSide = be(helper, port.below(), ContainmentCellBlockEntity.class).getTank();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(cell.getAmount() >= 2 && ModFluids.isAntimatter(cell.getStack()),
+                    "Expected antimatter in the cell, has " + cell.getStack() + " (accelerator: " + accelerator.getStatus() + ")");
+            helper.assertTrue(inputSide.getAmount() == 0, "The Input port shouldn't give antimatter");
+            helper.assertTrue(helper.getBlockState(new BlockPos(1, 2, 0)).getValue(MachineBlock.LIT), "The ring should glow while running");
+        });
+    }
+
+    /** The wrench in Configure mode switches an Accelerator Port between Input and Output (and back). */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void wrenchSwitchesAcceleratorPort(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.ACCELERATOR_PORT.get());
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        ItemStack wrench = new ItemStack(ModItems.WRENCH.get());
+        wrench.set(ModDataComponents.WRENCH_MODE.get(), WrenchMode.CONFIGURE);
+        helper.assertTrue(!helper.getBlockState(pos).getValue(AcceleratorPortBlock.OUTPUT), "A new port should be Input");
+        useWrench(helper, player, wrench, pos, new Vec3(0, 0.5, 0), Direction.UP);
+        helper.assertTrue(helper.getBlockState(pos).getValue(AcceleratorPortBlock.OUTPUT), "One Configure click should make it Output");
+        useWrench(helper, player, wrench, pos, new Vec3(0.5, 0, 0), Direction.EAST);
+        helper.assertTrue(!helper.getBlockState(pos).getValue(AcceleratorPortBlock.OUTPUT), "A second click should make it Input again");
+        helper.succeed();
+    }
+
+    /**
+     * 2 mB of antimatter in an Annihilation Generator become 2 x 2,000,000 FE, all pushed into an Antimatter Energy
+     * Battery next to it (far more than a 16-bit GUI slot could show, so this also covers the split rate).
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void annihilationGeneratorChargesBattery(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.ANNIHILATION_GENERATOR.get());
+        helper.setBlock(pos.east(), ModBlocks.ANTIMATTER_ENERGY_BATTERY.get());
+        var generator = be(helper, pos, AnnihilationGeneratorBlockEntity.class);
+        EnergyBatteryBlockEntity battery = be(helper, pos.east(), EnergyBatteryBlockEntity.class);
+        generator.getAntimatter().fill(ModFluids.ANTIMATTER.get(), 2);
+        int expected = 2 * AnnihilationGeneratorBlockEntity.ENERGY_PER_MB.get();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(generator.getAntimatter().getAmount() == 0, "The generator should have burned both mB");
+            helper.assertTrue(battery.getEnergy() == expected, "Expected " + expected + " FE in the battery, has " + battery.getEnergy());
+        });
+    }
+
+    /**
+     * A Fusion Circuit + 10 mB antimatter -> Antimatter Circuit in the Circuit Assembler. With 15 mB and two Fusion
+     * Circuits, it makes one and waits (5 mB isn't enough for the second); an Electronic Circuit still needs no antimatter.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void assemblerMakesAntimatterCircuit(GameTestHelper helper) {
+        PlasmaMachineBlockEntity assembler = placeAssembler(helper, new BlockPos(1, 2, 2), new ItemStack(ModItems.FUSION_CIRCUIT.get(), 2));
+        var antimatter = ((CircuitAssemblerBlockEntity) assembler).getAntimatter();
+        antimatter.fill(ModFluids.ANTIMATTER.get(), 15);
+        PlasmaMachineBlockEntity plain = placeAssembler(helper, new BlockPos(3, 2, 2), new ItemStack(ModItems.ELECTRONIC_CIRCUIT.get()));
+        int time = CircuitAssemblerBlockEntity.PROCESS_TIME.get();
+        helper.runAfterDelay(time * 2 + 20, () -> {
+            ItemStack output = assembler.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(output.is(ModItems.ANTIMATTER_CIRCUIT.get()) && output.getCount() == 1,
+                    "Expected exactly one Antimatter Circuit, got " + output);
+            helper.assertTrue(antimatter.getAmount() == 5, "Expected 5 mB antimatter left, has " + antimatter.getAmount());
+            helper.assertTrue(plain.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT).is(ModItems.PLASMA_CIRCUIT.get()),
+                    "The Electronic Circuit should still become a Plasma Circuit without antimatter");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * 3 raw iron, but water and oxygen for only two operations: the Froth Flotation Cell makes 2 x 4 Iron Concentrate,
+     * uses all the fluid, and waits with the third raw iron still in its input.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void flotationCellMakesConcentrate(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.FROTH_FLOTATION_CELL.get());
+        var cell = be(helper, pos, FrothFlotationCellBlockEntity.class);
+        ((MachineEnergyStorage) cell.getEnergyHandler()).set(MachineConfig.ANTIMATTER_MACHINES_ENERGY_CAPACITY.get());
+        int water = FrothFlotationCellBlockEntity.WATER_PER_OPERATION.get();
+        int oxygen = FrothFlotationCellBlockEntity.OXYGEN_PER_OPERATION.get();
+        cell.getWater().fill(Fluids.WATER, water * 2);
+        cell.getOxygen().fill(ModFluids.OXYGEN.get(), oxygen * 2);
+        cell.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON, 3));
+        int time = FrothFlotationCellBlockEntity.PROCESS_TIME.get();
+        helper.runAfterDelay(time * 3 + 20, () -> {
+            ItemStack output = cell.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(output.is(ModItems.CONCENTRATE_IRON.get()) && output.getCount() == 8, "Expected 8 Iron Concentrate, got " + output);
+            helper.assertTrue(cell.getWater().getAmount() == 0 && cell.getOxygen().getAmount() == 0, "The fluids for two operations should be used up");
+            helper.assertTrue(cell.getItem(ElectricMachineBlockEntity.SLOT_INPUT).getCount() == 1, "The third raw iron should still be waiting");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The tier-5 suite, one step each: the Antimatter Washer turns 2 Iron Concentrate into 2 Washed Iron (125 mB water
+     * each), the Purifier 2 Washed into 2 Purified (25 mB oxygen each), the Granulator 1 raw iron into 2 granulated and
+     * the Smelter granulated iron into an ingot.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void antimatterSuiteRunsTheChain(GameTestHelper helper) {
+        int fe = MachineConfig.ANTIMATTER_MACHINES_ENERGY_CAPACITY.get();
+        BlockPos washerPos = new BlockPos(0, 2, 0);
+        BlockPos purifierPos = new BlockPos(4, 2, 0);
+        BlockPos granulatorPos = new BlockPos(0, 2, 4);
+        BlockPos smelterPos = new BlockPos(4, 2, 4);
+        helper.setBlock(washerPos, ModBlocks.ANTIMATTER_WASHER.get());
+        helper.setBlock(purifierPos, ModBlocks.ANTIMATTER_PURIFIER.get());
+        helper.setBlock(granulatorPos, ModBlocks.ANTIMATTER_GRANULATOR.get());
+        helper.setBlock(smelterPos, ModBlocks.ANTIMATTER_SMELTER.get());
+        var washer = be(helper, washerPos, AntimatterWasherBlockEntity.class);
+        var purifier = be(helper, purifierPos, AntimatterPurifierBlockEntity.class);
+        ElectricMachineBlockEntity granulator = be(helper, granulatorPos, ElectricMachineBlockEntity.class);
+        ElectricMachineBlockEntity smelter = be(helper, smelterPos, ElectricMachineBlockEntity.class);
+        for (ElectricMachineBlockEntity machine : List.of(washer, purifier, granulator, smelter)) {
+            ((MachineEnergyStorage) machine.getEnergyHandler()).set(fe);
+        }
+        washer.getWater().fill(Fluids.WATER, 300);
+        purifier.getOxygen().fill(ModFluids.OXYGEN.get(), 60);
+        washer.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(ModItems.CONCENTRATE_IRON.get(), 2));
+        purifier.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(ModItems.WASHED_IRON.get(), 2));
+        granulator.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON));
+        smelter.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(ModItems.GRANULATED_IRON.get()));
+        helper.succeedWhen(() -> {
+            ItemStack washed = washer.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(washed.is(ModItems.WASHED_IRON.get()) && washed.getCount() == 2, "Washer: expected 2 Washed Iron, got " + washed);
+            helper.assertTrue(washer.getWater().getAmount() == 50, "Washer: expected 50 mB water left, has " + washer.getWater().getAmount());
+            ItemStack purified = purifier.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(purified.is(ModItems.PURIFIED_IRON.get()) && purified.getCount() == 2, "Purifier: expected 2 Purified Iron, got " + purified);
+            helper.assertTrue(purifier.getOxygen().getAmount() == 10, "Purifier: expected 10 mB oxygen left, has " + purifier.getOxygen().getAmount());
+            ItemStack granulated = granulator.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+            helper.assertTrue(granulated.is(ModItems.GRANULATED_IRON.get()) && granulated.getCount() == 2, "Granulator: expected 2 granulated iron, got " + granulated);
+            helper.assertTrue(smelter.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT).is(Items.IRON_INGOT), "Smelter: no iron ingot yet");
+        });
+    }
+
     // ---- Helpers ----
+
+    /**
+     * Builds a 5x5 Particle Accelerator ring at x 0-4, y 2, z 0-4: segments, the controller in the middle of the south
+     * side (facing south) and an Input port in the middle of the west side.
+     */
+    private static ParticleAcceleratorBlockEntity buildAccelerator(GameTestHelper helper) {
+        for (int x = 0; x < 5; x++) {
+            for (int z = 0; z < 5; z++) {
+                if (x == 0 || x == 4 || z == 0 || z == 4) {
+                    helper.setBlock(new BlockPos(x, 2, z), ModBlocks.ACCELERATOR_SEGMENT.get());
+                }
+            }
+        }
+        BlockPos controller = new BlockPos(2, 2, 4);
+        helper.setBlock(controller, ModBlocks.ACCELERATOR_CONTROLLER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.SOUTH));
+        helper.setBlock(new BlockPos(0, 2, 2), ModBlocks.ACCELERATOR_PORT.get());
+        return be(helper, controller, ParticleAcceleratorBlockEntity.class);
+    }
 
     /**
      * Builds a 3x3x3 Fusion Reactor at x 1-3, y 1-3, z 1-3 (it replaces part of the floor): casing frame, glass in

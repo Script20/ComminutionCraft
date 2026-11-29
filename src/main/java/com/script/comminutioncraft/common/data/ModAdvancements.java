@@ -27,7 +27,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
  * one tree per tier for the ore processing progression; a Special Parts tree (circuits, Reactor Plating, Fusion Fuel
  * Pellet, Singularity Shard). Most are "have the item"; the machine moments use MachineEventTrigger. Titles
  * and descriptions are lang keys ({@link #LANG}, written by ModLanguageProvider).
- * <p>PORT: the tier 5-6 trees, the rest of Special Parts and their machine-event ones (stages 5-6)
+ * <p>PORT: the tier 6 tree, the rest of Special Parts and its machine-event ones (stage 6)
  * come back with their stages (from {@code port/java/.../common/data/ModAdvancements.java}).
  */
 public class ModAdvancements implements AdvancementProvider.AdvancementGenerator {
@@ -89,13 +89,30 @@ public class ModAdvancements implements AdvancementProvider.AdvancementGenerator
         event(purifier, "bonus_round", ModItems.PURIFIED_IRON.get(), AdvancementType.TASK, false,
                 "Bonus Round", "Get a by-product from an Ore Purifier", MachineEventTrigger.PURIFIER_BYPRODUCT);
 
-        // PORT (stages 5-6): the Antimatter and Singularity trees.
+        // Tier 5 - Antimatter
+        AdvancementHolder accelerator = event(root, "ring_of_power", ModItems.ACCELERATOR_CONTROLLER.get(), AdvancementType.GOAL, false,
+                "Ring of Power", "Make antimatter in a Particle Accelerator", MachineEventTrigger.ANTIMATTER_MADE);
+        AdvancementHolder cell = item(accelerator, "containment_cell", ModItems.CONTAINMENT_CELL.get(), "Handle With Care", "Build a Containment Cell");
+        item(cell, "annihilation_generator", ModItems.ANNIHILATION_GENERATOR.get(), "E = mc²", "Build an Annihilation Generator");
+        AdvancementHolder flotation = any(accelerator, "fourfold", ModItems.CONCENTRATE_IRON.get(), AdvancementType.GOAL,
+                "Fourfold", "Float raw ore into four concentrate", ProcessedMetal::concentrate);
+        Advancement.Builder.advancement().parent(flotation)
+                .display(ModItems.ANTIMATTER_GRANULATOR.get(), title("full_suite", "Full Suite"),
+                        description("full_suite", "Build all four antimatter machines"), null, AdvancementType.TASK, true, true, false)
+                .addCriterion("granulator", has(ModItems.ANTIMATTER_GRANULATOR.get()))
+                .addCriterion("smelter", has(ModItems.ANTIMATTER_SMELTER.get()))
+                .addCriterion("washer", has(ModItems.ANTIMATTER_WASHER.get()))
+                .addCriterion("purifier", has(ModItems.ANTIMATTER_PURIFIER.get()))
+                .save(out, id("full_suite"));
+
+        // PORT (stage 6): the Singularity tree.
 
         // Special parts
         AdvancementHolder electronic = item(root, "electronic_circuit", ModItems.ELECTRONIC_CIRCUIT.get(), "Circuitry", "Craft an Electronic Circuit");
         AdvancementHolder plasma = item(electronic, "plasma_circuit", ModItems.PLASMA_CIRCUIT.get(), "Plasma-Forged", "Assemble a Plasma Circuit");
-        item(plasma, "fusion_circuit", ModItems.FUSION_CIRCUIT.get(), "Fused", "Assemble a Fusion Circuit");
-        // PORT (stages 5-6): antimatter -> singularity circuits and the shard (after the Fusion Circuit).
+        AdvancementHolder fusion = item(plasma, "fusion_circuit", ModItems.FUSION_CIRCUIT.get(), "Fused", "Assemble a Fusion Circuit");
+        item(fusion, "antimatter_circuit", ModItems.ANTIMATTER_CIRCUIT.get(), "Anti-Matters", "Assemble an Antimatter Circuit");
+        // PORT (stage 6): the Singularity Circuit and the shard (after the Antimatter Circuit).
         AdvancementHolder plating = item(plasma, "reactor_plating", ModItems.REACTOR_PLATING.get(), "Plated", "Forge Reactor Plating");
         item(plating, "fusion_fuel_pellet", ModItems.FUSION_FUEL_PELLET.get(), "Fuel Up", "Press a Fusion Fuel Pellet");
     }

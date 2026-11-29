@@ -59,6 +59,19 @@ public class ModLootTableProvider extends LootTableProvider {
             dropSelf(ModBlocks.REACTOR_CONTROLLER.get());
             dropSelf(ModBlocks.FUSION_CABLE.get());
             dropSelf(ModBlocks.FUSION_ENERGY_BATTERY.get());
+            dropSelf(ModBlocks.CONTAINMENT_CELL.get());
+            dropSelf(ModBlocks.MAGNETIC_CONDUIT.get());
+            dropSelf(ModBlocks.ACCELERATOR_SEGMENT.get());
+            dropSelf(ModBlocks.ACCELERATOR_PORT.get());
+            dropSelf(ModBlocks.ACCELERATOR_CONTROLLER.get());
+            dropSelf(ModBlocks.ANTIMATTER_GRANULATOR.get());
+            dropSelf(ModBlocks.ANTIMATTER_SMELTER.get());
+            dropSelf(ModBlocks.FROTH_FLOTATION_CELL.get());
+            dropSelf(ModBlocks.ANTIMATTER_WASHER.get());
+            dropSelf(ModBlocks.ANTIMATTER_PURIFIER.get());
+            dropSelf(ModBlocks.ANNIHILATION_GENERATOR.get());
+            dropSelf(ModBlocks.ANTIMATTER_CABLE.get());
+            dropSelf(ModBlocks.ANTIMATTER_ENERGY_BATTERY.get());
         }
 
         @Override

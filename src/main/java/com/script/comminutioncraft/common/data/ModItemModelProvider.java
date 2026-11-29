@@ -15,7 +15,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /**
  * Plain items (flat, one texture each) and the wrench. Block items' models come from {@link ModBlockStateProvider}.
- * <p>PORT: tools (7), factory kits (7), boats / spawn egg (7) and the Containment Cell item (5) come back with
+ * <p>PORT: tools (7), factory kits (7), boats / spawn egg (7) come back with
  * their stages.
  */
 public class ModItemModelProvider extends ItemModelProvider {
@@ -41,6 +41,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         }
         wrench();
         tankItem("fluid_tank");
+        tankItem("containment_cell");
     }
 
     /**

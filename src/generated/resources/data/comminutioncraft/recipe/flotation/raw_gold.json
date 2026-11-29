@@ -1,0 +1,10 @@
+{
+  "type": "comminutioncraft:flotation",
+  "ingredient": {
+    "tag": "c:raw_materials/gold"
+  },
+  "result": {
+    "count": 4,
+    "id": "comminutioncraft:concentrate_gold"
+  }
+}

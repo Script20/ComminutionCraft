@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "comminutioncraft:antimatter_circuit"
+    },
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "M": {
+      "item": "comminutioncraft:ore_washer"
+    },
+    "P": {
+      "item": "comminutioncraft:reactor_plating"
+    }
+  },
+  "pattern": [
+    "PAP",
+    "DMD",
+    "PAP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:antimatter_washer"
+  }
+}

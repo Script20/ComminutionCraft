@@ -62,8 +62,7 @@ public class FluidMachineMenu extends InventoryMenu implements ControllableMenu 
 
     /** The generators take no upgrades; the converters do (the client only knows the menu type). */
     private static boolean takesUpgrades(MenuType<?> type) {
-        // PORT (stage 5): the Annihilation Generator takes none either.
-        return type != ModMenus.MHD_GENERATOR.get();
+        return type != ModMenus.MHD_GENERATOR.get() && type != ModMenus.ANNIHILATION_GENERATOR.get();
     }
 
     @Override

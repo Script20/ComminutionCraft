@@ -1,18 +1,21 @@
 package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorMenu;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorMenu;
 import com.script.comminutioncraft.common.machine.ElectricMachineMenu;
 import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryMenu;
 import com.script.comminutioncraft.common.machine.FluidMachineMenu;
+import com.script.comminutioncraft.common.machine.FrothFlotationCellMenu;
 import com.script.comminutioncraft.common.machine.FuelMachineMenu;
 import com.script.comminutioncraft.common.machine.FusionReactorMenu;
 import com.script.comminutioncraft.common.machine.IsotopeSeparatorBlockEntity;
 import com.script.comminutioncraft.common.machine.MhdGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.OrePurifierMenu;
 import com.script.comminutioncraft.common.machine.OreWasherMenu;
+import com.script.comminutioncraft.common.machine.ParticleAcceleratorMenu;
 import com.script.comminutioncraft.common.machine.PelletPressMenu;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineMenu;
@@ -23,7 +26,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-4 have tiers 1-4; the rest come back with their stages. */
+/** PORT: stages 2-5 have tiers 1-5; the rest come back with their stages. */
 public final class ModMenus {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ComminutionCraft.MODID);
 
@@ -96,6 +99,32 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<OrePurifierMenu>> ORE_PURIFIER =
             MENUS.register("ore_purifier", () -> new MenuType<>(OrePurifierMenu::client, FeatureFlags.VANILLA_SET));
+
+    // Tier 5
+    public static final DeferredHolder<MenuType<?>, MenuType<ParticleAcceleratorMenu>> PARTICLE_ACCELERATOR =
+            MENUS.register("accelerator_controller", () -> new MenuType<>(ParticleAcceleratorMenu::client, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidMachineMenu>> ANNIHILATION_GENERATOR = MENUS.register("annihilation_generator",
+            () -> new MenuType<>((id, inventory) -> FluidMachineMenu.client(ModMenus.ANNIHILATION_GENERATOR.get(), id, inventory,
+                    AnnihilationGeneratorBlockEntity.TANK_COUNT), FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnergyBatteryMenu>> ANTIMATTER_ENERGY_BATTERY =
+            MENUS.register("antimatter_energy_battery", () -> new MenuType<>(EnergyBatteryMenu::clientAntimatter, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ElectricMachineMenu>> ANTIMATTER_GRANULATOR =
+            MENUS.register("antimatter_granulator", () -> new MenuType<>(ElectricMachineMenu::clientAntimatterGranulator, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ElectricMachineMenu>> ANTIMATTER_SMELTER =
+            MENUS.register("antimatter_smelter", () -> new MenuType<>(ElectricMachineMenu::clientAntimatterSmelter, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<OreWasherMenu>> ANTIMATTER_WASHER =
+            MENUS.register("antimatter_washer", () -> new MenuType<>(OreWasherMenu::clientAntimatter, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<OrePurifierMenu>> ANTIMATTER_PURIFIER =
+            MENUS.register("antimatter_purifier", () -> new MenuType<>(OrePurifierMenu::clientAntimatter, FeatureFlags.VANILLA_SET));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FrothFlotationCellMenu>> FROTH_FLOTATION_CELL =
+            MENUS.register("froth_flotation_cell", () -> new MenuType<>(FrothFlotationCellMenu::client, FeatureFlags.VANILLA_SET));
 
     private ModMenus() {}
 }

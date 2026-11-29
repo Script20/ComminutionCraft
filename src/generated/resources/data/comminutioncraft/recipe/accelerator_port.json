@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "comminutioncraft:fusion_cable"
+    },
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "P": {
+      "item": "comminutioncraft:fluid_pipe"
+    },
+    "S": {
+      "item": "comminutioncraft:accelerator_segment"
+    }
+  },
+  "pattern": [
+    " F ",
+    "PSC",
+    " F "
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:accelerator_port"
+  }
+}

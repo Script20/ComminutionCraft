@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "comminutioncraft:antimatter_circuit"
+    },
+    "B": {
+      "tag": "c:storage_blocks/diamond"
+    },
+    "C": {
+      "item": "comminutioncraft:containment_cell"
+    },
+    "D": {
+      "item": "comminutioncraft:fusion_energy_battery"
+    }
+  },
+  "pattern": [
+    "BAB",
+    "DCD",
+    "BAB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:antimatter_energy_battery"
+  }
+}

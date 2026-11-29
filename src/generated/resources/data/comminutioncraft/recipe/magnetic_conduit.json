@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "P": {
+      "item": "comminutioncraft:fluid_pipe"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PFP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "comminutioncraft:magnetic_conduit"
+  }
+}

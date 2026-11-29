@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "tag": "c:storage_blocks/copper"
+    },
+    "F": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "P": {
+      "item": "comminutioncraft:reactor_plating"
+    },
+    "T": {
+      "item": "comminutioncraft:fluid_tank"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "FTF",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:containment_cell"
+  }
+}

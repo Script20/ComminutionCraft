@@ -2,6 +2,7 @@ package com.script.comminutioncraft.common.data;
 
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
+import com.script.comminutioncraft.common.recipe.FlotationRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
 import com.script.comminutioncraft.common.recipe.PressingRecipe;
 import com.script.comminutioncraft.common.recipe.PurifyingRecipe;
@@ -36,8 +37,7 @@ import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 
 /**
  * Crafting, machine and smelting recipes.
- * <p>PORT: flotation and singularity recipes per metal (stages 5-6), the tier 5-6 machines, the later
- * assembler recipes, factory kits, Soaryn Chest, stone, wood and tools come back with their stages (from
+ * <p>PORT: singularity recipes per metal (stage 6), the tier 6 machines, the Singularity Circuit recipe, factory kits, Soaryn Chest, stone, wood and tools come back with their stages (from
  * {@code port/java/.../common/data/ModRecipeProvider.java}).
  */
 public class ModRecipeProvider extends RecipeProvider {
@@ -75,6 +75,20 @@ public class ModRecipeProvider extends RecipeProvider {
                 new PurifyingRecipe(washed, result, fallback, BYPRODUCT_CHANCE), null);
     }
 
+    /** {@code PAP / DMD / PAP}: plating, Antimatter Circuits, diamonds round the machine it upgrades. */
+    private static void antimatterMachine(RecipeOutput output, Item result, Item base) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result)
+                .pattern("PAP")
+                .pattern("DMD")
+                .pattern("PAP")
+                .define('P', ModItems.REACTOR_PLATING.get())
+                .define('A', ModItems.ANTIMATTER_CIRCUIT.get())
+                .define('D', ProcessedMetal.commonItemTag("gems/diamond"))
+                .define('M', base)
+                .unlockedBy("has_antimatter_circuit", has(ModItems.ANTIMATTER_CIRCUIT.get()))
+                .save(output, key(BuiltInRegistries.ITEM.getKey(result).getPath()));
+    }
+
     @Override
     protected void buildRecipes(RecipeOutput output) {
         for (ProcessedMetal metal : ProcessedMetal.ALL) {
@@ -98,7 +112,17 @@ public class ModRecipeProvider extends RecipeProvider {
                     new WashingRecipe(Ingredient.of(metal.oreTag()), new ItemStack(metal.washed().get(), 3)),
                     null);
             purifying(out, metal);
-            // PORT (stages 5-6): flotation (+ concentrate -> washed) and singularity recipes per metal.
+            // tier 5, the 4x step: raw ore or ore block -> 4 Ore Concentrate (Froth Flotation Cell); 1 concentrate -> 1 washed (Ore Washer)
+            out.accept(key("flotation/raw_" + metal.name()),
+                    new FlotationRecipe(Ingredient.of(metal.rawTag()), new ItemStack(metal.concentrate().get(), 4)),
+                    null);
+            out.withConditions(new NotCondition(new TagEmptyCondition(metal.oreTag()))).accept(key("flotation/ore_" + metal.name()),
+                    new FlotationRecipe(Ingredient.of(metal.oreTag()), new ItemStack(metal.concentrate().get(), 4)),
+                    null);
+            out.accept(key("washing/concentrate_" + metal.name()),
+                    new WashingRecipe(Ingredient.of(metal.concentrate().get()), new ItemStack(metal.washed().get())),
+                    null);
+            // PORT (stage 6): singularity recipes per metal.
             out.accept(key("granulating/washed_" + metal.name()),
                     new GranulatingRecipe(Ingredient.of(metal.washed().get()), new ItemStack(metal.granulated().get()), 2),
                     null);
@@ -357,6 +381,114 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
                 .save(output, key("fusion_energy_battery"));
 
+        // ---- Tier 5 ----
+
+        // a Fusion Circuit + 10 mB antimatter -> Antimatter Circuit
+        output.accept(key("assembling/antimatter_circuit"),
+                new AssemblingRecipe(Ingredient.of(ModItems.FUSION_CIRCUIT.get()), new ItemStack(ModItems.ANTIMATTER_CIRCUIT.get()), 10),
+                null);
+
+        // Containment: copper magnet coils round fusion-tier parts
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CONTAINMENT_CELL.get())
+                .pattern("PCP")
+                .pattern("FTF")
+                .pattern("PCP")
+                .define('P', ModItems.REACTOR_PLATING.get())
+                .define('C', ProcessedMetal.commonItemTag("storage_blocks/copper"))
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .define('T', ModItems.FLUID_TANK.get())
+                .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
+                .save(output, key("containment_cell"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.MAGNETIC_CONDUIT.get(), 8)
+                .pattern("PPP")
+                .pattern("PFP")
+                .pattern("PPP")
+                .define('P', ModItems.FLUID_PIPE.get())
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
+                .save(output, key("magnetic_conduit"));
+
+        // The Particle Accelerator: magnet coils (copper blocks) round a Magnetic Conduit beam tube
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ACCELERATOR_SEGMENT.get(), 8)
+                .pattern("PCP")
+                .pattern("CMC")
+                .pattern("PCP")
+                .define('P', ModItems.REACTOR_PLATING.get())
+                .define('C', ProcessedMetal.commonItemTag("storage_blocks/copper"))
+                .define('M', ModItems.MAGNETIC_CONDUIT.get())
+                .unlockedBy("has_magnetic_conduit", has(ModItems.MAGNETIC_CONDUIT.get()))
+                .save(output, key("accelerator_segment"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ACCELERATOR_PORT.get())
+                .pattern(" F ")
+                .pattern("PSC")
+                .pattern(" F ")
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .define('P', ModItems.FLUID_PIPE.get())
+                .define('S', ModItems.ACCELERATOR_SEGMENT.get())
+                .define('C', ModItems.FUSION_CABLE.get())
+                .unlockedBy("has_accelerator_segment", has(ModItems.ACCELERATOR_SEGMENT.get()))
+                .save(output, key("accelerator_port"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ACCELERATOR_CONTROLLER.get())
+                .pattern("FSF")
+                .pattern("SXS")
+                .pattern("FSF")
+                .define('F', ModItems.FUSION_CIRCUIT.get())
+                .define('S', ModItems.ACCELERATOR_SEGMENT.get())
+                .define('X', ModItems.CONTAINMENT_CELL.get())
+                .unlockedBy("has_accelerator_segment", has(ModItems.ACCELERATOR_SEGMENT.get()))
+                .save(output, key("accelerator_controller"));
+
+        // Power: the Annihilation Generator, Antimatter Cable and Antimatter Energy Battery
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ANNIHILATION_GENERATOR.get())
+                .pattern("PAP")
+                .pattern("CMC")
+                .pattern("PAP")
+                .define('P', ModItems.REACTOR_PLATING.get())
+                .define('A', ModItems.ANTIMATTER_CIRCUIT.get())
+                .define('C', ModItems.CONTAINMENT_CELL.get())
+                .define('M', ModItems.MHD_GENERATOR.get())
+                .unlockedBy("has_antimatter_circuit", has(ModItems.ANTIMATTER_CIRCUIT.get()))
+                .save(output, key("annihilation_generator"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ANTIMATTER_CABLE.get(), 8)
+                .pattern("CCC")
+                .pattern("CAC")
+                .pattern("CCC")
+                .define('C', ModItems.FUSION_CABLE.get())
+                .define('A', ModItems.ANTIMATTER_CIRCUIT.get())
+                .unlockedBy("has_antimatter_circuit", has(ModItems.ANTIMATTER_CIRCUIT.get()))
+                .save(output, key("antimatter_cable"));
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ANTIMATTER_ENERGY_BATTERY.get())
+                .pattern("BAB")
+                .pattern("DCD")
+                .pattern("BAB")
+                .define('D', ModItems.FUSION_ENERGY_BATTERY.get())
+                .define('A', ModItems.ANTIMATTER_CIRCUIT.get())
+                .define('B', ProcessedMetal.commonItemTag("storage_blocks/diamond"))
+                .define('C', ModItems.CONTAINMENT_CELL.get())
+                .unlockedBy("has_antimatter_circuit", has(ModItems.ANTIMATTER_CIRCUIT.get()))
+                .save(output, key("antimatter_energy_battery"));
+
+        // The 4x step and the ore machines: each is its tier-3/4 machine wrapped in reactor plating with Antimatter Circuits
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.FROTH_FLOTATION_CELL.get())
+                .pattern("PAP")
+                .pattern("GWG")
+                .pattern("PAP")
+                .define('P', ModItems.REACTOR_PLATING.get())
+                .define('A', ModItems.ANTIMATTER_CIRCUIT.get())
+                .define('G', ProcessedMetal.commonItemTag("glass_blocks"))
+                .define('W', ModItems.ORE_WASHER.get())
+                .unlockedBy("has_antimatter_circuit", has(ModItems.ANTIMATTER_CIRCUIT.get()))
+                .save(output, key("froth_flotation_cell"));
+        antimatterMachine(output, ModItems.ANTIMATTER_GRANULATOR.get(), ModItems.PLASMA_GRANULATOR.get());
+        antimatterMachine(output, ModItems.ANTIMATTER_SMELTER.get(), ModItems.PLASMA_SMELTER.get());
+        antimatterMachine(output, ModItems.ANTIMATTER_WASHER.get(), ModItems.ORE_WASHER.get());
+        antimatterMachine(output, ModItems.ANTIMATTER_PURIFIER.get(), ModItems.ORE_PURIFIER.get());
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CIRCUIT_ASSEMBLER.get())
                 .pattern("IPI")
                 .pattern("EXE")
@@ -373,7 +505,7 @@ public class ModRecipeProvider extends RecipeProvider {
         output.accept(key("assembling/plasma_circuit"),
                 new AssemblingRecipe(Ingredient.of(ModItems.ELECTRONIC_CIRCUIT.get()), new ItemStack(ModItems.PLASMA_CIRCUIT.get())),
                 null);
-        // PORT (stages 5-6): the assembler's Antimatter / Singularity Circuit recipes.
+        // PORT (stage 6): the assembler's Singularity Circuit recipe.
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ORE_WASHER.get())
                 .pattern("IBI")

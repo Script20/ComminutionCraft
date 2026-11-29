@@ -3,6 +3,7 @@ package com.script.comminutioncraft.common.data;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.CableConnection;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
+import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.MachineBlock;
 import com.script.comminutioncraft.common.registry.ModBlocks;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
  * Block states, block models and the block items' models. Same JSON as 26.1's ModModelProvider made, written with
  * NeoForge's 1.21.1 builders (26.1's client item definitions in {@code assets/.../items} don't exist here: a block item's
  * model is {@code models/item/<id>.json}).
- * <p>PORT: tiers 5-6, multiblocks, factories, miners, pipes, tanks, creative blocks, stone and wood come back with
+ * <p>PORT: tier 6, multiblocks, factories, miners, pipes, tanks, creative blocks, stone and wood come back with
  * their stages (from {@code port/java/.../common/data/ModModelProvider.java}).
  */
 public class ModBlockStateProvider extends BlockStateProvider {
@@ -70,6 +71,47 @@ public class ModBlockStateProvider extends BlockStateProvider {
         furnace(ModBlocks.REACTOR_CONTROLLER.get());
         conduit(ModBlocks.FUSION_CABLE.get());
         energyBattery(ModBlocks.FUSION_ENERGY_BATTERY.get());
+
+        // Tier 5
+        tank(ModBlocks.CONTAINMENT_CELL.get());
+        conduit(ModBlocks.MAGNETIC_CONDUIT.get());
+        litColumn(ModBlocks.ACCELERATOR_SEGMENT.get());
+        acceleratorPort(ModBlocks.ACCELERATOR_PORT.get());
+        furnace(ModBlocks.ACCELERATOR_CONTROLLER.get());
+        furnace(ModBlocks.ANTIMATTER_GRANULATOR.get());
+        furnace(ModBlocks.ANTIMATTER_SMELTER.get());
+        furnace(ModBlocks.FROTH_FLOTATION_CELL.get());
+        furnace(ModBlocks.ANTIMATTER_WASHER.get());
+        furnace(ModBlocks.ANTIMATTER_PURIFIER.get());
+        furnace(ModBlocks.ANNIHILATION_GENERATOR.get());
+        conduit(ModBlocks.ANTIMATTER_CABLE.get());
+        energyBattery(ModBlocks.ANTIMATTER_ENERGY_BATTERY.get());
+    }
+
+    /** A column block (<block>_side / <block>_top) with lit variants (<block>_side_on / <block>_top_on). */
+    private void litColumn(Block block) {
+        String name = name(block);
+        ModelFile off = models().cubeColumn(name, texture(block, "_side"), texture(block, "_top"));
+        ModelFile on = models().cubeColumn(name + "_on", texture(block, "_side_on"), texture(block, "_top_on"));
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(MachineBlock.LIT) ? on : off).build());
+        simpleBlockItem(block, off);
+    }
+
+    /** The Accelerator Port: Input / Output sides (output = <block>_output_side), each with a lit variant. */
+    private void acceleratorPort(Block block) {
+        String name = name(block);
+        ModelFile[] models = new ModelFile[4];
+        String[] suffixes = {"", "_on", "_output", "_output_on"};
+        for (int i = 0; i < 4; i++) {
+            String side = (i >= 2 ? "_output_side" : "_side") + (i % 2 == 1 ? "_on" : "");
+            String end = i % 2 == 1 ? "_top_on" : "_top";
+            models[i] = models().cubeColumn(name + suffixes[i], texture(block, side), texture(block, end));
+        }
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(models[(state.getValue(MachineBlock.LIT) ? 1 : 0) + (state.getValue(AcceleratorPortBlock.OUTPUT) ? 2 : 0)])
+                .build());
+        simpleBlockItem(block, models[0]);
     }
 
     /** A cube (<block>) that swaps to <block>_on while LIT, whatever else its state holds (a port's facing). */

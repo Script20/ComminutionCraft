@@ -18,7 +18,10 @@ public class OreWasherMenu extends ElectricMachineMenu {
                 new SimpleContainer(ElectricMachineBlockEntity.SLOT_COUNT), new SimpleContainerData(OreWasherBlockEntity.DATA_COUNT));
     }
 
-    // PORT (stage 5): clientAntimatter (the Antimatter Washer's menu type).
+    public static OreWasherMenu clientAntimatter(int containerId, Inventory inventory) {
+        return new OreWasherMenu(ModMenus.ANTIMATTER_WASHER.get(), containerId, inventory,
+                new SimpleContainer(ElectricMachineBlockEntity.SLOT_COUNT), new SimpleContainerData(OreWasherBlockEntity.DATA_COUNT));
+    }
 
     public OreWasherMenu(int containerId, Inventory inventory, Container container, ContainerData data) {
         this(ModMenus.ORE_WASHER.get(), containerId, inventory, container, data);

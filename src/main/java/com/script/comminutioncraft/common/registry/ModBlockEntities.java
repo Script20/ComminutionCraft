@@ -1,21 +1,30 @@
 package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.machine.AcceleratorPortBlockEntity;
+import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.AntimatterGranulatorBlockEntity;
+import com.script.comminutioncraft.common.machine.AntimatterPurifierBlockEntity;
+import com.script.comminutioncraft.common.machine.AntimatterSmelterBlockEntity;
+import com.script.comminutioncraft.common.machine.AntimatterWasherBlockEntity;
 import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.CircuitAssemblerBlockEntity;
 import com.script.comminutioncraft.common.machine.CoalGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.CoalSmelterBlockEntity;
+import com.script.comminutioncraft.common.machine.ContainmentCellBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FusionReactorBlockEntity;
 import com.script.comminutioncraft.common.machine.IsotopeSeparatorBlockEntity;
 import com.script.comminutioncraft.common.machine.MhdGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.OrePurifierBlockEntity;
 import com.script.comminutioncraft.common.machine.OreWasherBlockEntity;
+import com.script.comminutioncraft.common.machine.ParticleAcceleratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PelletPressBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaGranulatorBlockEntity;
@@ -27,7 +36,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-4 have tiers 1-4; the rest come back with their stages. */
+/** PORT: stages 2-5 have tiers 1-5; the rest come back with their stages. */
 public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ComminutionCraft.MODID);
@@ -125,6 +134,47 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyBatteryBlockEntity>> FUSION_ENERGY_BATTERY =
             BLOCK_ENTITY_TYPES.register("fusion_energy_battery",
                     () -> BlockEntityType.Builder.of(EnergyBatteryBlockEntity::fusion, ModBlocks.FUSION_ENERGY_BATTERY.get()).build(null));
+
+    // Tier 5
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ContainmentCellBlockEntity>> CONTAINMENT_CELL =
+            BLOCK_ENTITY_TYPES.register("containment_cell",
+                    () -> BlockEntityType.Builder.of(ContainmentCellBlockEntity::new, ModBlocks.CONTAINMENT_CELL.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ParticleAcceleratorBlockEntity>> PARTICLE_ACCELERATOR =
+            BLOCK_ENTITY_TYPES.register("particle_accelerator",
+                    () -> BlockEntityType.Builder.of(ParticleAcceleratorBlockEntity::new, ModBlocks.ACCELERATOR_CONTROLLER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AcceleratorPortBlockEntity>> ACCELERATOR_PORT =
+            BLOCK_ENTITY_TYPES.register("accelerator_port",
+                    () -> BlockEntityType.Builder.of(AcceleratorPortBlockEntity::new, ModBlocks.ACCELERATOR_PORT.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AnnihilationGeneratorBlockEntity>> ANNIHILATION_GENERATOR =
+            BLOCK_ENTITY_TYPES.register("annihilation_generator",
+                    () -> BlockEntityType.Builder.of(AnnihilationGeneratorBlockEntity::new, ModBlocks.ANNIHILATION_GENERATOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyBatteryBlockEntity>> ANTIMATTER_ENERGY_BATTERY =
+            BLOCK_ENTITY_TYPES.register("antimatter_energy_battery",
+                    () -> BlockEntityType.Builder.of(EnergyBatteryBlockEntity::antimatter, ModBlocks.ANTIMATTER_ENERGY_BATTERY.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntimatterGranulatorBlockEntity>> ANTIMATTER_GRANULATOR =
+            BLOCK_ENTITY_TYPES.register("antimatter_granulator",
+                    () -> BlockEntityType.Builder.of(AntimatterGranulatorBlockEntity::new, ModBlocks.ANTIMATTER_GRANULATOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntimatterSmelterBlockEntity>> ANTIMATTER_SMELTER =
+            BLOCK_ENTITY_TYPES.register("antimatter_smelter",
+                    () -> BlockEntityType.Builder.of(AntimatterSmelterBlockEntity::new, ModBlocks.ANTIMATTER_SMELTER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FrothFlotationCellBlockEntity>> FROTH_FLOTATION_CELL =
+            BLOCK_ENTITY_TYPES.register("froth_flotation_cell",
+                    () -> BlockEntityType.Builder.of(FrothFlotationCellBlockEntity::new, ModBlocks.FROTH_FLOTATION_CELL.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntimatterWasherBlockEntity>> ANTIMATTER_WASHER =
+            BLOCK_ENTITY_TYPES.register("antimatter_washer",
+                    () -> BlockEntityType.Builder.of(AntimatterWasherBlockEntity::new, ModBlocks.ANTIMATTER_WASHER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntimatterPurifierBlockEntity>> ANTIMATTER_PURIFIER =
+            BLOCK_ENTITY_TYPES.register("antimatter_purifier",
+                    () -> BlockEntityType.Builder.of(AntimatterPurifierBlockEntity::new, ModBlocks.ANTIMATTER_PURIFIER.get()).build(null));
 
     private ModBlockEntities() {}
 }

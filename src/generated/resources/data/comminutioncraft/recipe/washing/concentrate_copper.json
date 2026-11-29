@@ -1,0 +1,10 @@
+{
+  "type": "comminutioncraft:washing",
+  "ingredient": {
+    "item": "comminutioncraft:concentrate_copper"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:washed_copper"
+  }
+}

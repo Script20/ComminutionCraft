@@ -4,6 +4,7 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.client.render.FluidTankRenderer;
 import com.script.comminutioncraft.client.render.FusionReactorRenderer;
 import com.script.comminutioncraft.client.render.TankItemRenderer;
+import com.script.comminutioncraft.common.machine.ContainmentCellBlockEntity;
 import com.script.comminutioncraft.common.registry.ModBlockEntities;
 import com.script.comminutioncraft.common.registry.ModFluids;
 import com.script.comminutioncraft.common.registry.ModItems;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.fluids.FluidType;
 
 /**
  * Everything drawn by our own code: block entity renderers, our fluids' textures and the tank items' renderer.
- * <p>PORT: the Containment Cell (5), Creative Fluid Tank and Item Pipe (7), black hole (6),
+ * <p>PORT: the Creative Fluid Tank and Item Pipe (7), black hole (6),
  * Fennec Fox and wood renderers (7) and the 3D multiblock GUI renderer (8) come back with their stages.
  */
 public final class ModRenderers {
@@ -26,6 +27,7 @@ public final class ModRenderers {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // tanks draw their inner walls and contents
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_TANK.get(), context -> new FluidTankRenderer());
+        event.registerBlockEntityRenderer(ModBlockEntities.CONTAINMENT_CELL.get(), context -> new FluidTankRenderer());
         // a burning Fusion Reactor's glowing core
         event.registerBlockEntityRenderer(ModBlockEntities.FUSION_REACTOR.get(), context -> new FusionReactorRenderer());
     }
@@ -42,6 +44,7 @@ public final class ModRenderers {
         fluid(event, "tritium", ModFluids.TRITIUM_TYPE);
         fluid(event, "antimatter", ModFluids.ANTIMATTER_TYPE);
         event.registerItem(TankItemRenderer.fluidTank(), ModItems.FLUID_TANK.get());
+        event.registerItem(TankItemRenderer.extension(ContainmentCellBlockEntity.CAPACITY::get), ModItems.CONTAINMENT_CELL.get());
     }
 
     private static void fluid(RegisterClientExtensionsEvent event, String name, Supplier<FluidType> type) {

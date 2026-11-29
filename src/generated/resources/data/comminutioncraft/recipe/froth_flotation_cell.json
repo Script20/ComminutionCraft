@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "comminutioncraft:antimatter_circuit"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "P": {
+      "item": "comminutioncraft:reactor_plating"
+    },
+    "W": {
+      "item": "comminutioncraft:ore_washer"
+    }
+  },
+  "pattern": [
+    "PAP",
+    "GWG",
+    "PAP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:froth_flotation_cell"
+  }
+}

@@ -3,16 +3,26 @@ package com.script.comminutioncraft.common.registry;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
 import com.script.comminutioncraft.common.cable.FluidPipeBlock;
+import com.script.comminutioncraft.common.machine.AcceleratorControllerBlock;
+import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
+import com.script.comminutioncraft.common.machine.AcceleratorSegmentBlock;
+import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlock;
+import com.script.comminutioncraft.common.machine.AntimatterGranulatorBlock;
+import com.script.comminutioncraft.common.machine.AntimatterPurifierBlock;
+import com.script.comminutioncraft.common.machine.AntimatterSmelterBlock;
+import com.script.comminutioncraft.common.machine.AntimatterWasherBlock;
 import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlock;
 import com.script.comminutioncraft.common.machine.CircuitAssemblerBlock;
 import com.script.comminutioncraft.common.machine.CoalGranulatorBlock;
 import com.script.comminutioncraft.common.machine.CoalSmelterBlock;
+import com.script.comminutioncraft.common.machine.ContainmentCellBlock;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorBlock;
 import com.script.comminutioncraft.common.machine.ElectricGranulatorBlock;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlock;
 import com.script.comminutioncraft.common.machine.ElectrolyserBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.FluidTankBlock;
+import com.script.comminutioncraft.common.machine.FrothFlotationCellBlock;
 import com.script.comminutioncraft.common.machine.IsotopeSeparatorBlock;
 import com.script.comminutioncraft.common.machine.MachineBlock;
 import com.script.comminutioncraft.common.machine.MhdGeneratorBlock;
@@ -34,7 +44,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** PORT: stages 2-4 have tiers 1-4; tier 4-6 blocks, factories, miners, pipes, creative blocks, stone and wood come back with their stages. */
+/** PORT: stages 2-5 have tiers 1-5; tier 4-6 blocks, factories, miners, pipes, creative blocks, stone and wood come back with their stages. */
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ComminutionCraft.MODID);
 
@@ -165,6 +175,61 @@ public final class ModBlocks {
 
     public static final DeferredBlock<EnergyBatteryBlock> FUSION_ENERGY_BATTERY = BLOCKS.registerBlock(
             "fusion_energy_battery", properties -> new EnergyBatteryBlock(properties, () -> ModBlockEntities.FUSION_ENERGY_BATTERY.get()),
+            tier2MachineProperties());
+
+    // Tier 5 (antimatter), phase 5A: containment and the Particle Accelerator
+    /** See-through (cutout) window, like the Fluid Tank. */
+    public static final DeferredBlock<ContainmentCellBlock> CONTAINMENT_CELL = BLOCKS.registerBlock(
+            "containment_cell", ContainmentCellBlock::new, tier2MachineProperties()
+                    .noOcclusion()
+                    .isViewBlocking((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isRedstoneConductor((state, level, pos) -> false));
+
+    /** A pipe for antimatter only; never joins other pipes or cables. */
+    public static final DeferredBlock<FluidPipeBlock> MAGNETIC_CONDUIT = BLOCKS.registerBlock(
+            "magnetic_conduit", properties -> new FluidPipeBlock(properties, FluidPipeBlock.MAGNETIC_CONDUIT_RATE,
+                    ModFluids::isAntimatter, () -> new FluidStack(ModFluids.ANTIMATTER.get(), 1)),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .strength(0.5F)
+                    .sound(SoundType.COPPER)
+                    .noOcclusion());
+
+    public static final DeferredBlock<AcceleratorSegmentBlock> ACCELERATOR_SEGMENT = BLOCKS.registerBlock(
+            "accelerator_segment", AcceleratorSegmentBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<AcceleratorPortBlock> ACCELERATOR_PORT = BLOCKS.registerBlock(
+            "accelerator_port", AcceleratorPortBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<AcceleratorControllerBlock> ACCELERATOR_CONTROLLER = BLOCKS.registerBlock(
+            "accelerator_controller", AcceleratorControllerBlock::new, tier2MachineProperties());
+
+    // Tier 5 phase 5C: the 4x step and the antimatter suite
+    public static final DeferredBlock<AntimatterGranulatorBlock> ANTIMATTER_GRANULATOR = BLOCKS.registerBlock(
+            "antimatter_granulator", AntimatterGranulatorBlock::new, tier2MachineProperties());
+    public static final DeferredBlock<AntimatterSmelterBlock> ANTIMATTER_SMELTER = BLOCKS.registerBlock(
+            "antimatter_smelter", AntimatterSmelterBlock::new, tier2MachineProperties());
+    public static final DeferredBlock<FrothFlotationCellBlock> FROTH_FLOTATION_CELL = BLOCKS.registerBlock(
+            "froth_flotation_cell", FrothFlotationCellBlock::new, tier2MachineProperties());
+    public static final DeferredBlock<AntimatterWasherBlock> ANTIMATTER_WASHER = BLOCKS.registerBlock(
+            "antimatter_washer", AntimatterWasherBlock::new, tier2MachineProperties());
+    public static final DeferredBlock<AntimatterPurifierBlock> ANTIMATTER_PURIFIER = BLOCKS.registerBlock(
+            "antimatter_purifier", AntimatterPurifierBlock::new, tier2MachineProperties());
+
+    // Tier 5 phase 5B: antimatter power
+    public static final DeferredBlock<AnnihilationGeneratorBlock> ANNIHILATION_GENERATOR = BLOCKS.registerBlock(
+            "annihilation_generator", AnnihilationGeneratorBlock::new, tier2MachineProperties());
+
+    public static final DeferredBlock<EnergyCableBlock> ANTIMATTER_CABLE = BLOCKS.registerBlock(
+            "antimatter_cable", properties -> new EnergyCableBlock(properties, EnergyCableBlock.ANTIMATTER_CABLE_RATE), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .strength(0.5F)
+                    .sound(SoundType.COPPER)
+                    .noOcclusion());
+
+    public static final DeferredBlock<EnergyBatteryBlock> ANTIMATTER_ENERGY_BATTERY = BLOCKS.registerBlock(
+            "antimatter_energy_battery", properties -> new EnergyBatteryBlock(properties, () -> ModBlockEntities.ANTIMATTER_ENERGY_BATTERY.get()),
             tier2MachineProperties());
 
     /** Same feel as a vanilla furnace: needs a pickaxe, glows while burning. */

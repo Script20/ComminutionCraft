@@ -47,6 +47,19 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.REACTOR_PORT.get())
                 .add(ModBlocks.REACTOR_CONTROLLER.get())
                 .add(ModBlocks.FUSION_CABLE.get())
-                .add(ModBlocks.FUSION_ENERGY_BATTERY.get());
+                .add(ModBlocks.FUSION_ENERGY_BATTERY.get())
+                .add(ModBlocks.CONTAINMENT_CELL.get())
+                .add(ModBlocks.MAGNETIC_CONDUIT.get())
+                .add(ModBlocks.ACCELERATOR_SEGMENT.get())
+                .add(ModBlocks.ACCELERATOR_PORT.get())
+                .add(ModBlocks.ACCELERATOR_CONTROLLER.get())
+                .add(ModBlocks.ANTIMATTER_GRANULATOR.get())
+                .add(ModBlocks.ANTIMATTER_SMELTER.get())
+                .add(ModBlocks.FROTH_FLOTATION_CELL.get())
+                .add(ModBlocks.ANTIMATTER_WASHER.get())
+                .add(ModBlocks.ANTIMATTER_PURIFIER.get())
+                .add(ModBlocks.ANNIHILATION_GENERATOR.get())
+                .add(ModBlocks.ANTIMATTER_CABLE.get())
+                .add(ModBlocks.ANTIMATTER_ENERGY_BATTERY.get());
     }
 }

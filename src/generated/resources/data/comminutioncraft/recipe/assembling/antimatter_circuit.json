@@ -1,0 +1,11 @@
+{
+  "type": "comminutioncraft:assembling",
+  "antimatter": 10,
+  "ingredient": {
+    "item": "comminutioncraft:fusion_circuit"
+  },
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:antimatter_circuit"
+  }
+}

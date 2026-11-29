@@ -53,7 +53,12 @@ public class EnergyBatteryMenu extends InventoryMenu implements ControllableMenu
                 new SimpleContainer(1), new SimpleContainerData(EnergyBatteryBlockEntity.DATA_COUNT));
     }
 
-    // PORT (stages 5-6): clientAntimatter / clientSingularity.
+    public static EnergyBatteryMenu clientAntimatter(int containerId, Inventory inventory) {
+        return new EnergyBatteryMenu(ModMenus.ANTIMATTER_ENERGY_BATTERY.get(), containerId, inventory, null,
+                new SimpleContainer(1), new SimpleContainerData(EnergyBatteryBlockEntity.DATA_COUNT));
+    }
+
+    // PORT (stage 6): clientSingularity.
 
     public EnergyBatteryMenu(MenuType<?> type, int containerId, Inventory inventory, @Nullable EnergyBatteryBlockEntity battery,
                              Container charge, ContainerData data) {
