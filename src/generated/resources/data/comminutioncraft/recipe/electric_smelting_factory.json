@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "comminutioncraft:electric_smelter"
+    },
+    {
+      "item": "comminutioncraft:electric_factory_kit"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:electric_smelting_factory"
+  }
+}

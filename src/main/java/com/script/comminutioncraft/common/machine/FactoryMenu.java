@@ -10,13 +10,13 @@ import com.script.comminutioncraft.common.machine.upgrade.MachineUpgrades;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeHolder;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeSlot;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
+import com.script.comminutioncraft.common.menu.InventoryMenu;
 import com.script.comminutioncraft.common.registry.ModMenus;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
  * Every factory's menu: one column per lane (input on top, output underneath), a shared by-product slot for the
  * purifying factories, the player inventory, the four upgrade slots. The {@link Layout} comes with the open packet.
  */
-public class FactoryMenu extends AbstractContainerMenu implements ControllableMenu {
+public class FactoryMenu extends InventoryMenu implements ControllableMenu {
     public static final int INPUT_Y = 18;
     public static final int OUTPUT_Y = 52;
 

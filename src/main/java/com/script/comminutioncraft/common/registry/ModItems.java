@@ -2,6 +2,7 @@ package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.item.EnergyBatteryItem;
+import com.script.comminutioncraft.common.item.FactoryKitItem;
 import com.script.comminutioncraft.common.item.WrenchItem;
 import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
@@ -156,6 +157,19 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CREATIVE_FLUID_TANK = ITEMS.registerSimpleBlockItem("creative_fluid_tank", ModBlocks.CREATIVE_FLUID_TANK);
     public static final DeferredItem<BlockItem> CREATIVE_CHEST = ITEMS.registerSimpleBlockItem("creative_chest", ModBlocks.CREATIVE_CHEST);
     public static final DeferredItem<BlockItem> SOARYN_CHEST = ITEMS.registerSimpleBlockItem("soaryn_chest", ModBlocks.SOARYN_CHEST);
+    // Factories and their upgrade kits
+    public static final DeferredItem<BlockItem> ELECTRIC_SMELTING_FACTORY = ITEMS.registerSimpleBlockItem("electric_smelting_factory", ModBlocks.ELECTRIC_SMELTING_FACTORY);
+    public static final DeferredItem<BlockItem> PLASMA_GRANULATING_FACTORY = ITEMS.registerSimpleBlockItem("plasma_granulating_factory", ModBlocks.PLASMA_GRANULATING_FACTORY);
+    public static final DeferredItem<BlockItem> PLASMA_SMELTING_FACTORY = ITEMS.registerSimpleBlockItem("plasma_smelting_factory", ModBlocks.PLASMA_SMELTING_FACTORY);
+    public static final DeferredItem<BlockItem> PURIFYING_FACTORY = ITEMS.registerSimpleBlockItem("purifying_factory", ModBlocks.PURIFYING_FACTORY);
+    public static final DeferredItem<BlockItem> ANTIMATTER_WASHING_FACTORY = ITEMS.registerSimpleBlockItem("antimatter_washing_factory", ModBlocks.ANTIMATTER_WASHING_FACTORY);
+    public static final DeferredItem<BlockItem> ANTIMATTER_PURIFYING_FACTORY = ITEMS.registerSimpleBlockItem("antimatter_purifying_factory", ModBlocks.ANTIMATTER_PURIFYING_FACTORY);
+    public static final DeferredItem<BlockItem> ANTIMATTER_GRANULATING_FACTORY = ITEMS.registerSimpleBlockItem("antimatter_granulating_factory", ModBlocks.ANTIMATTER_GRANULATING_FACTORY);
+    public static final DeferredItem<BlockItem> ANTIMATTER_SMELTING_FACTORY = ITEMS.registerSimpleBlockItem("antimatter_smelting_factory", ModBlocks.ANTIMATTER_SMELTING_FACTORY);
+    public static final DeferredItem<FactoryKitItem> ELECTRIC_FACTORY_KIT = ITEMS.registerItem("electric_factory_kit", FactoryKitItem::new, new Item.Properties());
+    public static final DeferredItem<FactoryKitItem> PLASMA_FACTORY_KIT = ITEMS.registerItem("plasma_factory_kit", FactoryKitItem::new, new Item.Properties());
+    public static final DeferredItem<FactoryKitItem> FUSION_FACTORY_KIT = ITEMS.registerItem("fusion_factory_kit", FactoryKitItem::new, new Item.Properties());
+    public static final DeferredItem<FactoryKitItem> ANTIMATTER_FACTORY_KIT = ITEMS.registerItem("antimatter_factory_kit", FactoryKitItem::new, new Item.Properties());
     /** Wears 1 per {@code waterPerFilterWear} mB of water it helps make (AtmosphericWaterGeneratorBlockEntity). */
     public static final DeferredItem<Item> AIR_FILTER = ITEMS.registerSimpleItem("air_filter",
             new Item.Properties().durability(AtmosphericWaterGeneratorBlockEntity.FILTER_DURABILITY));

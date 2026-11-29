@@ -96,6 +96,16 @@ public class ModBlockStateProvider extends BlockStateProvider {
         conduit(ModBlocks.SINGULARITY_CABLE.get());
         energyBattery(ModBlocks.SINGULARITY_ENERGY_BATTERY.get());
 
+        // Factories (32x32 fronts: the machine's front doubled, one window per lane)
+        furnace(ModBlocks.ELECTRIC_SMELTING_FACTORY.get());
+        furnace(ModBlocks.PLASMA_GRANULATING_FACTORY.get());
+        furnace(ModBlocks.PLASMA_SMELTING_FACTORY.get());
+        furnace(ModBlocks.PURIFYING_FACTORY.get());
+        furnace(ModBlocks.ANTIMATTER_WASHING_FACTORY.get());
+        furnace(ModBlocks.ANTIMATTER_PURIFYING_FACTORY.get());
+        furnace(ModBlocks.ANTIMATTER_GRANULATING_FACTORY.get());
+        furnace(ModBlocks.ANTIMATTER_SMELTING_FACTORY.get());
+
         // Item Pipes, creative blocks, the Soaryn Chest
         itemPipe(ModBlocks.ITEM_PIPE.get());
         itemPipe(ModBlocks.FUSION_ITEM_PIPE.get());

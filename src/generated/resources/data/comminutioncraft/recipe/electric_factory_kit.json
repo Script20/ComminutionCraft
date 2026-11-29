@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "C": {
+      "item": "comminutioncraft:electronic_circuit"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "S": {
+      "item": "comminutioncraft:speed_upgrade"
+    }
+  },
+  "pattern": [
+    "GCG",
+    "SBS",
+    "GCG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:electric_factory_kit"
+  }
+}

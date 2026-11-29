@@ -25,6 +25,7 @@ import com.script.comminutioncraft.common.machine.ElectricGranulatorBlock;
 import com.script.comminutioncraft.common.machine.ElectricSmelterBlock;
 import com.script.comminutioncraft.common.machine.ElectrolyserBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
+import com.script.comminutioncraft.common.machine.FactoryBlock;
 import com.script.comminutioncraft.common.machine.FluidTankBlock;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlock;
 import com.script.comminutioncraft.common.machine.HorizonControllerBlock;
@@ -44,6 +45,7 @@ import com.script.comminutioncraft.common.machine.ReactorGlassBlock;
 import com.script.comminutioncraft.common.machine.ReactorPortBlock;
 import com.script.comminutioncraft.common.machine.SingularityProcessorBlock;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlock;
+import com.script.comminutioncraft.common.machine.WashingFactoryBlock;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.storage.SoarynChestBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -305,6 +307,24 @@ public final class ModBlocks {
                     .strength(2.5F)
                     .sound(SoundType.WOOD)
                     .ignitedByLava());
+
+    // ---- Factories: a machine with 2-4 lanes (see Factories), from a Factory Upgrade Kit ----
+    public static final DeferredBlock<FactoryBlock> ELECTRIC_SMELTING_FACTORY = BLOCKS.registerBlock(
+            "electric_smelting_factory", properties -> new FactoryBlock(properties, ModBlockEntities.ELECTRIC_SMELTING_FACTORY), tier2MachineProperties());
+    public static final DeferredBlock<FactoryBlock> PLASMA_GRANULATING_FACTORY = BLOCKS.registerBlock(
+            "plasma_granulating_factory", properties -> new FactoryBlock(properties, ModBlockEntities.PLASMA_GRANULATING_FACTORY), tier2MachineProperties());
+    public static final DeferredBlock<FactoryBlock> PLASMA_SMELTING_FACTORY = BLOCKS.registerBlock(
+            "plasma_smelting_factory", properties -> new FactoryBlock(properties, ModBlockEntities.PLASMA_SMELTING_FACTORY), tier2MachineProperties());
+    public static final DeferredBlock<FactoryBlock> PURIFYING_FACTORY = BLOCKS.registerBlock(
+            "purifying_factory", properties -> new FactoryBlock(properties, ModBlockEntities.PURIFYING_FACTORY), tier2MachineProperties());
+    public static final DeferredBlock<WashingFactoryBlock> ANTIMATTER_WASHING_FACTORY = BLOCKS.registerBlock(
+            "antimatter_washing_factory", properties -> new WashingFactoryBlock(properties, ModBlockEntities.ANTIMATTER_WASHING_FACTORY), tier2MachineProperties());
+    public static final DeferredBlock<FactoryBlock> ANTIMATTER_PURIFYING_FACTORY = BLOCKS.registerBlock(
+            "antimatter_purifying_factory", properties -> new FactoryBlock(properties, ModBlockEntities.ANTIMATTER_PURIFYING_FACTORY), tier2MachineProperties());
+    public static final DeferredBlock<FactoryBlock> ANTIMATTER_GRANULATING_FACTORY = BLOCKS.registerBlock(
+            "antimatter_granulating_factory", properties -> new FactoryBlock(properties, ModBlockEntities.ANTIMATTER_GRANULATING_FACTORY), tier2MachineProperties());
+    public static final DeferredBlock<FactoryBlock> ANTIMATTER_SMELTING_FACTORY = BLOCKS.registerBlock(
+            "antimatter_smelting_factory", properties -> new FactoryBlock(properties, ModBlockEntities.ANTIMATTER_SMELTING_FACTORY), tier2MachineProperties());
 
     /** Same feel as a vanilla furnace: needs a pickaxe, glows while burning. */
     private static BlockBehaviour.Properties tier1MachineProperties() {

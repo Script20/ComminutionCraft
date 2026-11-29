@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.data;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.machine.Factories;
 import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
 import com.script.comminutioncraft.common.recipe.FlotationRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
@@ -38,7 +39,7 @@ import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 
 /**
  * Crafting, machine and smelting recipes.
- * <p>PORT: factory kits, Soaryn Chest, stone, wood and tools come back with their stages (from
+ * <p>PORT: stone, wood and tools come back with their stages (from
  * {@code port/java/.../common/data/ModRecipeProvider.java}).
  */
 public class ModRecipeProvider extends RecipeProvider {
@@ -74,6 +75,19 @@ public class ModRecipeProvider extends RecipeProvider {
         ItemStack fallback = new ItemStack(ProcessedMetal.byName(metal.name().equals("iron") ? "gold" : "iron").purified().get());
         out.withConditions(new NotCondition(partnerAvailable)).accept(key("purifying/" + metal.name() + "_without_" + partner.name()),
                 new PurifyingRecipe(washed, result, fallback, BYPRODUCT_CHANCE), null);
+    }
+
+    private static void factoryKit(RecipeOutput output, Item kit, Item circuit, ItemLike core) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, kit)
+                .pattern("GCG")
+                .pattern("SBS")
+                .pattern("GCG")
+                .define('G', ProcessedMetal.commonItemTag("ingots/gold"))
+                .define('C', circuit)
+                .define('S', ModItems.SPEED_UPGRADE.get())
+                .define('B', core)
+                .unlockedBy("has_circuit", has(circuit))
+                .save(output, key(BuiltInRegistries.ITEM.getKey(kit).getPath()));
     }
 
     /** The Singularity Processor's rare by-products (each rolled on its own chance per operation). */
@@ -532,6 +546,19 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(Items.HOPPER)
                 .unlockedBy("has_hopper", has(Items.HOPPER))
                 .save(output, key("soaryn_chest"));
+
+        // Factory Upgrade Kits: Speed Upgrades and the tier's circuits round a block; kit + machine also crafts the factory
+        factoryKit(output, ModItems.ELECTRIC_FACTORY_KIT.get(), ModItems.ELECTRONIC_CIRCUIT.get(), Items.IRON_BLOCK);
+        factoryKit(output, ModItems.PLASMA_FACTORY_KIT.get(), ModItems.PLASMA_CIRCUIT.get(), Items.GOLD_BLOCK);
+        factoryKit(output, ModItems.FUSION_FACTORY_KIT.get(), ModItems.FUSION_CIRCUIT.get(), ModItems.REACTOR_PLATING.get());
+        factoryKit(output, ModItems.ANTIMATTER_FACTORY_KIT.get(), ModItems.ANTIMATTER_CIRCUIT.get(), Items.DIAMOND_BLOCK);
+        for (Factories.Factory factory : Factories.ALL) {
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, factory.factory().get())
+                    .requires(factory.machine().get())
+                    .requires(factory.kit().get())
+                    .unlockedBy("has_kit", has(factory.kit().get()))
+                    .save(output, key(factory.factory().getId().getPath()));
+        }
 
         // ---- Tier 6 ----
 

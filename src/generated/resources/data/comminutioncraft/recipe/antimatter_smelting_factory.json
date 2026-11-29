@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "comminutioncraft:antimatter_smelter"
+    },
+    {
+      "item": "comminutioncraft:antimatter_factory_kit"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:antimatter_smelting_factory"
+  }
+}

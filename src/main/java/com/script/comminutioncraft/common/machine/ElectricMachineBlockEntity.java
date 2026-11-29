@@ -172,10 +172,16 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
 
     /** What a factory's GUI needs to lay itself out (sent when it opens): lanes, fluid gauge, by-product slot, block id. */
     public void writeFactoryLayout(RegistryFriendlyByteBuf buffer) {
-        buffer.writeVarInt(lanes);
-        buffer.writeVarInt(factoryFluid());
-        buffer.writeBoolean(getContainerSize() > 2 * lanes);
-        buffer.writeUtf(BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()).getPath());
+        FactoryMenu.Layout layout = factoryLayout();
+        buffer.writeVarInt(layout.lanes());
+        buffer.writeVarInt(layout.fluid());
+        buffer.writeBoolean(layout.byproduct());
+        buffer.writeUtf(layout.block());
+    }
+
+    private FactoryMenu.Layout factoryLayout() {
+        return new FactoryMenu.Layout(lanes, factoryFluid(), getContainerSize() > 2 * lanes,
+                BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()).getPath());
     }
 
     @Override
@@ -195,8 +201,10 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        // PORT (stage 7): a factory opens its FactoryMenu (lanes, fluid gauge, by-product) here.
-        return super.createMenu(containerId, inventory, player);
+        if (!isFactory()) {
+            return super.createMenu(containerId, inventory, player);
+        }
+        return canOpen(player) ? new FactoryMenu(containerId, inventory, this, dataAccess, factoryLayout()) : null;
     }
 
     /** One synced GUI value (see the DATA_ constants); subclasses add theirs after {@link #DATA_COUNT}. */

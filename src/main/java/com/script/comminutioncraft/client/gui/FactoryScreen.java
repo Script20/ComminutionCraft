@@ -4,7 +4,7 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.machine.FactoryMenu;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -42,8 +42,8 @@ public class FactoryScreen extends MachineScreen<FactoryMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        super.renderBg(graphics, partialTick, mouseX, mouseY);
         drawEnergyBar(graphics, menu.getEnergy(), menu.getEnergyCapacity());
         FactoryMenu.Layout layout = menu.layout();
         for (int lane = 0; lane < layout.lanes(); lane++) {
@@ -76,7 +76,7 @@ public class FactoryScreen extends MachineScreen<FactoryMenu> {
     }
 
     /** A recessed 18x18 slot round an item at (x, y). */
-    private static void slotFrame(GuiGraphicsExtractor graphics, int x, int y) {
+    private static void slotFrame(GuiGraphics graphics, int x, int y) {
         graphics.fill(x - 1, y - 1, x + 17, y + 17, SLOT);
         graphics.fill(x - 1, y - 1, x + 16, y, SLOT_DARK);
         graphics.fill(x - 1, y - 1, x, y + 16, SLOT_DARK);
@@ -85,8 +85,8 @@ public class FactoryScreen extends MachineScreen<FactoryMenu> {
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderTooltip(graphics, mouseX, mouseY);
         energyTooltip(graphics, mouseX, mouseY, menu.getEnergy(), menu.getEnergyCapacity());
         FactoryMenu.Layout layout = menu.layout();
         if (layout.fluid() != 0) {

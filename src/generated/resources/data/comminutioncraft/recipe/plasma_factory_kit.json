@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:gold_block"
+    },
+    "C": {
+      "item": "comminutioncraft:plasma_circuit"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "S": {
+      "item": "comminutioncraft:speed_upgrade"
+    }
+  },
+  "pattern": [
+    "GCG",
+    "SBS",
+    "GCG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:plasma_factory_kit"
+  }
+}

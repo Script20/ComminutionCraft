@@ -41,7 +41,7 @@ public class FactoryKitItem extends Item {
                 machine.awardUsedRecipesAndPopExperience(serverPlayer);
             }
             upgrade(server, pos, state, machine, factory);
-            if (player == null || !player.hasInfiniteMaterials()) {
+            if (player == null || !player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
             level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -52,7 +52,12 @@ public class FactoryKitItem extends Item {
     /** Swaps the machine for its factory (no drops: everything moves across). */
     public static void upgrade(ServerLevel level, BlockPos pos, BlockState state, ElectricMachineBlockEntity machine, Factories.Factory factory) {
         BlockState factoryState = factory.factory().get().defaultBlockState().setValue(MachineBlock.FACING, state.getValue(MachineBlock.FACING));
-        level.setBlock(pos, factoryState, Block.UPDATE_ALL | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
+        MachineBlock.swapping = true; // no drops: everything moves across
+        try {
+            level.setBlock(pos, factoryState, Block.UPDATE_ALL);
+        } finally {
+            MachineBlock.swapping = false;
+        }
         if (level.getBlockEntity(pos) instanceof ElectricMachineBlockEntity upgraded) {
             machine.moveInto(upgraded);
         }

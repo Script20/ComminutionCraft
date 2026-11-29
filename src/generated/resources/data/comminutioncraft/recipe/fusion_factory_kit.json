@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "comminutioncraft:reactor_plating"
+    },
+    "C": {
+      "item": "comminutioncraft:fusion_circuit"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "S": {
+      "item": "comminutioncraft:speed_upgrade"
+    }
+  },
+  "pattern": [
+    "GCG",
+    "SBS",
+    "GCG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "comminutioncraft:fusion_factory_kit"
+  }
+}

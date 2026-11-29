@@ -30,6 +30,7 @@ import com.script.comminutioncraft.common.machine.ElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.EventHorizonReactorBlockEntity;
+import com.script.comminutioncraft.common.machine.Factories;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FuelMachineBlockEntity;
@@ -538,24 +539,29 @@ public final class ModGameTests {
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void upgradesShiftClickOnlyIntoUpgradeSlots(GameTestHelper helper) {
         BlockPos smelterPos = new BlockPos(1, 2, 2);
-        // PORT (stage 7): 26.1 checks an Electric Smelting Factory here too.
+        BlockPos factoryPos = new BlockPos(3, 2, 2);
         helper.setBlock(smelterPos, ModBlocks.ELECTRIC_SMELTER.get());
+        helper.setBlock(factoryPos, ModBlocks.ELECTRIC_SMELTING_FACTORY.get());
         ServerPlayer player = serverPlayer(helper);
         player.setGameMode(GameType.SURVIVAL);
-        ElectricMachineBlockEntity machine = be(helper, smelterPos, ElectricMachineBlockEntity.class);
-        AbstractContainerMenu menu = machine.createMenu(0, player.getInventory(), player);
-        int firstInventorySlot = ((ControllableMenu) menu).upgradeSlotStart() - 36; // the main inventory's first row
-        player.getInventory().setItem(9, new ItemStack(ModItems.SPEED_UPGRADE.get(), 64));
-        player.getInventory().setItem(10, new ItemStack(ModItems.LIQUID_UPGRADE.get(), 64));
-        menu.clicked(firstInventorySlot, 0, ClickType.QUICK_MOVE, player);
-        menu.clicked(firstInventorySlot + 1, 0, ClickType.QUICK_MOVE, player);
-        helper.assertTrue(machine.getUpgrades().getItem(UpgradeType.SPEED.ordinal()).getCount() == UpgradeType.MAX,
-                "8 Speed upgrades should go into the upgrade slot");
-        helper.assertTrue(player.getInventory().getItem(9).getCount() == 64 - UpgradeType.MAX,
-                "The other 56 should stay in the inventory, " + player.getInventory().getItem(9));
-        helper.assertTrue(player.getInventory().getItem(10).getCount() == 64, "The smelter takes no Liquid upgrades");
-        helper.assertTrue(machine.getItem(ElectricMachineBlockEntity.SLOT_INPUT).isEmpty(),
-                "An upgrade went into the input: " + machine.getItem(ElectricMachineBlockEntity.SLOT_INPUT));
+        for (BlockPos pos : List.of(smelterPos, factoryPos)) {
+            ElectricMachineBlockEntity machine = be(helper, pos, ElectricMachineBlockEntity.class);
+            AbstractContainerMenu menu = machine.createMenu(0, player.getInventory(), player);
+            int firstInventorySlot = ((ControllableMenu) menu).upgradeSlotStart() - 36; // the main inventory's first row
+            player.getInventory().setItem(9, new ItemStack(ModItems.SPEED_UPGRADE.get(), 64));
+            player.getInventory().setItem(10, new ItemStack(ModItems.LIQUID_UPGRADE.get(), 64));
+            menu.clicked(firstInventorySlot, 0, ClickType.QUICK_MOVE, player);
+            menu.clicked(firstInventorySlot + 1, 0, ClickType.QUICK_MOVE, player);
+            helper.assertTrue(machine.getUpgrades().getItem(UpgradeType.SPEED.ordinal()).getCount() == UpgradeType.MAX,
+                    pos + ": 8 Speed upgrades should go into the upgrade slot");
+            helper.assertTrue(player.getInventory().getItem(9).getCount() == 64 - UpgradeType.MAX,
+                    pos + ": the other 56 should stay in the inventory, " + player.getInventory().getItem(9));
+            helper.assertTrue(player.getInventory().getItem(10).getCount() == 64, pos + ": the smelter takes no Liquid upgrades");
+            for (int lane = 0; lane < machine.lanes(); lane++) {
+                helper.assertTrue(machine.getItem(machine.inputSlot(lane)).isEmpty(),
+                        pos + ": an upgrade went into input " + lane + ": " + machine.getItem(machine.inputSlot(lane)));
+            }
+        }
         helper.succeed();
     }
 
@@ -1878,7 +1884,101 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+    /**
+     * A Factory Upgrade Kit on a placed Electric Smelter turns it into an Electric Smelting Factory (facing kept, GUI not
+     * opened, kit used up) with its FE, upgrades, input and output; on an Ore Purifier the Fusion kit keeps the oxygen and
+     * the by-product too. The wrong tier's kit does nothing.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void factoryKitUpgradesMachine(GameTestHelper helper) {
+        helper.assertTrue(Factories.upgrade(ModBlocks.ELECTRIC_SMELTER.get(), ModItems.PLASMA_FACTORY_KIT.get()) == null,
+                "A Plasma kit mustn't upgrade an Electric Smelter");
+        BlockPos pos = new BlockPos(1, 2, 2);
+        helper.setBlock(pos, ModBlocks.ELECTRIC_SMELTER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
+        ElectricMachineBlockEntity smelter = be(helper, pos, ElectricMachineBlockEntity.class);
+        ((MachineEnergyStorage) smelter.getEnergyHandler()).set(5_000);
+        smelter.getUpgrades().setItem(0, new ItemStack(ModItems.SPEED_UPGRADE.get(), 2));
+        smelter.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON, 5));
+        smelter.setItem(ElectricMachineBlockEntity.SLOT_OUTPUT, new ItemStack(Items.IRON_INGOT, 3));
+
+        BlockPos purifierPos = new BlockPos(3, 2, 2);
+        helper.setBlock(purifierPos, ModBlocks.ORE_PURIFIER.get());
+        OrePurifierBlockEntity purifier = be(helper, purifierPos, OrePurifierBlockEntity.class);
+        purifier.getOxygen().fill(ModFluids.OXYGEN.get(), 500);
+        purifier.setItem(OrePurifierBlockEntity.SLOT_BYPRODUCT, new ItemStack(ModItems.PURIFIED_GOLD.get(), 4));
+
+        ServerPlayer player = levelPlayer(helper, GameType.SURVIVAL, new Vec3(2.5, 2.0, 0.5));
+        for (BlockPos at : List.of(pos, purifierPos)) {
+            BlockPos absolute = helper.absolutePos(at);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(at == pos ? ModItems.ELECTRIC_FACTORY_KIT.get() : ModItems.FUSION_FACTORY_KIT.get()));
+            player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(absolute).add(0, 0.5, 0), Direction.UP, absolute, false));
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "The kit should be used up");
+        }
+        helper.assertTrue(player.containerMenu == player.inventoryMenu, "Using a kit shouldn't open the GUI");
+        helper.assertBlockPresent(ModBlocks.ELECTRIC_SMELTING_FACTORY.get(), pos);
+        helper.assertTrue(helper.getBlockState(pos).getValue(MachineBlock.FACING) == Direction.EAST, "The factory should face the way the smelter did");
+        ElectricMachineBlockEntity factory = be(helper, pos, ElectricMachineBlockEntity.class);
+        helper.assertTrue(factory.lanes() == 2, "The Electric Smelting Factory should have 2 lanes, has " + factory.lanes());
+        helper.assertTrue(factory.getEnergyHandler().getEnergyStored() == 5_000, "FE not kept: " + factory.getEnergyHandler().getEnergyStored());
+        helper.assertTrue(factory.getUpgrades().getItem(0).getCount() == 2, "Speed upgrades not kept");
+        int raw = factory.getItem(factory.inputSlot(0)).getCount() + factory.getItem(factory.inputSlot(1)).getCount();
+        helper.assertTrue(raw == 5, "The 5 raw iron should be in the factory, found " + raw);
+        helper.assertTrue(factory.getItem(factory.outputSlot(0)).is(Items.IRON_INGOT) && factory.getItem(factory.outputSlot(0)).getCount() == 3,
+                "The 3 ingots should be in lane 1's output");
+
+        helper.assertBlockPresent(ModBlocks.PURIFYING_FACTORY.get(), purifierPos);
+        OrePurifierBlockEntity purifying = be(helper, purifierPos, OrePurifierBlockEntity.class);
+        helper.assertTrue(purifying.lanes() == 3, "The Purifying Factory should have 3 lanes");
+        helper.assertTrue(purifying.getOxygen().getAmount() == 500, "Oxygen not kept: " + purifying.getOxygen().getAmount());
+        helper.assertTrue(purifying.getItem(2 * purifying.lanes()).is(ModItems.PURIFIED_GOLD.get()), "The by-product should be in the factory's by-product slot");
+        int drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(pos)).inflate(4)).size();
+        helper.assertTrue(drops == 0, "Nothing should drop, " + drops + " item entities did");
+        removePlayers(helper, player);
+        helper.succeed();
+    }
+
+    /**
+     * Factory lanes work side by side: 2 raw iron in an Electric Smelting Factory and 8 in an Antimatter Smelting
+     * Factory are spread over the lanes and done in the time one or two items take. Piped-in items go to the emptiest lane.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void factoryLanesWorkSideBySide(GameTestHelper helper) {
+        BlockPos twoPos = new BlockPos(1, 2, 2);
+        BlockPos fourPos = new BlockPos(3, 2, 2);
+        helper.setBlock(twoPos, ModBlocks.ELECTRIC_SMELTING_FACTORY.get());
+        helper.setBlock(fourPos, ModBlocks.ANTIMATTER_SMELTING_FACTORY.get());
+        ElectricMachineBlockEntity two = be(helper, twoPos, ElectricMachineBlockEntity.class);
+        ElectricMachineBlockEntity four = be(helper, fourPos, ElectricMachineBlockEntity.class);
+        helper.assertTrue(two.lanes() == 2 && four.lanes() == 4, "Expected 2 and 4 lanes");
+
+        ItemStack raw = new ItemStack(Items.RAW_IRON);
+        two.setItem(two.inputSlot(0), raw.copy());
+        helper.assertTrue(!two.canPlaceItemThroughFace(two.inputSlot(0), raw, Direction.UP)
+                && two.canPlaceItemThroughFace(two.inputSlot(1), raw, Direction.UP), "A piped-in item should go to the empty lane");
+        two.setItem(two.inputSlot(0), raw.copyWithCount(2));
+        four.setItem(four.inputSlot(0), raw.copyWithCount(8));
+        for (ElectricMachineBlockEntity factory : List.of(two, four)) {
+            ((MachineEnergyStorage) factory.getEnergyHandler()).set(factory.getEnergyHandler().getMaxEnergyStored());
+        }
+        int twoTime = two.getTotalProcessTime();
+        int fourTime = four.getTotalProcessTime();
+        helper.runAfterDelay(Math.max(twoTime + 8, 2 * fourTime + 12), () -> {
+            helper.assertTrue(smelted(two) == 2, "2 lanes should smelt 2 raw iron in one item's time, made " + smelted(two));
+            helper.assertTrue(smelted(four) == 8, "4 lanes should smelt 8 raw iron in two items' time, made " + smelted(four));
+            helper.succeed();
+        });
+    }
+
     // ---- Helpers ----
+
+    private static int smelted(ElectricMachineBlockEntity factory) {
+        int count = 0;
+        for (int lane = 0; lane < factory.lanes(); lane++) {
+            count += factory.getItem(factory.outputSlot(lane)).getCount();
+        }
+        return count;
+    }
 
     /** Barrel -> 3 Item Pipes -> chest. The pipe is set to Extract from the barrel. */
     private static BlockPos itemPipeLine(GameTestHelper helper) {

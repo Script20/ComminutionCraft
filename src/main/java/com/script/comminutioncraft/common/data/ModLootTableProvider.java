@@ -78,6 +78,14 @@ public class ModLootTableProvider extends LootTableProvider {
             dropSelf(ModBlocks.SINGULARITY_PROCESSOR.get());
             dropSelf(ModBlocks.SINGULARITY_CABLE.get());
             dropSelf(ModBlocks.SINGULARITY_ENERGY_BATTERY.get());
+            dropSelf(ModBlocks.ELECTRIC_SMELTING_FACTORY.get());
+            dropSelf(ModBlocks.PLASMA_GRANULATING_FACTORY.get());
+            dropSelf(ModBlocks.PLASMA_SMELTING_FACTORY.get());
+            dropSelf(ModBlocks.PURIFYING_FACTORY.get());
+            dropSelf(ModBlocks.ANTIMATTER_WASHING_FACTORY.get());
+            dropSelf(ModBlocks.ANTIMATTER_PURIFYING_FACTORY.get());
+            dropSelf(ModBlocks.ANTIMATTER_GRANULATING_FACTORY.get());
+            dropSelf(ModBlocks.ANTIMATTER_SMELTING_FACTORY.get());
             dropSelf(ModBlocks.ITEM_PIPE.get());
             dropSelf(ModBlocks.FUSION_ITEM_PIPE.get());
             dropSelf(ModBlocks.CREATIVE_ENERGY_BATTERY.get());

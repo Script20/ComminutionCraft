@@ -15,7 +15,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 /**
  * Plain items (flat, one texture each) and the wrench. Block items' models come from {@link ModBlockStateProvider}.
- * <p>PORT: tools (7), factory kits (7), boats / spawn egg (7) come back with
+ * <p>PORT: tools (7), boats / spawn egg (7) come back with
  * their stages.
  */
 public class ModItemModelProvider extends ItemModelProvider {
@@ -30,7 +30,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                 ModItems.ANTIMATTER_CIRCUIT.get(), ModItems.SINGULARITY_CIRCUIT.get(), ModItems.SINGULARITY_SHARD.get(),
                 ModItems.SPEED_UPGRADE.get(), ModItems.ENERGY_UPGRADE.get(), ModItems.GAS_UPGRADE.get(), ModItems.LIQUID_UPGRADE.get(),
                 ModItems.REACTOR_PLATING.get(), ModItems.FUSION_FUEL_PELLET.get(), ModItems.TINY_COAL.get(),
-                ModItems.AIR_FILTER.get()}) {
+                ModItems.AIR_FILTER.get(), ModItems.ELECTRIC_FACTORY_KIT.get(), ModItems.PLASMA_FACTORY_KIT.get(), ModItems.FUSION_FACTORY_KIT.get(), ModItems.ANTIMATTER_FACTORY_KIT.get()}) {
             basicItem(item);
         }
         for (ProcessedMetal metal : ProcessedMetal.ALL) {

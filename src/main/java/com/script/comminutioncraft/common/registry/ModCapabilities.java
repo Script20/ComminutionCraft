@@ -37,7 +37,7 @@ import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
  * configuration (default bottom = output, every other side = input); the generator takes fuel from any side.
  * Energy: FE machines accept it; generators give it on every side; batteries take it on Input faces and give it on Output
  * faces (none on None faces); cables on every side except ones cut with the wrench.
- * <p>PORT: tools (7), factories (7), ore miners (7), come back
+ * <p>PORT: tools (7), ore miners (7) come back
  * with their stages (full list in {@code port/java/.../common/registry/ModCapabilities.java}).
  */
 public final class ModCapabilities {
@@ -53,6 +53,7 @@ public final class ModCapabilities {
         tier6(event);
         conduits(event);
         creative(event);
+        factories(event);
     }
 
     private static void tier1(RegisterCapabilitiesEvent event) {
@@ -144,6 +145,16 @@ public final class ModCapabilities {
                 side != null && state.getValue(EnergyCableBlock.CONNECTIONS.get(side)) == CableConnection.DISABLED
                         ? null : new CableEnergyHandler(level, pos, side, ((EnergyCableBlock) state.getBlock()).getTransferRate()),
                 ModBlocks.ENERGY_CABLE.get(), ModBlocks.FUSION_CABLE.get(), ModBlocks.ANTIMATTER_CABLE.get(), ModBlocks.SINGULARITY_CABLE.get());
+    }
+
+    /** Factories: their machine's items, FE and tanks. */
+    private static void factories(RegisterCapabilitiesEvent event) {
+        processing(event, ModBlockEntities.ELECTRIC_SMELTING_FACTORY.get(), ModBlockEntities.PLASMA_GRANULATING_FACTORY.get(),
+                ModBlockEntities.PLASMA_SMELTING_FACTORY.get(), ModBlockEntities.ANTIMATTER_GRANULATING_FACTORY.get(),
+                ModBlockEntities.ANTIMATTER_SMELTING_FACTORY.get());
+        processing(event, ModBlockEntities.PURIFYING_FACTORY.get(), OrePurifierBlockEntity::getFluidHandler);
+        processing(event, ModBlockEntities.ANTIMATTER_PURIFYING_FACTORY.get(), OrePurifierBlockEntity::getFluidHandler);
+        processing(event, ModBlockEntities.ANTIMATTER_WASHING_FACTORY.get(), OreWasherBlockEntity::getFluidHandler);
     }
 
     /** Creative blocks: endless FE / fluid / items out of every face. */

@@ -97,10 +97,16 @@ public abstract class MachineBlock extends Block implements EntityBlock {
         };
     }
 
+    /**
+     * Set while a Factory Upgrade Kit swaps a machine for its factory: everything moves across, so nothing may drop.
+     * (26.1 swaps with {@code UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS}, which 1.21.1 doesn't have.) Server thread only.
+     */
+    public static boolean swapping;
+
     /** Breaking (not just re-lighting) the machine: its block entity drops what it holds first (see {@link BlockRemoval}). */
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BlockRemoval blockEntity) {
+        if (!swapping && !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BlockRemoval blockEntity) {
             blockEntity.preRemoveSideEffects(pos, state);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

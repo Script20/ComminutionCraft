@@ -29,15 +29,23 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.COAL_SMELTER.get());
                         output.accept(ModItems.ELECTRIC_GRANULATOR.get());
                         output.accept(ModItems.ELECTRIC_SMELTER.get());
+                        output.accept(ModItems.ELECTRIC_SMELTING_FACTORY.get());
                         output.accept(ModItems.PLASMA_GRANULATOR.get());
                         output.accept(ModItems.PLASMA_SMELTER.get());
                         output.accept(ModItems.ORE_WASHER.get());
+                        output.accept(ModItems.PLASMA_GRANULATING_FACTORY.get());
+                        output.accept(ModItems.PLASMA_SMELTING_FACTORY.get());
                         output.accept(ModItems.ORE_PURIFIER.get());
+                        output.accept(ModItems.PURIFYING_FACTORY.get());
                         output.accept(ModItems.ANTIMATTER_GRANULATOR.get());
                         output.accept(ModItems.ANTIMATTER_SMELTER.get());
                         output.accept(ModItems.FROTH_FLOTATION_CELL.get());
                         output.accept(ModItems.ANTIMATTER_WASHER.get());
                         output.accept(ModItems.ANTIMATTER_PURIFIER.get());
+                        output.accept(ModItems.ANTIMATTER_GRANULATING_FACTORY.get());
+                        output.accept(ModItems.ANTIMATTER_SMELTING_FACTORY.get());
+                        output.accept(ModItems.ANTIMATTER_WASHING_FACTORY.get());
+                        output.accept(ModItems.ANTIMATTER_PURIFYING_FACTORY.get());
                         output.accept(ModItems.SINGULARITY_PROCESSOR.get());
                         // Machines
                         output.accept(ModItems.ATMOSPHERIC_WATER_GENERATOR.get());
@@ -98,6 +106,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ENERGY_UPGRADE.get());
                         output.accept(ModItems.GAS_UPGRADE.get());
                         output.accept(ModItems.LIQUID_UPGRADE.get());
+                        output.accept(ModItems.ELECTRIC_FACTORY_KIT.get());
+                        output.accept(ModItems.PLASMA_FACTORY_KIT.get());
+                        output.accept(ModItems.FUSION_FACTORY_KIT.get());
+                        output.accept(ModItems.ANTIMATTER_FACTORY_KIT.get());
                         // Ores: washed, purified, granulated per metal. Other mods' metals only appear when some installed mod adds them.
                         ProcessedMetal.ALL.stream()
                                 .filter(ProcessedMetal::isAvailable)
