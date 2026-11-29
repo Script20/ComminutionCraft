@@ -204,9 +204,10 @@ public class ItemPipeBlockEntity extends BlockEntity {
     }
 
     /**
-     * Pulls up to the config amount out of the block on {@code direction}: starting at the slot after the one it last
-     * pulled from, it goes round the slots until the pull is full (2 from one slot, 6 from the next...). Each slot's
-     * items travel as their own stack, to whatever target takes them.
+     * Pulls up to the config amount out of the block on {@code direction}: starting at {@link PipeSide#nextSlot}, it
+     * goes round the slots until the pull is full (2 from one slot, 6 from the next...). The next pull starts at the
+     * first slot it took from that still has items, so a slot is emptied before the pipe moves on (owner, 2026-11-29);
+     * once it's empty, the slot after it. Each slot's items travel as their own stack, to whatever target takes them.
      */
     private void pull(ServerLevel level, BlockPos pos, Direction direction, PipeSide side) {
         ResourceHandler<ItemResource> source = level.getCapability(Capabilities.Item.BLOCK, pos.relative(direction), direction.getOpposite());
@@ -216,6 +217,8 @@ public class ItemPipeBlockEntity extends BlockEntity {
         int size = source.size();
         int budget = extractAmount();
         int start = side.nextSlot;
+        int stay = -1;
+        int after = -1;
         for (int i = 0; i < size && budget > 0; i++) {
             int slot = Math.floorMod(start + i, size);
             ItemResource resource = source.getResource(slot);
@@ -248,9 +251,20 @@ public class ItemPipeBlockEntity extends BlockEntity {
             }
             if (moved > 0) {
                 budget -= moved;
-                side.nextSlot = slot + 1;
+                if (stay < 0) {
+                    if (source.getAmountAsLong(slot) > 0) {
+                        stay = slot;
+                    } else {
+                        after = slot + 1;
+                    }
+                }
                 setChanged();
             }
+        }
+        if (stay >= 0) {
+            side.nextSlot = stay;
+        } else if (after >= 0) {
+            side.nextSlot = after;
         }
     }
 

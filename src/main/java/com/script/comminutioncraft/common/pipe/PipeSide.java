@@ -29,8 +29,9 @@ public final class PipeSide {
     /** Round robin: which target is next. */
     int robin;
     /**
-     * Which slot of the source the next pull starts at: pulls go round all the slots instead of always taking the first
-     * one with anything in it (a machine topping that slot up kept the others from ever draining - owner, 2026-11-22).
+     * Which slot of the source the next pull starts at: the slot it's emptying, then the one after it, so pulls go round
+     * all the slots instead of always starting at the first one with anything in it (a machine topping that slot up kept
+     * the others from ever draining - owner, 2026-11-22), but finish one slot before the next (owner, 2026-11-29).
      */
     int nextSlot;
     /** Ticks until this Extract side pulls again. */

@@ -200,6 +200,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("item_pipe_stuffed_then_recovers", () -> ModGameTests::itemPipeStuffedThenRecovers);
         TEST_FUNCTIONS.register("item_pipe_pulls_only_what_fits", () -> ModGameTests::itemPipePullsOnlyWhatFits);
         TEST_FUNCTIONS.register("item_pipe_goes_round_the_slots", () -> ModGameTests::itemPipeGoesRoundTheSlots);
+        TEST_FUNCTIONS.register("item_pipe_empties_a_slot_before_the_next", () -> ModGameTests::itemPipeEmptiesASlotBeforeTheNext);
         TEST_FUNCTIONS.register("item_pipe_tops_up_from_the_next_slot", () -> ModGameTests::itemPipeTopsUpFromTheNextSlot);
         TEST_FUNCTIONS.register("fusion_item_pipe_moves_instantly", () -> ModGameTests::fusionItemPipeMovesInstantly);
         TEST_FUNCTIONS.register("fusion_item_pipe_keeps_to_itself", () -> ModGameTests::fusionItemPipeKeepsToItself);
@@ -1995,21 +1996,41 @@ public final class ModGameTests {
      * travel down the line into the chest.
      */
     /**
-     * An Extract side goes round the source's slots (owner, 2026-11-22: an Ore Miner kept topping up its first slot, so
-     * the pipe never got to the others): with raw iron in slot 1 and coal in slot 2, the second pull already takes coal.
+     * An Extract side empties a slot before moving on (owner, 2026-11-29): with 20 raw iron in slot 1 and coal in slot
+     * 2, pulls of 8 take 8 + 8 iron, then the last 4 iron topped up with 4 coal - the coal is untouched until the iron
+     * runs out. (Before, each pull started one slot further on, so coal went with the second pull.)
+     */
+    private static void itemPipeEmptiesASlotBeforeTheNext(GameTestHelper helper) {
+        BlockPos barrel = itemPipeLine(helper);
+        BarrelBlockEntity source = helper.getBlockEntity(barrel, BarrelBlockEntity.class);
+        source.setItem(0, new ItemStack(Items.RAW_IRON, 20));
+        source.setItem(1, new ItemStack(Items.COAL, 64));
+        helper.setBlock(new BlockPos(1, 2, 2), Blocks.REDSTONE_BLOCK);
+        helper.succeedWhen(() -> helper.assertTrue(source.countItem(Items.RAW_IRON) == 0 && source.countItem(Items.COAL) == 60,
+                "The iron should run out just as the first 4 coal go; left " + source.countItem(Items.RAW_IRON) + " iron, "
+                        + source.countItem(Items.COAL) + " coal"));
+    }
+
+    /**
+     * Pulls still go round the slots (owner, 2026-11-22: an Ore Miner kept topping up its first slot): once slot 1 is
+     * empty the next pull starts after it, so when slot 1 is refilled the pipe carries on with slot 2 first.
      */
     private static void itemPipeGoesRoundTheSlots(GameTestHelper helper) {
         BlockPos barrel = itemPipeLine(helper);
         BarrelBlockEntity source = helper.getBlockEntity(barrel, BarrelBlockEntity.class);
-        source.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+        source.setItem(0, new ItemStack(Items.RAW_IRON, 8));
         source.setItem(1, new ItemStack(Items.COAL, 64));
         helper.setBlock(new BlockPos(1, 2, 2), Blocks.REDSTONE_BLOCK);
+        boolean[] refilled = {false};
         helper.succeedWhen(() -> {
-            helper.assertTrue(source.countItem(Items.RAW_IRON) < 64 && source.countItem(Items.COAL) < 64,
-                    "Both slots should be pulled from, raw iron left " + source.countItem(Items.RAW_IRON)
-                            + ", coal left " + source.countItem(Items.COAL));
-            helper.assertTrue(source.countItem(Items.RAW_IRON) > 64 - 3 * ItemPipeBlockEntity.EXTRACT_AMOUNT.get(),
-                    "It shouldn't empty the first slot before turning to the second");
+            if (!refilled[0]) {
+                helper.assertTrue(source.countItem(Items.RAW_IRON) == 0, "The first pull should take all 8 raw iron");
+                source.setItem(0, new ItemStack(Items.RAW_IRON, 8));
+                refilled[0] = true;
+            }
+            helper.assertTrue(source.countItem(Items.COAL) == 56 && source.countItem(Items.RAW_IRON) == 8,
+                    "After slot 1 is refilled the next pull should take coal; left " + source.countItem(Items.RAW_IRON)
+                            + " iron, " + source.countItem(Items.COAL) + " coal");
         });
     }
 
