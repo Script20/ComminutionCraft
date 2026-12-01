@@ -117,7 +117,8 @@ public class MachineFluidTank extends FluidTank {
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            return in && MachineFluidTank.this.isFluidValid(tank, stack);
+            // what the tank holds, either way: pipes ask this to decide whether to join an Output face (fill() refuses)
+            return MachineFluidTank.this.isFluidValid(tank, stack);
         }
 
         @Override

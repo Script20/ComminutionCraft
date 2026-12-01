@@ -910,6 +910,27 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+    /**
+     * A Plasma Cable joins a tank's Output face (its bottom) and carries the plasma the tank pushes out into another
+     * tank (1.21.1's extract-only tank view used to say it couldn't hold plasma, so the cable stayed cut off).
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void plasmaCableJoinsTankOutput(GameTestHelper helper) {
+        BlockPos sourcePos = new BlockPos(2, 3, 2);
+        BlockPos cable = new BlockPos(2, 2, 2);
+        BlockPos targetPos = new BlockPos(3, 2, 2);
+        helper.setBlock(sourcePos, ModBlocks.FLUID_TANK.get());
+        helper.setBlock(targetPos, ModBlocks.FLUID_TANK.get());
+        placeConduit(helper, cable, ModBlocks.PLASMA_CABLE.get());
+        assertConnection(helper, cable, Direction.UP, CableConnection.MACHINE);
+        assertConnection(helper, cable, Direction.EAST, CableConnection.MACHINE);
+
+        be(helper, sourcePos, FluidTankBlockEntity.class).getTank().fill(ModFluids.PLASMA.get(), 4_000);
+        FluidTankBlockEntity target = be(helper, targetPos, FluidTankBlockEntity.class);
+        helper.succeedWhen(() -> helper.assertTrue(target.getTank().getAmount() > 0,
+                "No plasma reached the tank through the cable"));
+    }
+
     /** Electronic Circuit + 100 mB plasma -> Plasma Circuit. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void circuitAssemblerMakesPlasmaCircuit(GameTestHelper helper) {
