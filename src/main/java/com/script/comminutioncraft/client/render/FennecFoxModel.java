@@ -16,8 +16,11 @@ import net.minecraft.util.Mth;
  * 3x5x1 ears tilted out, body 6x5x9, legs 2x4x2, a 3x3x8 tail hanging back and down. Texture 64 x 32, box UV.
  */
 public class FennecFoxModel extends AgeableListModel<FennecFox> {
-    /** Positive xRot swings a part's far (+z) end down in model space: the tail hangs back and down. */
-    private static final float TAIL_DROOP = 0.6F;
+    /**
+     * Model space has y pointing down, so a positive xRot swings a part's far (+z) end UP: the tail needs a negative
+     * one to hang back and down.
+     */
+    private static final float TAIL_DROOP = -0.6F;
 
     private final ModelPart head;
     private final ModelPart body;
@@ -99,17 +102,17 @@ public class FennecFoxModel extends AgeableListModel<FennecFox> {
      * lies behind on the ground.
      */
     private void sit() {
-        body.xRot = 0.4F; // front up (a negative tilt dipped the front into the ground)
+        body.xRot = -0.4F; // front up (a positive tilt dips the chest into the ground and leaves the head floating)
         body.y += 3.5F;
         leftFrontLeg.xRot = 0.0F;
         rightFrontLeg.xRot = 0.0F;
-        leftHindLeg.xRot = 1.45F; // feet forward, under the body
-        rightHindLeg.xRot = 1.45F;
+        leftHindLeg.xRot = -1.45F; // feet forward, under the body
+        rightHindLeg.xRot = -1.45F;
         leftHindLeg.y += 2.5F;
         rightHindLeg.y += 2.5F;
         tail.y += 3.0F;
         tail.z += 1.5F;
-        tail.xRot = 0.05F;
+        tail.xRot = -0.05F;
         tail.yRot = 0.0F;
     }
 }
