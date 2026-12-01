@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "comminutioncraft:machine_shaped",
   "category": "misc",
   "key": {
     "B": {

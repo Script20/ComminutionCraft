@@ -128,7 +128,8 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     @Override
-    protected void buildRecipes(RecipeOutput output) {
+    protected void buildRecipes(RecipeOutput plainOutput) {
+        RecipeOutput output = new MachineRecipeOutput(plainOutput); // recipes with a machine in them give its upgrade cards back
         for (ProcessedMetal metal : ProcessedMetal.ALL) {
             // Other mods' metals: only load when some mod provides both the raw ore and the ingot.
             RecipeOutput out = metal.fromOtherMods()
