@@ -245,6 +245,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("upgrades_shift_click_only_into_upgrade_slots", () -> ModGameTests::upgradesShiftClickOnlyIntoUpgradeSlots);
         TEST_FUNCTIONS.register("ore_miner_snake_order", () -> ModGameTests::oreMinerSnakeOrder);
         TEST_FUNCTIONS.register("ore_miner_mines_its_chunk", () -> ModGameTests::oreMinerMinesItsChunk);
+        TEST_FUNCTIONS.register("ore_miner_start_scans_again", () -> ModGameTests::oreMinerStartScansAgain);
         TEST_FUNCTIONS.register("fennec_fox_tames_only_when_sneaking", () -> ModGameTests::fennecFoxTamesOnlyWhenSneaking);
         TEST_FUNCTIONS.register("fennec_fox_breeds_when_tamed", () -> ModGameTests::fennecFoxBreedsWhenTamed);
     }
@@ -1216,8 +1217,8 @@ public final class ModGameTests {
         miner.getControls().setSide(RelativeSide.BOTTOM, SideMode.NONE); // keep the drops in to count them
         helper.runAfterDelay(20, () -> { // placed miners wait for Start
             helper.assertBlockPresent(Blocks.DEEPSLATE_EMERALD_ORE, emerald);
+            miner.handleButton(OreMinerBlockEntity.BUTTON_RUN); // Start (from chunk 0)
             miner.jumpTo(1); // its own chunk
-            miner.handleButton(OreMinerBlockEntity.BUTTON_RUN);
         });
         helper.succeedWhen(() -> {
             helper.assertBlockPresent(Blocks.DEEPSLATE, emerald);
@@ -1232,6 +1233,33 @@ public final class ModGameTests {
             }
             helper.assertTrue(emeralds == 1 && quartzes == 1, "Expected an emerald and a quartz in the outputs, got " + emeralds + " / " + quartzes);
             miner.getControls().setRedstone(RedstoneMode.HIGH); // stop it before it reaches the next chunk
+        });
+    }
+
+    /**
+     * Start begins again from the first chunk with a fresh scan (owner, 2026-12-01: a filter changed while stopped
+     * was ignored, since the miner carried on with the ore list it had already scanned).
+     */
+    private static void oreMinerStartScansAgain(GameTestHelper helper) {
+        BlockPos minerPos = new BlockPos(2, 1, 2);
+        helper.setBlock(minerPos, ModBlocks.PLASMA_ORE_MINER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(minerPos.above(), ModBlocks.CREATIVE_ENERGY_BATTERY.get());
+        OreMinerBlockEntity miner = helper.getBlockEntity(minerPos, OreMinerBlockEntity.class);
+        helper.runAfterDelay(20, () -> {
+            miner.handleButton(OreMinerBlockEntity.BUTTON_RUN);
+            miner.jumpTo(3);
+        });
+        helper.runAfterDelay(22, () -> {
+            int before = miner.dataAccess().get(OreMinerBlockEntity.DATA_CHUNK);
+            helper.assertTrue(before >= 4, "Expected the miner past chunk 3, it shows chunk " + before);
+            miner.handleButton(OreMinerBlockEntity.BUTTON_RUN); // Stop
+            miner.handleButton(OreMinerBlockEntity.BUTTON_RUN); // Start
+            int after = miner.dataAccess().get(OreMinerBlockEntity.DATA_CHUNK);
+            int phase = miner.dataAccess().get(OreMinerBlockEntity.DATA_PHASE);
+            helper.assertTrue(after == 1 && phase == OreMinerBlockEntity.Phase.SCANNING.ordinal(),
+                    "Start should scan chunk 1 again, it shows chunk " + after + " in phase " + phase);
+            miner.handleButton(OreMinerBlockEntity.BUTTON_RUN); // stop it again
+            helper.succeed();
         });
     }
 

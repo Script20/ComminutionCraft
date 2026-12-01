@@ -117,7 +117,11 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
     private boolean blacklist;
     private boolean fillStone = true;
     private boolean oreBlocks;
-    /** Placed miners start stopped, so they can be set up first (owner, 2026-11-22); the Start button runs them. */
+    /**
+     * Placed miners start stopped, so they can be set up first (owner, 2026-11-22); the Start button runs them, and
+     * starts again from the first chunk (owner, 2026-12-01): a chunk's ore list is picked by the filter when it is
+     * scanned, so a changed filter only counts after a fresh scan.
+     */
     private boolean running;
 
     private final MachineEnergyStorage energy;
@@ -548,7 +552,12 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
 
     public boolean handleButton(int id) {
         switch (id) {
-            case BUTTON_RUN -> running = !running;
+            case BUTTON_RUN -> {
+                running = !running;
+                if (running) {
+                    restart(getFacing());
+                }
+            }
             case BUTTON_FILL -> fillStone = !fillStone;
             case BUTTON_DROPS -> {
                 if (!tier().hasOptions()) {
