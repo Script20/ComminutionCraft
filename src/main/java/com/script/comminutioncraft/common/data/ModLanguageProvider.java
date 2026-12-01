@@ -392,9 +392,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.comminutioncraft.ore_miner.waiting.loading", "Loading the chunk...");
         add("gui.comminutioncraft.ore_miner.waiting.stopped", "Stopped: press Start");
         add("gui.comminutioncraft.ore_miner.start", "Start");
-        add("gui.comminutioncraft.ore_miner.start.desc", "The miner is stopped: Click to start");
+        add("gui.comminutioncraft.ore_miner.start.desc", "The miner is stopped: Click to start from the first chunk again, with the current settings");
         add("gui.comminutioncraft.ore_miner.stop", "Stop");
-        add("gui.comminutioncraft.ore_miner.stop.desc", "Pauses the miner; it carries on from where it was");
+        add("gui.comminutioncraft.ore_miner.stop.desc", "Stops the miner; Start begins again from the first chunk");
         add("gui.comminutioncraft.ore_miner.fill.stone", "Fill: Stone");
         add("gui.comminutioncraft.ore_miner.fill.stone.desc", "Mined ores are replaced with matching stone, so nothing caves in or floods");
         add("gui.comminutioncraft.ore_miner.fill.air", "Fill: Air");
