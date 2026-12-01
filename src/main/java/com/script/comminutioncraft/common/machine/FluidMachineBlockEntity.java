@@ -108,6 +108,7 @@ public abstract class FluidMachineBlockEntity extends BlockEntity implements Tic
                 case DATA_SIDES -> controls.packSides();
                 case DATA_RATE -> EnergySync.low(rate);
                 case DATA_RATE_HIGH -> EnergySync.high(rate);
+                case DATA_UPGRADES -> upgrades.allowedMask();
                 default -> 0;
             };
         }
@@ -414,5 +415,10 @@ public abstract class FluidMachineBlockEntity extends BlockEntity implements Tic
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
         return new FluidMachineMenu(getMenuType(), containerId, inventory, this, dataAccess);
+    }
+
+    /** What the open GUI is sent (GameTests read it to check the client side). */
+    public ContainerData menuData() {
+        return dataAccess;
     }
 }

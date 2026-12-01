@@ -33,6 +33,7 @@ import com.script.comminutioncraft.common.machine.EnergyBatteryBlock;
 import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.EventHorizonReactorBlockEntity;
 import com.script.comminutioncraft.common.machine.Factories;
+import com.script.comminutioncraft.common.machine.FluidMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FuelMachineBlockEntity;
@@ -55,6 +56,7 @@ import com.script.comminutioncraft.common.machine.control.RedstoneMode;
 import com.script.comminutioncraft.common.machine.control.RelativeSide;
 import com.script.comminutioncraft.common.machine.control.SideMode;
 import com.script.comminutioncraft.common.machine.miner.OreMinerBlockEntity;
+import com.script.comminutioncraft.common.machine.upgrade.MachineUpgrades;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlockEntity;
@@ -246,6 +248,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("ore_miner_snake_order", () -> ModGameTests::oreMinerSnakeOrder);
         TEST_FUNCTIONS.register("ore_miner_mines_its_chunk", () -> ModGameTests::oreMinerMinesItsChunk);
         TEST_FUNCTIONS.register("ore_miner_start_scans_again", () -> ModGameTests::oreMinerStartScansAgain);
+        TEST_FUNCTIONS.register("fluid_machines_send_their_upgrades", () -> ModGameTests::fluidMachinesSendTheirUpgrades);
         TEST_FUNCTIONS.register("fennec_fox_tames_only_when_sneaking", () -> ModGameTests::fennecFoxTamesOnlyWhenSneaking);
         TEST_FUNCTIONS.register("fennec_fox_breeds_when_tamed", () -> ModGameTests::fennecFoxBreedsWhenTamed);
     }
@@ -2780,4 +2783,25 @@ public final class ModGameTests {
     }
 
     private ModGameTests() {}
+
+    /**
+     * The fluid machines send which upgrades they take to the GUI (owner, 2026-12-01: the Isotope Separator's panel said
+     * Speed and Energy were "Not used here" and had no Liquid row, because the mask was never filled in): the separator
+     * takes Liquid (water), the breeder Gas (deuterium), both Speed and Energy.
+     */
+    private static void fluidMachinesSendTheirUpgrades(GameTestHelper helper) {
+        BlockPos separatorPos = new BlockPos(1, 1, 2);
+        BlockPos breederPos = new BlockPos(3, 1, 2);
+        helper.setBlock(separatorPos, ModBlocks.ISOTOPE_SEPARATOR.get());
+        helper.setBlock(breederPos, ModBlocks.TRITIUM_BREEDER.get());
+        MachineUpgrades separator = MachineUpgrades.client(() -> helper.getBlockEntity(separatorPos, FluidMachineBlockEntity.class).menuData().get(FluidMachineBlockEntity.DATA_UPGRADES));
+        MachineUpgrades breeder = MachineUpgrades.client(() -> helper.getBlockEntity(breederPos, FluidMachineBlockEntity.class).menuData().get(FluidMachineBlockEntity.DATA_UPGRADES));
+        helper.assertTrue(separator.allows(UpgradeType.SPEED) && separator.allows(UpgradeType.ENERGY)
+                && separator.allows(UpgradeType.LIQUID) && !separator.allows(UpgradeType.GAS),
+                "The separator's GUI should offer Speed, Energy and Liquid, mask " + separator.allowedMask());
+        helper.assertTrue(breeder.allows(UpgradeType.SPEED) && breeder.allows(UpgradeType.ENERGY)
+                && breeder.allows(UpgradeType.GAS) && !breeder.allows(UpgradeType.LIQUID),
+                "The breeder's GUI should offer Speed, Energy and Gas, mask " + breeder.allowedMask());
+        helper.succeed();
+    }
 }
