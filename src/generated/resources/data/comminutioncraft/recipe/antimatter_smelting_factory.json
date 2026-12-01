@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "comminutioncraft:machine_shapeless",
   "category": "misc",
   "ingredients": [
     "comminutioncraft:antimatter_smelter",

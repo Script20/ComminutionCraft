@@ -249,6 +249,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("ore_miner_mines_its_chunk", () -> ModGameTests::oreMinerMinesItsChunk);
         TEST_FUNCTIONS.register("ore_miner_start_scans_again", () -> ModGameTests::oreMinerStartScansAgain);
         TEST_FUNCTIONS.register("fluid_machines_send_their_upgrades", () -> ModGameTests::fluidMachinesSendTheirUpgrades);
+        TEST_FUNCTIONS.register("machine_crafting_gives_upgrades_back", () -> ModGameTests::machineCraftingGivesUpgradesBack);
         TEST_FUNCTIONS.register("fennec_fox_tames_only_when_sneaking", () -> ModGameTests::fennecFoxTamesOnlyWhenSneaking);
         TEST_FUNCTIONS.register("fennec_fox_breeds_when_tamed", () -> ModGameTests::fennecFoxBreedsWhenTamed);
     }
@@ -1237,6 +1238,39 @@ public final class ModGameTests {
             helper.assertTrue(emeralds == 1 && quartzes == 1, "Expected an emerald and a quartz in the outputs, got " + emeralds + " / " + quartzes);
             miner.getControls().setRedstone(RedstoneMode.HIGH); // stop it before it reaches the next chunk
         });
+    }
+
+    /**
+     * Crafting a machine that carries upgrades (wrench pickup) into the next tier gives the cards back in the grid (owner,
+     * 2026-12-01): an Electric Granulator with 3 Speed, 8 Energy and 1 Liquid -> Plasma Granulator leaves all of them,
+     * the first in the granulator's own slot. A machine without upgrades leaves nothing.
+     */
+    private static void machineCraftingGivesUpgradesBack(GameTestHelper helper) {
+        var holder = helper.getLevel().getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, ComminutionCraft.id("plasma_granulator")));
+        helper.assertTrue(holder.isPresent(), "The plasma granulator recipe didn't load");
+        var recipe = (CraftingRecipe) holder.get().value();
+        ItemStack upgraded = new ItemStack(ModItems.ELECTRIC_GRANULATOR.get());
+        upgraded.set(ModDataComponents.UPGRADES.get(), List.of(3, 8, 0, 1)); // Speed, Energy, Gas, Liquid
+        for (ItemStack machine : List.of(upgraded, new ItemStack(ModItems.ELECTRIC_GRANULATOR.get()))) {
+            ItemStack iron = new ItemStack(Items.IRON_INGOT);
+            ItemStack gold = new ItemStack(Items.GOLD_INGOT);
+            ItemStack circuit = new ItemStack(ModItems.PLASMA_CIRCUIT.get());
+            var input = CraftingInput.of(3, 3, List.of(iron, circuit, iron.copy(), gold, machine, gold.copy(), iron.copy(), circuit.copy(), iron.copy()));
+            helper.assertTrue(recipe.matches(input, helper.getLevel()), "The granulator grid doesn't match the plasma granulator recipe");
+            var rest = recipe.getRemainingItems(input);
+            int[] cards = new int[UpgradeType.values().length];
+            for (ItemStack left : rest) {
+                UpgradeType type = UpgradeType.of(left);
+                if (type != null) {
+                    cards[type.ordinal()] += left.getCount();
+                }
+            }
+            int[] expected = machine == upgraded ? new int[] {3, 8, 0, 1} : new int[4];
+            helper.assertTrue(Arrays.equals(cards, expected), "Expected cards " + Arrays.toString(expected)
+                    + " back in the grid, got " + Arrays.toString(cards));
+            helper.assertTrue(machine != upgraded || UpgradeType.of(rest.get(4)) != null, "The first card should go where the machine was");
+        }
+        helper.succeed();
     }
 
     /**

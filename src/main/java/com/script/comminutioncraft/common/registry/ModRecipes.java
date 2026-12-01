@@ -5,6 +5,8 @@ import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
 import com.script.comminutioncraft.common.recipe.DrillBitRecipe;
 import com.script.comminutioncraft.common.recipe.FlotationRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
+import com.script.comminutioncraft.common.recipe.MachineShapedRecipe;
+import com.script.comminutioncraft.common.recipe.MachineShapelessRecipe;
 import com.script.comminutioncraft.common.recipe.PressingRecipe;
 import com.script.comminutioncraft.common.recipe.PurifyingRecipe;
 import com.script.comminutioncraft.common.recipe.SingularityRecipe;
@@ -31,6 +33,13 @@ public final class ModRecipes {
     /** "comminutioncraft:tool_upgrade" — shaped; the next tier's drill / chainsaw keeps the old one's FE. */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ToolUpgradeRecipe>> TOOL_UPGRADE_SERIALIZER =
             RECIPE_SERIALIZERS.register("tool_upgrade", () -> new RecipeSerializer<>(ToolUpgradeRecipe.MAP_CODEC, ToolUpgradeRecipe.STREAM_CODEC));
+
+    /** "comminutioncraft:machine_shaped" / "machine_shapeless" — crafting with a machine in it; its upgrade cards come back. */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MachineShapedRecipe>> MACHINE_SHAPED_SERIALIZER =
+            RECIPE_SERIALIZERS.register("machine_shaped", () -> new RecipeSerializer<>(MachineShapedRecipe.MAP_CODEC, MachineShapedRecipe.STREAM_CODEC));
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MachineShapelessRecipe>> MACHINE_SHAPELESS_SERIALIZER =
+            RECIPE_SERIALIZERS.register("machine_shapeless", () -> new RecipeSerializer<>(MachineShapelessRecipe.MAP_CODEC,
+                    MachineShapelessRecipe.STREAM_CODEC));
 
     /** "comminutioncraft:granulating" — used by the Coal Granulator (and future granulators). */
     public static final DeferredHolder<RecipeType<?>, RecipeType<GranulatingRecipe>> GRANULATING_TYPE =

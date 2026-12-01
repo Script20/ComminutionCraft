@@ -1020,7 +1020,8 @@ public class ModRecipeProvider extends RecipeProvider {
 
         @Override
         protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new ModRecipeProvider(registries, output);
+            // recipes with a machine in them give its upgrade cards back (MachineRecipeOutput)
+            return new ModRecipeProvider(registries, new MachineRecipeOutput(output, registries));
         }
 
         @Override
