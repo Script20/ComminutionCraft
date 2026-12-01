@@ -1,5 +1,7 @@
 package com.script.comminutioncraft.gametest;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.CableConnection;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
@@ -71,6 +73,7 @@ import com.script.comminutioncraft.common.registry.ModEntities;
 import com.script.comminutioncraft.common.registry.ModFluids;
 import com.script.comminutioncraft.common.registry.ModItems;
 import com.script.comminutioncraft.common.storage.SoarynChestBlockEntity;
+import io.netty.buffer.Unpooled;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -85,6 +88,7 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -156,6 +160,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("lava_gets_volcanic_basalt_crust", () -> ModGameTests::lavaGetsVolcanicBasaltCrust);
         TEST_FUNCTIONS.register("no_crust_without_lava", () -> ModGameTests::noCrustWithoutLava);
         TEST_FUNCTIONS.register("tag_smelting_gives_tag_item", () -> ModGameTests::tagSmeltingGivesTagItem);
+        TEST_FUNCTIONS.register("unified_recipe_results_load", () -> ModGameTests::unifiedRecipeResultsLoad);
         TEST_FUNCTIONS.register("redstone_high_waits_for_signal", () -> ModGameTests::redstoneHighWaitsForSignal);
         TEST_FUNCTIONS.register("side_config_follows_rotation", () -> ModGameTests::sideConfigFollowsRotation);
         TEST_FUNCTIONS.register("wrench_configure_cycles_face", () -> ModGameTests::wrenchConfigureCyclesFace);
@@ -395,6 +400,32 @@ public final class ModGameTests {
         helper.assertTrue(result.is(Items.IRON_INGOT) && result.getCount() == 2, "Expected 2 iron ingots from c:ingots/iron, got " + result);
         helper.assertTrue(ProcessedMetal.ALL.stream().filter(ProcessedMetal::fromOtherMods).noneMatch(ProcessedMetal::isAvailable),
                 "A modded metal reports itself available in a world without that mod");
+        helper.succeed();
+    }
+
+    /**
+     * Unifier mods (Almost Unified in All The Mods packs) rewrite our tag results into a fixed item; the owner's pack
+     * logged "No key tag" for every singularity / tag-smelting recipe. A TagResult reads {"item": ...} and {"id": ...}
+     * as well as {"tag": ...}, still writes the tag form, and goes over the network either way.
+     */
+    private static void unifiedRecipeResultsLoad(GameTestHelper helper) {
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        String[] forms = {"{\"tag\": \"c:ingots/iron\", \"count\": 2}", "{\"item\": \"minecraft:gold_ingot\", \"count\": 5}",
+                "{\"id\": \"minecraft:copper_ingot\"}"};
+        Item[] items = {Items.IRON_INGOT, Items.GOLD_INGOT, Items.COPPER_INGOT};
+        int[] counts = {2, 5, 1};
+        for (int n = 0; n < forms.length; n++) {
+            var parsed = TagResult.CODEC.parse(ops, JsonParser.parseString(forms[n]));
+            helper.assertTrue(parsed.isSuccess(), "Couldn't read result " + forms[n] + ": " + parsed);
+            TagResult result = parsed.getOrThrow();
+            var stack = result.resolve();
+            helper.assertTrue(stack.item().value() == items[n] && stack.count() == counts[n], "Result " + forms[n] + " gave " + stack);
+            var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+            TagResult.STREAM_CODEC.encode(buffer, result);
+            helper.assertTrue(TagResult.STREAM_CODEC.decode(buffer).equals(result), "Result " + forms[n] + " changed over the network");
+        }
+        var written = TagResult.CODEC.encodeStart(ops, new TagResult(ProcessedMetal.commonItemTag("ingots/iron"), 2)).getOrThrow();
+        helper.assertTrue(written.getAsJsonObject().has("tag"), "A tag result should still be written as a tag, got " + written);
         helper.succeed();
     }
 
