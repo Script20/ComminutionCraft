@@ -176,6 +176,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("oxygen_leaves_by_byproduct_face", () -> ModGameTests::oxygenLeavesByByproductFace);
         TEST_FUNCTIONS.register("energy_cable_caps_per_tick", () -> ModGameTests::energyCableCapsPerTick);
         TEST_FUNCTIONS.register("plasma_cable_carries_only_plasma", () -> ModGameTests::plasmaCableCarriesOnlyPlasma);
+        TEST_FUNCTIONS.register("plasma_cable_joins_tank_output", () -> ModGameTests::plasmaCableJoinsTankOutput);
         TEST_FUNCTIONS.register("containment_cell_holds_only_antimatter", () -> ModGameTests::containmentCellHoldsOnlyAntimatter);
         TEST_FUNCTIONS.register("magnetic_conduit_carries_only_antimatter", () -> ModGameTests::magneticConduitCarriesOnlyAntimatter);
         TEST_FUNCTIONS.register("cable_tiers_dont_join", () -> ModGameTests::cableTiersDontJoin);
@@ -856,6 +857,23 @@ public final class ModGameTests {
             helper.assertTrue(next == 600, "Next tick the cable should carry 600 FE again, carried " + next);
             helper.succeed();
         });
+    }
+
+    /** A Plasma Cable joins a tank's Output face (its bottom) and carries the plasma the tank pushes out into another tank. */
+    private static void plasmaCableJoinsTankOutput(GameTestHelper helper) {
+        BlockPos sourcePos = new BlockPos(2, 2, 2);
+        BlockPos cable = new BlockPos(2, 1, 2);
+        BlockPos targetPos = new BlockPos(3, 1, 2);
+        helper.setBlock(sourcePos, ModBlocks.FLUID_TANK.get());
+        helper.setBlock(targetPos, ModBlocks.FLUID_TANK.get());
+        placeConduit(helper, cable, ModBlocks.PLASMA_CABLE.get());
+        assertConnection(helper, cable, Direction.UP, CableConnection.MACHINE);
+        assertConnection(helper, cable, Direction.EAST, CableConnection.MACHINE);
+
+        helper.getBlockEntity(sourcePos, FluidTankBlockEntity.class).getTank().fill(FluidResource.of(ModFluids.PLASMA.get()), 4_000);
+        FluidTankBlockEntity target = helper.getBlockEntity(targetPos, FluidTankBlockEntity.class);
+        helper.succeedWhen(() -> helper.assertTrue(target.getTank().getAmount() > 0,
+                "No plasma reached the tank through the cable"));
     }
 
     /**
