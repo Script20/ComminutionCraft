@@ -24,10 +24,15 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.Tags;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * The drill: a pickaxe and a shovel in one. Fusion and up mine 3x3 (the plane facing the player), Antimatter and up
+ * The drill: a pickaxe and a shovel in one. Fusion and up mine 3x3 (flat when the top or bottom is mined, upright on a side), Antimatter and up
  * carry Fortune III, and the Singularity Drill vein-mines an ore when you right-click it.
  */
 public class DrillItem extends PoweredTool {
@@ -68,7 +73,9 @@ public class DrillItem extends PoweredTool {
         if (!minesArea(stack)) {
             return;
         }
-        Direction.Axis axis = Math.abs(player.getXRot()) > 45 ? Direction.Axis.Y : player.getDirection().getAxis();
+        Direction face = minedFace(level, state, pos, player);
+        Direction.Axis axis = face != null ? face.getAxis()
+                : Math.abs(player.getXRot()) > 45 ? Direction.Axis.Y : player.getDirection().getAxis();
         for (int a = -1; a <= 1; a++) {
             for (int b = -1; b <= 1; b++) {
                 if (a == 0 && b == 0) {
@@ -86,6 +93,18 @@ public class DrillItem extends PoweredTool {
                 }
             }
         }
+    }
+
+    /**
+     * The face of the mined block the player was looking at (traced against the block's shape from before it broke), so
+     * the 3x3 lies flat when the top or bottom was mined and stands up when a side was; null if the look misses it.
+     */
+    private static @Nullable Direction minedFace(ServerLevel level, BlockState state, BlockPos pos, ServerPlayer player) {
+        VoxelShape shape = state.getShape(level, pos);
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(Vec3.directionFromRotation(player.getXRot(), player.getYRot()).scale(player.blockInteractionRange() + 1.0));
+        BlockHitResult hit = (shape.isEmpty() ? Shapes.block() : shape).clip(eye, end, pos);
+        return hit == null ? null : hit.getDirection();
     }
 
     /** Singularity Drill: right-click an ore to take the whole vein (the same block, touching, diagonals too). */

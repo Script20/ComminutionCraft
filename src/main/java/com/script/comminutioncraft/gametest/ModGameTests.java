@@ -2203,7 +2203,7 @@ public final class ModGameTests {
         helper.succeed();
     }
 
-    /** A charged Fusion Drill breaks the 3x3 of stone facing the player, using FE for each block. */
+    /** A charged Fusion Drill breaks a 3x3 of stone (the face isn't in view: the plane facing the player), using FE for each block. */
     @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
     public static void fusionDrillMines3x3(GameTestHelper helper) {
         int z = 4;
@@ -2225,6 +2225,59 @@ public final class ModGameTests {
         int expected = 9 * ToolTier.FUSION.energyPerBlock();
         helper.assertTrue(used == expected, "9 blocks should cost " + expected + " FE, used " + used);
         helper.succeed();
+    }
+
+    /**
+     * The 3x3 follows the face that was mined (owner, 2026-12-03): the top of a block seen at a shallow angle gives a
+     * flat 3x3 (the old look rule made it upright), the side of a block seen steeply from above an upright one (the old
+     * rule made it flat). The blocks the other plane would take stay.
+     */
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void drillFollowsTheMinedFace(GameTestHelper helper) {
+        // Top face, looking 30 degrees down from the south: flat 3x3 round (4, 3, 4)
+        for (int x = 3; x <= 5; x++) {
+            for (int z = 3; z <= 5; z++) {
+                helper.setBlock(new BlockPos(x, 3, z), Blocks.STONE);
+            }
+        }
+        helper.setBlock(new BlockPos(3, 2, 4), Blocks.STONE);
+        helper.setBlock(new BlockPos(5, 2, 4), Blocks.STONE);
+        ServerPlayer player = toolPlayer(helper, charged(ModItems.FUSION_DRILL.get()));
+        double rise = 1.62;
+        lookFrom(helper, player, new Vec3(4.5, 3 + 1 + rise, 4.5 + rise / Math.tan(Math.toRadians(30))), 30);
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(4, 3, 4)));
+        for (int x = 3; x <= 5; x++) {
+            for (int z = 3; z <= 5; z++) {
+                helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, 3, z));
+            }
+        }
+        helper.assertBlockPresent(Blocks.STONE, new BlockPos(3, 2, 4));
+        helper.assertBlockPresent(Blocks.STONE, new BlockPos(5, 2, 4));
+
+        // South face, looking 60 degrees down from just outside it: upright 3x3 round (4, 7, 4)
+        for (int x = 3; x <= 5; x++) {
+            for (int y = 7 - 1; y <= 7 + 1; y++) {
+                helper.setBlock(new BlockPos(x, y, 4), Blocks.STONE);
+            }
+        }
+        helper.setBlock(new BlockPos(3, 7, 3), Blocks.STONE);
+        helper.setBlock(new BlockPos(5, 7, 3), Blocks.STONE);
+        lookFrom(helper, player, new Vec3(4.5, 7 + 0.9, 5.05), 60);
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(4, 7, 4)));
+        for (int x = 3; x <= 5; x++) {
+            for (int y = 7 - 1; y <= 7 + 1; y++) {
+                helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, y, 4));
+            }
+        }
+        helper.assertBlockPresent(Blocks.STONE, new BlockPos(3, 7, 3));
+        helper.assertBlockPresent(Blocks.STONE, new BlockPos(5, 7, 3));
+        helper.succeed();
+    }
+
+    /** Puts the player's eyes at a test-relative point, facing north (-z), tilted xRot degrees down. */
+    private static void lookFrom(GameTestHelper helper, ServerPlayer player, Vec3 eye, float xRot) {
+        Vec3 at = helper.absoluteVec(eye);
+        player.moveTo(at.x, at.y - player.getEyeHeight(), at.z, 180, xRot);
     }
 
     /** With no FE a drill mines like a bare hand and gets no drops (stone gives no cobblestone). */
