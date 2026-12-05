@@ -2212,6 +2212,48 @@ public final class ModGameTests {
     }
 
     /**
+     * A whitelist also mines blocks that aren't ores (owner, 2026-12-05): glowstone comes out as dust and stone fills its
+     * spot, while a listed barrel (a block entity) and bedrock (unbreakable) stay.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void oreMinerMinesWhitelistedBlocks(GameTestHelper helper) {
+        BlockPos minerPos = new BlockPos(2, 2, 2);
+        helper.setBlock(minerPos, ModBlocks.PLASMA_ORE_MINER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(minerPos.above(), ModBlocks.CREATIVE_ENERGY_BATTERY.get());
+        BlockPos absolute = helper.absolutePos(minerPos);
+        int dx = (absolute.getX() & 15) == 15 ? -1 : 1; // stay inside the miner's own chunk
+        int dz = (absolute.getZ() & 15) == 15 ? -1 : 1;
+        BlockPos glowstone = minerPos.offset(dx, 0, 0);
+        BlockPos barrel = minerPos.offset(0, 0, dz);
+        BlockPos bedrock = minerPos.offset(dx, 0, dz);
+        helper.setBlock(glowstone, Blocks.GLOWSTONE);
+        helper.setBlock(barrel, Blocks.BARREL);
+        helper.setBlock(bedrock, Blocks.BEDROCK);
+        OreMinerBlockEntity miner = be(helper, minerPos, OreMinerBlockEntity.class);
+        miner.filterView.setItem(0, new ItemStack(ModItems.PLASMA_CIRCUIT.get()));
+        miner.filterView.setItem(1, new ItemStack(Items.GLOWSTONE));
+        miner.filterView.setItem(2, new ItemStack(Items.BARREL));
+        miner.filterView.setItem(3, new ItemStack(Items.BEDROCK));
+        miner.getControls().setSide(RelativeSide.BOTTOM, SideMode.NONE); // keep the drops in to count them
+        helper.runAfterDelay(20, () -> {
+            miner.handleButton(OreMinerBlockEntity.BUTTON_RUN);
+            miner.jumpTo(1); // its own chunk
+        });
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.STONE, glowstone);
+            helper.assertBlockPresent(Blocks.BARREL, barrel);
+            helper.assertBlockPresent(Blocks.BEDROCK, bedrock);
+            int dust = 0;
+            for (int slot = 0; slot < miner.getContainerSize(); slot++) {
+                ItemStack stack = miner.getItem(slot);
+                dust += stack.is(Items.GLOWSTONE_DUST) ? stack.getCount() : 0;
+            }
+            helper.assertTrue(dust > 0, "Expected glowstone dust in the outputs");
+            miner.getControls().setRedstone(RedstoneMode.HIGH); // stop it before it reaches the next chunk
+        });
+    }
+
+    /**
      * Start begins again from the first chunk with a fresh scan (owner, 2026-12-01: a filter changed while stopped
      * was ignored, since the miner carried on with the ore list it had already scanned).
      */

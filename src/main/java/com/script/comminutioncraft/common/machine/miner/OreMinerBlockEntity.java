@@ -376,7 +376,7 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
             }
             cursor.set(target.getBlockX((scanCursor / 16) % 16), y, target.getBlockZ(scanCursor % 16));
             BlockState state = chunk.getBlockState(cursor);
-            if (isOre(state) && passesFilter(level, cursor, state)) {
+            if (isTarget(level, cursor, state)) {
                 ores.add(cursor.asLong());
             }
             scanCursor++;
@@ -393,7 +393,7 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
         }
         BlockPos pos = BlockPos.of(ores.getLong(oreIndex));
         BlockState state = level.getBlockState(pos);
-        if (!isOre(state)) { // gone since the scan (mined by a player, an explosion...)
+        if (!isOre(state) && !namedInWhitelist(level, pos, state)) { // gone since the scan (mined by a player, an explosion...)
             oreIndex++;
             return true;
         }
@@ -474,15 +474,33 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
         return pickaxe;
     }
 
+    /** What the scan notes: ores that pass the filter, and any other block a whitelist names. */
+    private boolean isTarget(ServerLevel level, BlockPos pos, BlockState state) {
+        return isOre(state) ? passesFilter(level, pos, state) : namedInWhitelist(level, pos, state);
+    }
+
+    /**
+     * A block that isn't an ore is mined too when a whitelist names it (owner, 2026-12-05: e.g. glowstone). Only the block
+     * itself counts, not its drops (Cobblestone mustn't mean every stone block), and never a block entity (its contents
+     * would be lost) or an unbreakable block.
+     */
+    private boolean namedInWhitelist(ServerLevel level, BlockPos pos, BlockState state) {
+        if (blacklist || state.isAir() || !hasCircuit()) {
+            return false;
+        }
+        Item item = state.getBlock().asItem();
+        return item != Items.AIR && lists(item) && !state.hasBlockEntity() && state.getDestroySpeed(level, pos) >= 0;
+    }
+
     /** With a circuit in (tier 3+): an ore passes if its block or what it drops is listed (whitelist), or isn't (blacklist). */
     private boolean passesFilter(ServerLevel level, BlockPos pos, BlockState state) {
         if (!hasCircuit()) {
             return true;
         }
-        boolean listed = lists(new ItemStack(state.getBlock()));
+        boolean listed = lists(state.getBlock().asItem());
         if (!listed) {
             for (ItemStack drop : Block.getDrops(state, level, pos, null, null, new ItemStack(Items.NETHERITE_PICKAXE))) {
-                listed |= lists(drop);
+                listed |= lists(drop.getItem());
             }
         }
         return blacklist != listed;
@@ -493,9 +511,9 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
         return item != null && circuit.is(item);
     }
 
-    private boolean lists(ItemStack stack) {
+    private boolean lists(Item item) {
         for (ItemStack entry : filter) {
-            if (!entry.isEmpty() && ItemStack.isSameItem(entry, stack)) {
+            if (!entry.isEmpty() && entry.is(item)) {
                 return true;
             }
         }
