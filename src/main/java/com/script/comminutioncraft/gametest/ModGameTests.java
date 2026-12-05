@@ -66,6 +66,7 @@ import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlockEntity;
 import com.script.comminutioncraft.common.pipe.ItemPipeMenu;
+import com.script.comminutioncraft.common.pipe.PipeSide;
 import com.script.comminutioncraft.common.recipe.DrillBitRecipe;
 import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
@@ -99,6 +100,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -1756,8 +1758,8 @@ public final class ModGameTests {
     }
 
     /**
-     * With a circuit, a whitelist of raw iron and round robin, the Extract side leaves the cobblestone and shares the
-     * iron between a near chest and a far one, 8 each.
+     * With a circuit, a whitelist of raw iron and round robin (switched on: a circuit starts on closest first), the
+     * Extract side leaves the cobblestone and shares the iron between a near chest and a far one, 8 each.
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void itemPipeFilterRoundRobin(GameTestHelper helper) {
@@ -1771,8 +1773,9 @@ public final class ModGameTests {
         ItemPipeMenu menu = new ItemPipeMenu(0, player.getInventory(), pipe, Direction.WEST);
         menu.getSlot(ItemPipeMenu.CIRCUIT_SLOT).set(new ItemStack(ModItems.ELECTRONIC_CIRCUIT.get()));
         menu.setGhost(player, ItemPipeMenu.FILTER_START, new ItemStack(Items.RAW_IRON));
-        helper.assertTrue(pipe.side(Direction.WEST).hasCircuit() && pipe.side(Direction.WEST).spreads(),
-                "The circuit should turn on round robin");
+        helper.assertTrue(pipe.side(Direction.WEST).hasCircuit() && !pipe.side(Direction.WEST).spreads(),
+                "The circuit should start on closest first");
+        menu.clickMenuButton(player, ItemPipeMenu.BUTTON_SPREAD);
         helper.setBlock(new BlockPos(1, 3, 2), Blocks.REDSTONE_BLOCK);
         helper.succeedWhen(() -> {
             ChestBlockEntity near = be(helper, new BlockPos(2, 2, 3), ChestBlockEntity.class);
@@ -1781,6 +1784,52 @@ public final class ModGameTests {
                     "Round robin should give 8 raw iron to each chest, got " + near.countItem(Items.RAW_IRON) + " / " + far.countItem(Items.RAW_IRON));
             helper.assertTrue(source.countItem(Items.COBBLESTONE) == 16, "The whitelist should leave the cobblestone");
         });
+    }
+
+    /**
+     * The circuit sets the filter's size (owner, 2026-12-05): Plasma opens 18 slots (the 19th refuses an item),
+     * Antimatter 32, and a smaller circuit hides the far entries without forgetting them. A circuit going in leaves the
+     * side on closest first, and taking it out turns round robin off. The Fusion Item Pipe takes any of the four.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void itemPipeCircuitSizesTheFilter(GameTestHelper helper) {
+        itemPipeLine(helper);
+        ItemPipeBlockEntity pipe = be(helper, new BlockPos(1, 2, 2), ItemPipeBlockEntity.class);
+        PipeSide side = pipe.side(Direction.WEST);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemPipeMenu menu = new ItemPipeMenu(0, player.getInventory(), pipe, Direction.WEST);
+        Slot circuit = menu.getSlot(ItemPipeMenu.CIRCUIT_SLOT);
+        circuit.set(new ItemStack(ModItems.PLASMA_CIRCUIT.get()));
+        helper.assertTrue(side.filterSlots() == 18 && menu.filterSlots() == 18, "A Plasma Circuit should open 18 slots, opens " + side.filterSlots());
+        helper.assertFalse(side.spreads(), "A circuit going in should leave the side on closest first");
+        menu.setGhost(player, ItemPipeMenu.FILTER_START + 17, new ItemStack(Items.RAW_IRON));
+        menu.setGhost(player, ItemPipeMenu.FILTER_START + 18, new ItemStack(Items.COAL));
+        helper.assertTrue(side.lists(new ItemStack(Items.RAW_IRON)), "The 18th slot should take raw iron");
+        helper.assertFalse(side.lists(new ItemStack(Items.COAL)), "The 19th slot is closed by a Plasma Circuit");
+        helper.assertTrue(menu.getSlot(ItemPipeMenu.FILTER_START + 17).isActive() && !menu.getSlot(ItemPipeMenu.FILTER_START + 18).isActive(),
+                "Only the opened slots should show");
+
+        menu.clickMenuButton(player, ItemPipeMenu.BUTTON_SPREAD);
+        helper.assertTrue(side.spreads(), "The button should turn round robin on");
+        circuit.remove(1);
+        helper.assertFalse(side.isRoundRobin(), "Taking the circuit out should go back to closest first");
+        circuit.set(new ItemStack(ModItems.ANTIMATTER_CIRCUIT.get()));
+        helper.assertTrue(side.filterSlots() == 32 && !side.spreads(), "An Antimatter Circuit should open 32 slots, closest first");
+        menu.setGhost(player, ItemPipeMenu.FILTER_START + 31, new ItemStack(Items.RAW_GOLD));
+        helper.assertTrue(side.lists(new ItemStack(Items.RAW_GOLD)), "The 32nd slot should take raw gold");
+        circuit.set(new ItemStack(ModItems.ELECTRONIC_CIRCUIT.get()));
+        helper.assertTrue(side.filterSlots() == 9 && !side.lists(new ItemStack(Items.RAW_GOLD)) && !side.lists(new ItemStack(Items.RAW_IRON)),
+                "An Electronic Circuit should use only the first 9 slots");
+        circuit.set(new ItemStack(ModItems.ANTIMATTER_CIRCUIT.get()));
+        helper.assertTrue(side.lists(new ItemStack(Items.RAW_GOLD)) && side.lists(new ItemStack(Items.RAW_IRON)),
+                "The Antimatter Circuit back should bring the far entries back");
+
+        helper.setBlock(new BlockPos(2, 2, 4), ModBlocks.FUSION_ITEM_PIPE.get());
+        ItemPipeBlockEntity fusion = be(helper, new BlockPos(2, 2, 4), ItemPipeBlockEntity.class);
+        Slot fusionCircuit = new ItemPipeMenu(1, player.getInventory(), fusion, Direction.WEST).getSlot(ItemPipeMenu.CIRCUIT_SLOT);
+        helper.assertTrue(fusionCircuit.mayPlace(new ItemStack(ModItems.ELECTRONIC_CIRCUIT.get())), "The Fusion Item Pipe should take an Electronic Circuit");
+        helper.assertFalse(fusionCircuit.mayPlace(new ItemStack(ModItems.SINGULARITY_CIRCUIT.get())), "Singularity Circuits aren't pipe circuits");
+        helper.succeed();
     }
 
     /** The wrench's Cables/Pipes mode on a side touching a chest: Insert -> Extract -> None (cut) -> Insert. */

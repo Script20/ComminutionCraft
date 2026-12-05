@@ -277,7 +277,7 @@ public final class ModBlocks {
 
     // Item Pipes (tier 2; the Fusion one moves items instantly and has its own network)
     public static final DeferredBlock<ItemPipeBlock> ITEM_PIPE = BLOCKS.registerBlock(
-            "item_pipe", properties -> new ItemPipeBlock(properties, false, ModItems.ELECTRONIC_CIRCUIT), BlockBehaviour.Properties.of()
+            "item_pipe", properties -> new ItemPipeBlock(properties, false), BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(0.5F)
                     .sound(SoundType.COPPER)
@@ -285,7 +285,7 @@ public final class ModBlocks {
 
     /** Fusion Item Pipe (tier 4): moves items instantly; its own network (doesn't join Item Pipes). */
     public static final DeferredBlock<ItemPipeBlock> FUSION_ITEM_PIPE = BLOCKS.registerBlock(
-            "fusion_item_pipe", properties -> new ItemPipeBlock(properties, true, ModItems.FUSION_CIRCUIT), BlockBehaviour.Properties.of()
+            "fusion_item_pipe", properties -> new ItemPipeBlock(properties, true), BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(0.5F)
                     .sound(SoundType.COPPER)

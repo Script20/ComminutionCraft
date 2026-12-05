@@ -1,32 +1,35 @@
 package com.script.comminutioncraft.common.pipe;
 
 import com.script.comminutioncraft.common.machine.control.RedstoneMode;
+import com.script.comminutioncraft.common.registry.ModItems;
 import java.util.List;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * One side of an Item Pipe that touches a block: Insert (default) or Extract (None = the side is cut, see
- * {@link ItemPipeBlock}), the redstone mode for Extract (starts at High), and, with an Electronic Circuit in, a 9-item
- * filter (whitelist or blacklist) and, on Extract, round robin instead of closest first.
+ * {@link ItemPipeBlock}), the redstone mode for Extract (starts at High), and, with a circuit in, a filter (whitelist
+ * or blacklist) whose size the circuit sets (owner, 2026-12-05: Electronic 9, Plasma 18, Fusion 24, Antimatter 32) and,
+ * on Extract, round robin instead of closest first.
  */
 public final class PipeSide {
-    public static final int FILTER_SLOTS = 9;
-
-    /** The circuit this pipe takes (Electronic for the Item Pipe, Fusion for the Fusion Item Pipe). */
-    private final Item circuitItem;
+    /** The most filter slots a circuit opens (the Antimatter Circuit's). */
+    public static final int FILTER_SLOTS = 32;
 
     boolean extract;
     RedstoneMode redstone = RedstoneMode.HIGH;
     ItemStack circuit = ItemStack.EMPTY;
+    /** Entries past what the circuit opens are kept (a bigger circuit brings them back) but not used. */
     final NonNullList<ItemStack> filter = NonNullList.withSize(FILTER_SLOTS, ItemStack.EMPTY);
     boolean blacklist;
-    /** With a circuit: round robin (true, the default) or closest first. Without one it's always closest first. */
-    boolean roundRobin = true;
+    /**
+     * With a circuit: round robin or closest first (the default). A side without a circuit goes back to closest first,
+     * so a circuit going in never turns round robin on by itself (owner, 2026-12-05).
+     */
+    boolean roundRobin;
     /** Round robin: which target is next. */
     int robin;
     /**
@@ -54,16 +57,37 @@ public final class PipeSide {
         return roundRobin;
     }
 
-    PipeSide(Item circuitItem) {
-        this.circuitItem = circuitItem;
+    /** How many filter slots a circuit opens: Electronic 9, Plasma 18, Fusion 24, Antimatter 32; 0 = not a pipe circuit. */
+    public static int filterSlotsFor(ItemStack stack) {
+        if (stack.is(ModItems.ANTIMATTER_CIRCUIT.get())) {
+            return 32;
+        } else if (stack.is(ModItems.FUSION_CIRCUIT.get())) {
+            return 24;
+        } else if (stack.is(ModItems.PLASMA_CIRCUIT.get())) {
+            return 18;
+        }
+        return stack.is(ModItems.ELECTRONIC_CIRCUIT.get()) ? 9 : 0;
+    }
+
+    public static boolean isCircuit(ItemStack stack) {
+        return filterSlotsFor(stack) > 0;
     }
 
     public boolean hasCircuit() {
         return isCircuit(circuit);
     }
 
-    public boolean isCircuit(ItemStack stack) {
-        return stack.is(circuitItem);
+    /** The filter slots this side's circuit opens (0 without one). */
+    public int filterSlots() {
+        return filterSlotsFor(circuit);
+    }
+
+    /** Puts in or takes out the circuit; without one the side is back on closest first. */
+    void setCircuit(ItemStack stack) {
+        circuit = stack;
+        if (!hasCircuit()) {
+            roundRobin = false;
+        }
     }
 
     /** Whether this side lets the item through: always without a circuit, else by its whitelist / blacklist. */
@@ -74,9 +98,10 @@ public final class PipeSide {
         return blacklist != lists(stack);
     }
 
-    /** Whether the item is in the filter (any count or components). */
+    /** Whether the item is in the slots the circuit opens (any count or components). */
     public boolean lists(ItemStack stack) {
-        for (ItemStack entry : filter) {
+        for (int i = 0; i < filterSlots(); i++) {
+            ItemStack entry = filter.get(i);
             if (!entry.isEmpty() && ItemStack.isSameItem(entry, stack)) {
                 return true;
             }
@@ -111,7 +136,7 @@ public final class PipeSide {
             filter.set(i, i < list.size() ? list.get(i) : ItemStack.EMPTY);
         }
         blacklist = tag.getBoolean("blacklist");
-        roundRobin = !tag.contains("round_robin") || tag.getBoolean("round_robin");
+        roundRobin = hasCircuit() && tag.getBoolean("round_robin");
         robin = tag.getInt("robin");
     }
 }

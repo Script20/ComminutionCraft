@@ -3,7 +3,6 @@ package com.script.comminutioncraft.common.pipe;
 import com.script.comminutioncraft.common.machine.control.RedstoneMode;
 import com.script.comminutioncraft.common.menu.GhostItemMenu;
 import com.script.comminutioncraft.common.menu.InventoryMenu;
-import com.script.comminutioncraft.common.registry.ModItems;
 import com.script.comminutioncraft.common.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,14 +15,14 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Item Pipe GUI, one side at a time: the circuit slot (a real slot), 9 ghost filter slots (click with an item to set
- * one, empty-handed to clear it, or drag from JEI; only with a circuit in) and the player's inventory. Buttons go
+ * Item Pipe GUI, one side at a time: the circuit slot (a real slot), up to 32 ghost filter slots in rows of 9 (click
+ * with an item to set one, empty-handed to clear it, or drag from JEI; the circuit opens 9 to 32 of them, see
+ * {@link PipeSide#filterSlotsFor}) and the player's inventory. Buttons go
  * through the vanilla menu button packet: {@link #BUTTON_SIDE} + side ordinal picks the side, then mode, list,
  * spread and redstone.
  */
@@ -32,6 +31,10 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
     public static final int CIRCUIT_Y = 19;
     public static final int FILTER_X = 8;
     public static final int FILTER_Y = 52;
+    /** The filter grid: rows of 9, 4 rows (the last 4 cells never open). */
+    public static final int FILTER_COLUMNS = 9;
+    public static final int FILTER_ROWS = 4;
+    public static final int INVENTORY_Y = 138;
     public static final int BUTTON_SIDE = 0;
     public static final int BUTTON_MODE = 10;
     public static final int BUTTON_LIST = 11;
@@ -52,8 +55,7 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
 
     private final @Nullable ItemPipeBlockEntity pipe;
     private final BlockPos pos;
-    /** The circuit this pipe takes, and whether it's the instant Fusion Item Pipe (from the block, on both sides). */
-    private final Item circuit;
+    /** Whether it's the instant Fusion Item Pipe (from the block, on both sides). */
     private final boolean instant;
     private Direction selected;
     private final ContainerData data;
@@ -78,7 +80,6 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
         this.pos = pos;
         BlockState state = inventory.player.level().getBlockState(pos);
         ItemPipeBlock block = state.getBlock() instanceof ItemPipeBlock b ? b : null;
-        this.circuit = block != null ? block.circuit() : ModItems.ELECTRONIC_CIRCUIT.get();
         this.instant = block != null && block.isInstant();
         this.selected = side;
         Container view = clientView != null ? clientView : new SideView();
@@ -95,7 +96,13 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
             }
         });
         for (int i = 0; i < PipeSide.FILTER_SLOTS; i++) {
-            addSlot(new Slot(view, 1 + i, FILTER_X + i * 18, FILTER_Y) {
+            int filterIndex = i; // not "index": Slot has a field of that name
+            addSlot(new Slot(view, 1 + i, filterX(i), filterY(i)) {
+                @Override
+                public boolean isActive() {
+                    return filterIndex < filterSlots();
+                }
+
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
@@ -107,8 +114,17 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
                 }
             });
         }
-        addStandardInventorySlots(inventory, 8, 84);
+        addStandardInventorySlots(inventory, 8, INVENTORY_Y);
         addDataSlots(data);
+    }
+
+    /** Where filter slot {@code index} sits in the GUI. */
+    public static int filterX(int index) {
+        return FILTER_X + index % FILTER_COLUMNS * 18;
+    }
+
+    public static int filterY(int index) {
+        return FILTER_Y + index / FILTER_COLUMNS * 18;
     }
 
     // ---- What the screen reads ----
@@ -147,12 +163,12 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
     }
 
     public boolean isCircuit(ItemStack stack) {
-        return stack.is(circuit);
+        return PipeSide.isCircuit(stack);
     }
 
-    /** The circuit this pipe takes (for the screen's hints). */
-    public Item circuit() {
-        return circuit;
+    /** The filter slots the circuit in opens (0 without one). */
+    public int filterSlots() {
+        return PipeSide.filterSlotsFor(getSlot(CIRCUIT_SLOT).getItem());
     }
 
     public boolean isInstant() {
@@ -162,7 +178,7 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
     // ---- Server side ----
 
     private PipeSide settings() {
-        return pipe == null ? new PipeSide(circuit) : pipe.side(selected);
+        return pipe == null ? new PipeSide() : pipe.side(selected);
     }
 
     @Override
@@ -191,7 +207,7 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
         return true;
     }
 
-    /** Filter slots are ghost slots: clicking sets (or clears) them, and they only work with a circuit in. */
+    /** Filter slots are ghost slots: clicking sets (or clears) them, only the ones the circuit opens. */
     @Override
     public void clicked(int slotIndex, int button, ClickType input, Player player) {
         if (slotIndex >= FILTER_START && slotIndex < INVENTORY_START) {
@@ -207,7 +223,7 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
             return;
         }
         PipeSide settings = settings();
-        if (settings.hasCircuit()) {
+        if (slotIndex - FILTER_START < settings.filterSlots()) {
             settings.filter.set(slotIndex - FILTER_START, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
             pipe.settingsChanged();
         }
@@ -240,7 +256,7 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
             if (pipe == null || !settings.hasCircuit() || settings.lists(stack)) {
                 return ItemStack.EMPTY;
             }
-            for (int i = 0; i < PipeSide.FILTER_SLOTS; i++) {
+            for (int i = 0; i < settings.filterSlots(); i++) {
                 if (settings.filter.get(i).isEmpty()) {
                     setGhost(player, FILTER_START + i, stack);
                     break;
@@ -255,7 +271,7 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
         return pipe == null || Container.stillValidBlockEntity(pipe, player);
     }
 
-    /** The selected side's circuit (slot 0) and filter (slots 1-9), straight from the pipe. */
+    /** The selected side's circuit (slot 0) and filter (slots 1-32), straight from the pipe. */
     private final class SideView implements Container {
         @Override
         public int getContainerSize() {
@@ -275,10 +291,12 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
 
         @Override
         public ItemStack removeItem(int slot, int count) {
-            if (slot != 0 || settings().circuit.isEmpty()) {
+            PipeSide settings = settings();
+            if (slot != 0 || settings.circuit.isEmpty()) {
                 return ItemStack.EMPTY;
             }
-            ItemStack taken = settings().circuit.split(count);
+            ItemStack taken = settings.circuit.split(count);
+            settings.setCircuit(settings.circuit);
             setChanged();
             return taken;
         }
@@ -291,7 +309,7 @@ public class ItemPipeMenu extends InventoryMenu implements GhostItemMenu {
         @Override
         public void setItem(int slot, ItemStack stack) {
             if (slot == 0) {
-                settings().circuit = stack;
+                settings().setCircuit(stack);
                 setChanged();
             }
         }

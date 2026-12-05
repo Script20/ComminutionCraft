@@ -7,7 +7,6 @@ import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -16,7 +15,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -64,26 +62,19 @@ public class ItemPipeBlock extends ConduitBlock implements EntityBlock {
 
     private final Map<BlockState, VoxelShape> pipeShapes;
     private final boolean instant;
-    private final Supplier<Item> circuit;
 
     /**
      * {@code instant}: items go straight from the source into the target (the Fusion Item Pipe) instead of travelling.
-     * {@code circuit}: the circuit that unlocks a side's filter and round robin.
      */
-    public ItemPipeBlock(Properties properties, boolean instant, Supplier<Item> circuit) {
+    public ItemPipeBlock(Properties properties, boolean instant) {
         super(properties);
         this.instant = instant;
-        this.circuit = circuit;
         registerDefaultState(defaultBlockState().setValue(STUFFED, false));
         pipeShapes = getShapeForEachState(ItemPipeBlock::shapeOf);
     }
 
     public boolean isInstant() {
         return instant;
-    }
-
-    public Item circuit() {
-        return circuit.get();
     }
 
     @Override

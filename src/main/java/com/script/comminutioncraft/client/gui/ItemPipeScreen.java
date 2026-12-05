@@ -3,7 +3,6 @@ package com.script.comminutioncraft.client.gui;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
 import com.script.comminutioncraft.common.pipe.ItemPipeMenu;
-import com.script.comminutioncraft.common.pipe.PipeSide;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
@@ -30,7 +29,8 @@ public class ItemPipeScreen extends AbstractContainerScreen<ItemPipeMenu> {
     private static final int BLUE = 0xFF40C4FF;
     private static final int TITLE_COLOR = 0xFFE4E6EC;
     private static final int LABEL_COLOR = 0xFF9EA4B0;
-    private static final int LOCKED = 0xC01E2025;
+    /** The hatched cell drawn over filter slots the circuit doesn't open (on the GUI sheet). */
+    private static final int HATCH_U = 176;
     /** Tab order down the left edge. */
     private static final List<Direction> TABS = List.of(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST,
             Direction.UP, Direction.DOWN);
@@ -40,6 +40,8 @@ public class ItemPipeScreen extends AbstractContainerScreen<ItemPipeMenu> {
 
     public ItemPipeScreen(ItemPipeMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        imageHeight = ItemPipeMenu.INVENTORY_Y + 82;
+        inventoryLabelY = imageHeight - 94;
     }
 
     private static ResourceLocation icon(String name) {
@@ -102,8 +104,7 @@ public class ItemPipeScreen extends AbstractContainerScreen<ItemPipeMenu> {
 
     private Component circuitHint(Component text) {
         return menu.hasCircuit() ? text : text.copy().append(CommonComponents.NEW_LINE)
-                .append(Component.translatable("gui.comminutioncraft.item_pipe.needs_circuit",
-                        menu.circuit().getName(new ItemStack(menu.circuit()))).withStyle(ChatFormatting.RED));
+                .append(Component.translatable("gui.comminutioncraft.item_pipe.needs_circuit").withStyle(ChatFormatting.RED));
     }
 
     private boolean live(Direction side) {
@@ -132,8 +133,12 @@ public class ItemPipeScreen extends AbstractContainerScreen<ItemPipeMenu> {
         redstoneTab.visible = extract;
         graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
         if (!menu.hasCircuit()) {
-            graphics.blitSprite(ComminutionCraft.id(menu.isInstant() ? "item_pipe/circuit_ghost_fusion" : "item_pipe/circuit_ghost"),
+            graphics.blitSprite(ComminutionCraft.id("item_pipe/circuit_ghost"),
                     leftPos + ItemPipeMenu.CIRCUIT_X, topPos + ItemPipeMenu.CIRCUIT_Y, 16, 16);
+        }
+        // the cells the circuit doesn't open (all of them without one; the grid's last 4 never open)
+        for (int i = menu.filterSlots(); i < ItemPipeMenu.FILTER_COLUMNS * ItemPipeMenu.FILTER_ROWS; i++) {
+            graphics.blit(TEXTURE, leftPos + ItemPipeMenu.filterX(i), topPos + ItemPipeMenu.filterY(i), HATCH_U, 0, 16, 16, 256, 256);
         }
     }
 
@@ -145,17 +150,8 @@ public class ItemPipeScreen extends AbstractContainerScreen<ItemPipeMenu> {
         graphics.fill(8, titleLabelY + 4, x - 4, titleLabelY + 5, BLUE);
         graphics.fill(x + font.width(heading) + 4, titleLabelY + 4, imageWidth - 8, titleLabelY + 5, BLUE);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
-        graphics.drawString(font, Component.translatable(menu.hasCircuit() ? "gui.comminutioncraft.item_pipe.filter"
-                : "gui.comminutioncraft.item_pipe.filter_locked"), ItemPipeMenu.FILTER_X, ItemPipeMenu.FILTER_Y - 10, LABEL_COLOR, false);
-        if (!menu.hasCircuit()) { // the filter only works with a circuit in
-            graphics.pose().pushPose();
-            graphics.pose().translate(0, 0, 300); // over the ghost items in the slots
-            for (int i = 0; i < PipeSide.FILTER_SLOTS; i++) {
-                int sx = ItemPipeMenu.FILTER_X + i * 18;
-                graphics.fill(sx, ItemPipeMenu.FILTER_Y, sx + 16, ItemPipeMenu.FILTER_Y + 16, LOCKED);
-            }
-            graphics.pose().popPose();
-        }
+        graphics.drawString(font, menu.hasCircuit() ? Component.translatable("gui.comminutioncraft.item_pipe.filter", menu.filterSlots())
+                : Component.translatable("gui.comminutioncraft.item_pipe.filter_locked"), ItemPipeMenu.FILTER_X, ItemPipeMenu.FILTER_Y - 10, LABEL_COLOR, false);
     }
 
     @Override
@@ -170,18 +166,18 @@ public class ItemPipeScreen extends AbstractContainerScreen<ItemPipeMenu> {
         int x = mouseX - leftPos - ItemPipeMenu.CIRCUIT_X;
         int y = mouseY - topPos - ItemPipeMenu.CIRCUIT_Y;
         if (x >= 0 && x < 16 && y >= 0 && y < 16 && !menu.hasCircuit()) {
-            graphics.renderTooltip(font, Component.translatable("gui.comminutioncraft.item_pipe.circuit",
-                    menu.circuit().getName(new ItemStack(menu.circuit()))), mouseX, mouseY);
+            graphics.renderComponentTooltip(font, List.of(Component.translatable("gui.comminutioncraft.item_pipe.circuit"),
+                    Component.translatable("gui.comminutioncraft.item_pipe.circuit_sizes").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
         }
     }
 
     /** Where JEI may drop items: the filter slots, in screen coordinates. */
     public int filterScreenX(int index) {
-        return leftPos + ItemPipeMenu.FILTER_X + index * 18;
+        return leftPos + ItemPipeMenu.filterX(index);
     }
 
-    public int filterScreenY() {
-        return topPos + ItemPipeMenu.FILTER_Y;
+    public int filterScreenY(int index) {
+        return topPos + ItemPipeMenu.filterY(index);
     }
 
     /** The side tabs stick out of the GUI's left edge, the redstone tab out of its right (for JEI's exclusion areas). */
