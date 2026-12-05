@@ -35,7 +35,6 @@ import com.script.comminutioncraft.common.machine.miner.OreMinerBlockEntity;
 import com.script.comminutioncraft.common.machine.miner.OreMinerMenu;
 import com.script.comminutioncraft.common.network.SetGhostItemPayload;
 import com.script.comminutioncraft.common.pipe.ItemPipeMenu;
-import com.script.comminutioncraft.common.pipe.PipeSide;
 import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
 import com.script.comminutioncraft.common.recipe.FlotationRecipe;
 import com.script.comminutioncraft.common.recipe.GranulatingRecipe;
@@ -350,9 +349,9 @@ public class ComminutionJeiPlugin implements IModPlugin {
                     return List.of();
                 }
                 List<Target<I>> targets = new ArrayList<>();
-                for (int i = 0; i < PipeSide.FILTER_SLOTS; i++) {
+                for (int i = 0; i < screen.getMenu().filterSlots(); i++) {
                     int slot = ItemPipeMenu.FILTER_START + i;
-                    Rect2i area = new Rect2i(screen.filterScreenX(i), screen.filterScreenY(), 16, 16);
+                    Rect2i area = new Rect2i(screen.filterScreenX(i), screen.filterScreenY(i), 16, 16);
                     targets.add(new Target<>() {
                         @Override
                         public Rect2i getArea() {

@@ -172,7 +172,7 @@ public final class ModBlocks {
             "antimatter_smelting_factory", properties -> new FactoryBlock(properties, ModBlockEntities.ANTIMATTER_SMELTING_FACTORY), ModBlocks::tier2MachineProperties);
 
     public static final DeferredBlock<ItemPipeBlock> ITEM_PIPE = BLOCKS.registerBlock(
-            "item_pipe", properties -> new ItemPipeBlock(properties, false, ModItems.ELECTRONIC_CIRCUIT), properties -> properties
+            "item_pipe", properties -> new ItemPipeBlock(properties, false), properties -> properties
                     .mapColor(MapColor.METAL)
                     .strength(0.5F)
                     .sound(SoundType.COPPER)
@@ -180,7 +180,7 @@ public final class ModBlocks {
 
     /** Fusion Item Pipe (tier 4): moves items instantly; its own network (doesn't join Item Pipes). */
     public static final DeferredBlock<ItemPipeBlock> FUSION_ITEM_PIPE = BLOCKS.registerBlock(
-            "fusion_item_pipe", properties -> new ItemPipeBlock(properties, true, ModItems.FUSION_CIRCUIT), properties -> properties
+            "fusion_item_pipe", properties -> new ItemPipeBlock(properties, true), properties -> properties
                     .mapColor(MapColor.METAL)
                     .strength(0.5F)
                     .sound(SoundType.COPPER)

@@ -233,9 +233,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.comminutioncraft.direction.down", "Down");
         add("gui.comminutioncraft.item_pipe.side", "%s: %s");
         add("gui.comminutioncraft.item_pipe.no_block", "nothing to connect to");
-        add("gui.comminutioncraft.item_pipe.filter", "Filter");
+        add("gui.comminutioncraft.item_pipe.filter", "Filter (%s slots)");
         add("gui.comminutioncraft.item_pipe.filter_locked", "Filter (needs a circuit)");
-        add("gui.comminutioncraft.item_pipe.circuit", "%s: unlocks this side's filter and round robin");
+        add("gui.comminutioncraft.item_pipe.circuit", "A circuit unlocks this side's filter and round robin");
+        add("gui.comminutioncraft.item_pipe.circuit_sizes", "Filter slots: Electronic 9, Plasma 18, Fusion 24, Antimatter 32");
         add("gui.comminutioncraft.item_pipe.mode.insert", "Insert");
         add("gui.comminutioncraft.item_pipe.mode.extract", "Extract");
         add("gui.comminutioncraft.item_pipe.mode.none", "None");
@@ -251,12 +252,12 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.comminutioncraft.item_pipe.closest.desc", "Fills the nearest target that has room");
         add("gui.comminutioncraft.item_pipe.round_robin", "Round robin");
         add("gui.comminutioncraft.item_pipe.round_robin.desc", "Takes turns, spreading items evenly");
-        add("gui.comminutioncraft.item_pipe.needs_circuit", "Needs a %s");
+        add("gui.comminutioncraft.item_pipe.needs_circuit", "Needs a circuit");
         add("message.comminutioncraft.wrench.pipe_mode", "Item Pipe side: %s");
         add("jade.comminutioncraft.item_pipe_stuffed", "Stuffed: Items have no destination.");
         add("jade.comminutioncraft.item_pipe_moving", "Moving through these pipes:");
         add("tooltip.comminutioncraft.item_pipe", "Moves items; wrench a side touching a block to Extract to pull from it");
-        add("tooltip.comminutioncraft.item_pipe_circuit", "A %s in a side's GUI unlocks its filter and round robin");
+        add("tooltip.comminutioncraft.item_pipe_circuit", "A circuit in a side's GUI unlocks its filter (9 to 32 slots) and round robin");
         add("tooltip.comminutioncraft.fusion_item_pipe", "Moves items instantly; wrench a side touching a block to Extract to pull from it");
         add(ModBlocks.FLUID_TANK.get(), "Fluid Tank");
         add(ModBlocks.SOARYN_CHEST.get(), "Soaryn Chest");
