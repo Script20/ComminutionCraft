@@ -750,7 +750,7 @@
   "gui.comminutioncraft.ore_miner.waiting.redstone": "Switched off by redstone",
   "gui.comminutioncraft.ore_miner.waiting.stopped": "Stopped: press Start",
   "gui.comminutioncraft.ore_miner.whitelist": "Whitelist",
-  "gui.comminutioncraft.ore_miner.whitelist.desc": "Only mines the ores in the filter",
+  "gui.comminutioncraft.ore_miner.whitelist.desc": "Only mines the ores in the filter, and any other block put in it (like glowstone)",
   "gui.comminutioncraft.oxygen": "Oxygen: %s / %s mB",
   "gui.comminutioncraft.plasma": "Plasma: %s / %s mB",
   "gui.comminutioncraft.processor.no_hole": "Needs a black hole near",

@@ -412,7 +412,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.comminutioncraft.ore_miner.drops.block", "Drops: Ore blocks");
         add("gui.comminutioncraft.ore_miner.drops.block.desc", "Ores get silk touched");
         add("gui.comminutioncraft.ore_miner.whitelist", "Whitelist");
-        add("gui.comminutioncraft.ore_miner.whitelist.desc", "Only mines the ores in the filter");
+        add("gui.comminutioncraft.ore_miner.whitelist.desc", "Only mines the ores in the filter, and any other block put in it (like glowstone)");
         add("gui.comminutioncraft.ore_miner.blacklist", "Blacklist");
         add("gui.comminutioncraft.ore_miner.blacklist.desc", "Mines every ore except those in the filter");
         add("gui.comminutioncraft.ore_miner.circuit", "Put a %s here to use the filter");

@@ -257,6 +257,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("ore_miner_snake_order", () -> ModGameTests::oreMinerSnakeOrder);
         TEST_FUNCTIONS.register("ore_miner_mines_its_chunk", () -> ModGameTests::oreMinerMinesItsChunk);
         TEST_FUNCTIONS.register("ore_miner_start_scans_again", () -> ModGameTests::oreMinerStartScansAgain);
+        TEST_FUNCTIONS.register("ore_miner_mines_whitelisted_blocks", () -> ModGameTests::oreMinerMinesWhitelistedBlocks);
         TEST_FUNCTIONS.register("fluid_machines_send_their_upgrades", () -> ModGameTests::fluidMachinesSendTheirUpgrades);
         TEST_FUNCTIONS.register("machine_crafting_gives_upgrades_back", () -> ModGameTests::machineCraftingGivesUpgradesBack);
         TEST_FUNCTIONS.register("fennec_fox_tames_only_when_sneaking", () -> ModGameTests::fennecFoxTamesOnlyWhenSneaking);
@@ -1306,6 +1307,47 @@ public final class ModGameTests {
             helper.assertTrue(machine != upgraded || UpgradeType.of(rest.get(4)) != null, "The first card should go where the machine was");
         }
         helper.succeed();
+    }
+
+    /**
+     * A whitelist also mines blocks that aren't ores (owner, 2026-12-05): glowstone comes out as dust and stone fills its
+     * spot, while a listed barrel (a block entity) and bedrock (unbreakable) stay.
+     */
+    private static void oreMinerMinesWhitelistedBlocks(GameTestHelper helper) {
+        BlockPos minerPos = new BlockPos(2, 1, 2);
+        helper.setBlock(minerPos, ModBlocks.PLASMA_ORE_MINER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(minerPos.above(), ModBlocks.CREATIVE_ENERGY_BATTERY.get());
+        BlockPos absolute = helper.absolutePos(minerPos);
+        int dx = (absolute.getX() & 15) == 15 ? -1 : 1; // stay inside the miner's own chunk
+        int dz = (absolute.getZ() & 15) == 15 ? -1 : 1;
+        BlockPos glowstone = minerPos.offset(dx, 0, 0);
+        BlockPos barrel = minerPos.offset(0, 0, dz);
+        BlockPos bedrock = minerPos.offset(dx, 0, dz);
+        helper.setBlock(glowstone, Blocks.GLOWSTONE);
+        helper.setBlock(barrel, Blocks.BARREL);
+        helper.setBlock(bedrock, Blocks.BEDROCK);
+        OreMinerBlockEntity miner = helper.getBlockEntity(minerPos, OreMinerBlockEntity.class);
+        miner.filterView.setItem(0, new ItemStack(ModItems.PLASMA_CIRCUIT.get()));
+        miner.filterView.setItem(1, new ItemStack(Items.GLOWSTONE));
+        miner.filterView.setItem(2, new ItemStack(Items.BARREL));
+        miner.filterView.setItem(3, new ItemStack(Items.BEDROCK));
+        miner.getControls().setSide(RelativeSide.BOTTOM, SideMode.NONE); // keep the drops in to count them
+        helper.runAfterDelay(20, () -> {
+            miner.handleButton(OreMinerBlockEntity.BUTTON_RUN);
+            miner.jumpTo(1); // its own chunk
+        });
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.STONE, glowstone);
+            helper.assertBlockPresent(Blocks.BARREL, barrel);
+            helper.assertBlockPresent(Blocks.BEDROCK, bedrock);
+            int dust = 0;
+            for (int slot = 0; slot < miner.getContainerSize(); slot++) {
+                ItemStack stack = miner.getItem(slot);
+                dust += stack.is(Items.GLOWSTONE_DUST) ? stack.getCount() : 0;
+            }
+            helper.assertTrue(dust > 0, "Expected glowstone dust in the outputs");
+            miner.getControls().setRedstone(RedstoneMode.HIGH); // stop it before it reaches the next chunk
+        });
     }
 
     /**
