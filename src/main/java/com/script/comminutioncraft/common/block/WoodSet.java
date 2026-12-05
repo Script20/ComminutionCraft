@@ -141,6 +141,12 @@ public final class WoodSet {
                 pressurePlate, button, leaves, sapling);
     }
 
+    /** Every block in the set, signs and the potted sapling too. */
+    public List<DeferredBlock<? extends Block>> all() {
+        return List.of(log, wood, strippedLog, strippedWood, planks, stairs, slab, fence, fenceGate, door, trapdoor,
+                pressurePlate, button, sign, wallSign, hangingSign, wallHangingSign, leaves, sapling, pottedSapling);
+    }
+
     /** Logs and wood, stripped or not (the {@code <name>_logs} tag). */
     public List<DeferredBlock<RotatedPillarBlock>> logs() {
         return List.of(log, wood, strippedLog, strippedWood);

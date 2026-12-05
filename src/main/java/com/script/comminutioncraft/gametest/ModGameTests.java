@@ -2402,28 +2402,31 @@ public final class ModGameTests {
     }
 
     /**
-     * Sneak + Configure-mode wrench: an Energy Cable and natural Marble go straight into the inventory (the marble as
-     * itself, like Silk Touch); a vanilla block stays put.
+     * Sneak + Configure-mode wrench: an Energy Cable goes straight into the inventory; Marble, Purpleheart Planks (the
+     * decorative sets, owner 2026-12-05) and a vanilla block stay put.
      */
     private static void wrenchPicksUpAnyModBlock(GameTestHelper helper) {
         BlockPos cable = new BlockPos(1, 1, 2);
         BlockPos marble = new BlockPos(2, 1, 2);
         BlockPos stone = new BlockPos(3, 1, 2);
+        BlockPos planks = new BlockPos(1, 1, 3);
         helper.setBlock(cable, ModBlocks.ENERGY_CABLE.get());
         helper.setBlock(marble, ModBlocks.MARBLE.stone.get());
         helper.setBlock(stone, Blocks.STONE);
+        helper.setBlock(planks, ModBlocks.PURPLEHEART.planks.get());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setShiftKeyDown(true);
         ItemStack wrench = WrenchItem.withMode(WrenchMode.CONFIGURE);
-        for (BlockPos pos : List.of(cable, marble, stone)) {
+        for (BlockPos pos : List.of(cable, marble, stone, planks)) {
             useWrench(helper, player, wrench, pos, new Vec3(0, 0.5, 0), Direction.UP);
         }
         helper.assertBlockNotPresent(ModBlocks.ENERGY_CABLE.get(), cable);
-        helper.assertBlockNotPresent(ModBlocks.MARBLE.stone.get(), marble);
+        helper.assertBlockPresent(ModBlocks.MARBLE.stone.get(), marble);
+        helper.assertBlockPresent(ModBlocks.PURPLEHEART.planks.get(), planks);
         helper.assertBlockPresent(Blocks.STONE, stone);
         helper.assertTrue(player.getInventory().countItem(ModItems.ENERGY_CABLE.get()) == 1, "The cable should be in the inventory");
-        helper.assertTrue(player.getInventory().countItem(ModBlocks.MARBLE.stone.get().asItem()) == 1,
-                "The marble should come up as marble, not cobbled");
+        helper.assertTrue(player.getInventory().countItem(ModBlocks.MARBLE.stone.get().asItem()) == 0,
+                "The marble should stay in the world");
         helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(cable)).inflate(3)).isEmpty(),
                 "Nothing should drop on the ground");
         helper.succeed();

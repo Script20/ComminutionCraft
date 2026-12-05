@@ -1,5 +1,6 @@
 package com.script.comminutioncraft.common.item;
 
+import com.google.common.base.Suppliers;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
@@ -10,10 +11,15 @@ import com.script.comminutioncraft.common.machine.control.SideMode;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeHolder;
 import com.script.comminutioncraft.common.network.SwitchWrenchModePayload;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
+import com.script.comminutioncraft.common.registry.ModBlocks;
 import com.script.comminutioncraft.common.registry.ModDataComponents;
 import com.script.comminutioncraft.common.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -40,6 +46,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -171,8 +178,14 @@ public class WrenchItem extends Item {
      * Sneak + right-click in Configure mode: the machine goes straight into the player's inventory with its settings
      * and stored FE on the item. Its slots and stored XP drop as if it were mined (only a pickaxe drop forgets the rest).
      */
+    /** Marble, Volcanic Basalt and Purpleheart: building blocks, which the wrench leaves alone (owner, 2026-12-05). */
+    private static final Supplier<Set<Block>> DECORATIVE = Suppliers.memoize(() -> Stream.concat(
+                    ModBlocks.STONE_SETS.stream().flatMap(set -> set.all().stream()), ModBlocks.PURPLEHEART.all().stream())
+            .map(DeferredBlock::get).collect(Collectors.toUnmodifiableSet()));
+
     /**
-     * Sneak + right-click in Configure mode picks up any Comminution Craft block into the inventory. Machines keep their
+     * Sneak + right-click in Configure mode picks up any functional Comminution Craft block (not the decorative stone and
+     * wood) into the inventory. Machines keep their
      * FE, fluid and settings on the item (contents drop). Anything else comes up as its drops rolled as if with Silk Touch
      * (cobbled marble stays marble, leaves stay leaves, a door gives one door), plus whatever its block entity keeps on
      * its item (e.g. the Creative Chest's item).
@@ -181,7 +194,8 @@ public class WrenchItem extends Item {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
-        if (!ComminutionCraft.MODID.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace())) {
+        if (!ComminutionCraft.MODID.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace())
+                || DECORATIVE.get().contains(state.getBlock())) {
             return InteractionResult.PASS;
         }
         if (!(level instanceof ServerLevel server)) {
