@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.13.0 - Minecraft 26.1.2 (2026-12-06)
+
+### Added
+- **Fluid pipes extract and filter like Item Pipes.** On the Fluid Pipe, Plasma Cable and Magnetic Conduit, each side
+  touching a block is Insert, Extract or None: cycle it with the Wrench (Cables/Pipes mode) or right-click the pipe for
+  its GUI. An Extract side pulls the pipe's rate every tick into the nearest tank that takes it, or round robin; like the
+  Item Pipe it needs a redstone signal by default (set it on the redstone tab). A circuit in a side opens a fluid filter,
+  whitelist or blacklist, of 9 / 18 / 24 / 32 slots for an Electronic / Plasma / Fusion / Antimatter Circuit: click a
+  slot with a bucket or tank, or drag a fluid in from JEI. Filters on Insert sides also apply to fluid machines push
+  into the pipes. Extract sides show an orange plate.
+- **Fluid Tank side config:** right-click a Fluid Tank or Containment Cell with an empty hand to set its faces. Buckets
+  still fill and empty it.
+
+### Changed
+- **Singularity tools are a third stronger:** 5,320 uses, faster mining, enchantability 27 and about a third more damage
+  (sword 12). The Singularity Drill and Chainsaw mine faster too.
+- **Ore Miner whitelist:** any block named in the whitelist is mined, not only ores (e.g. glowstone). Blocks with
+  contents and unbreakable blocks are never taken.
+- **Item Pipe filter size follows the circuit:** an Electronic / Plasma / Fusion / Antimatter Circuit opens 9 / 18 / 24 /
+  32 filter slots, on both Item Pipes. A side starts on closest first when a circuit goes in.
+- **Wrench:** sneak-pickup only takes functional blocks; Marble, Volcanic Basalt and Purpleheart blocks are left alone.
+- **Fusion and higher drills:** the 3x3 follows the face you mine: flat on a top or bottom face, upright on a side.
+
 ## 0.12.0 - Minecraft 26.1.2 (2026-12-01)
 
 ### Added
