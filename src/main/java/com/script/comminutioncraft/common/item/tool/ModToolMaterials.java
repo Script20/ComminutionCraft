@@ -24,8 +24,8 @@ public final class ModToolMaterials {
 
     /** Between diamond (1,561 uses, speed 8) and netherite (2,031, speed 9). */
     public static final ToolMaterial PLATING = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 1_800, 8.5F, 3.5F, 12, PLATING_REPAIR);
-    /** Beyond netherite. */
-    public static final ToolMaterial SINGULARITY = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 4_000, 12.0F, 5.0F, 20, SINGULARITY_REPAIR);
+    /** Beyond netherite (owner 2026-12-06: a third more uses, speed and enchantability than at first). */
+    public static final ToolMaterial SINGULARITY = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 5_320, 16.0F, 5.0F, 27, SINGULARITY_REPAIR);
 
     private ModToolMaterials() {}
 }

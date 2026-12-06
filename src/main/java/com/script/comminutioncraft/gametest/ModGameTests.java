@@ -82,6 +82,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
@@ -96,6 +97,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -105,6 +107,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -207,6 +210,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("item_pipe_extracts_with_redstone", () -> ModGameTests::itemPipeExtractsWithRedstone);
         TEST_FUNCTIONS.register("item_pipe_filter_round_robin", () -> ModGameTests::itemPipeFilterRoundRobin);
         TEST_FUNCTIONS.register("item_pipe_circuit_sizes_the_filter", () -> ModGameTests::itemPipeCircuitSizesTheFilter);
+        TEST_FUNCTIONS.register("singularity_tool_stats", () -> ModGameTests::singularityToolStats);
         TEST_FUNCTIONS.register("item_pipe_wrench_cycles_mode", () -> ModGameTests::itemPipeWrenchCyclesMode);
         TEST_FUNCTIONS.register("item_pipe_stuffed_then_recovers", () -> ModGameTests::itemPipeStuffedThenRecovers);
         TEST_FUNCTIONS.register("item_pipe_pulls_only_what_fits", () -> ModGameTests::itemPipePullsOnlyWhatFits);
@@ -2303,6 +2307,32 @@ public final class ModGameTests {
                     "Round robin should give 8 raw iron to each chest, got " + near.countItem(Items.RAW_IRON) + " / " + far.countItem(Items.RAW_IRON));
             helper.assertTrue(source.countItem(Items.COBBLESTONE) == 16, "The whitelist should leave the cobblestone");
         });
+    }
+
+    /**
+     * Singularity tools are a third better than at first (owner, 2026-12-06): 5,320 uses, a sword that hits for 12 and an
+     * axe for 14.5; the Reactor Plating sword still hits for 7.5.
+     */
+    private static void singularityToolStats(GameTestHelper helper) {
+        ItemStack sword = new ItemStack(ModItems.SINGULARITY_TOOLS.sword().get());
+        helper.assertTrue(sword.getMaxDamage() == 5_320, "Singularity tools should last 5,320 uses, not " + sword.getMaxDamage());
+        double singularity = attackDamage(sword);
+        double axe = attackDamage(new ItemStack(ModItems.SINGULARITY_TOOLS.axe().get()));
+        double plating = attackDamage(new ItemStack(ModItems.REACTOR_PLATING_TOOLS.sword().get()));
+        helper.assertTrue(singularity == 12 && axe == 14.5 && plating == 7.5,
+                "Expected sword 12, axe 14.5 and plating sword 7.5, got " + singularity + " / " + axe + " / " + plating);
+        helper.succeed();
+    }
+
+    /** What an item hits for: the hand's 1 plus its attack damage modifiers. */
+    private static double attackDamage(ItemStack stack) {
+        double total = 1;
+        for (ItemAttributeModifiers.Entry entry : stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers()) {
+            if (entry.attribute().value() == Attributes.ATTACK_DAMAGE.value()) {
+                total += entry.modifier().amount();
+            }
+        }
+        return total;
     }
 
     /**

@@ -26,7 +26,7 @@ public enum ToolTier {
     PLASMA(3, "plasma", 10.0F, BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 0xFF50D2, EnergyBatteryBlockEntity.PLASMA_CAPACITY),
     FUSION(4, "fusion", 12.0F, BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 0x60FF80, EnergyBatteryBlockEntity.FUSION_CAPACITY),
     ANTIMATTER(5, "antimatter", 16.0F, BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 0xD6E4FF, EnergyBatteryBlockEntity.ANTIMATTER_CAPACITY),
-    SINGULARITY(6, "singularity", 24.0F, BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 0xFFBA38, EnergyBatteryBlockEntity.SINGULARITY_CAPACITY);
+    SINGULARITY(6, "singularity", 32.0F, BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 0xFFBA38, EnergyBatteryBlockEntity.SINGULARITY_CAPACITY);
 
     /** Blocks the tier-1 drill's bit lasts. */
     public static final int BIT_USES = 256;
