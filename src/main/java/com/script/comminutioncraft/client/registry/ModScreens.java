@@ -12,6 +12,7 @@ import com.script.comminutioncraft.client.gui.EventHorizonScreen;
 import com.script.comminutioncraft.client.gui.FactoryScreen;
 import com.script.comminutioncraft.client.gui.FluidMachineScreen;
 import com.script.comminutioncraft.client.gui.FluidPipeScreen;
+import com.script.comminutioncraft.client.gui.FluidTankSideScreen;
 import com.script.comminutioncraft.client.gui.FrothFlotationCellScreen;
 import com.script.comminutioncraft.client.gui.FusionReactorScreen;
 import com.script.comminutioncraft.client.gui.ItemPipeScreen;
@@ -94,6 +95,7 @@ public final class ModScreens {
         // Pipes and creative blocks
         event.register(ModMenus.ITEM_PIPE.get(), ItemPipeScreen::new);
         event.register(ModMenus.FLUID_PIPE.get(), FluidPipeScreen::new);
+        event.register(ModMenus.FLUID_TANK.get(), FluidTankSideScreen::new);
         event.register(ModMenus.FACTORY.get(), FactoryScreen::new);
         event.register(ModMenus.ORE_MINER.get(), OreMinerScreen::new);
         event.register(ModMenus.CREATIVE_FLUID_TANK.get(), CreativeFluidTankScreen::new);

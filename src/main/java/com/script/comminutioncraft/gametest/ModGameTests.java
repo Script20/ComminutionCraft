@@ -42,6 +42,7 @@ import com.script.comminutioncraft.common.machine.EventHorizonReactorBlockEntity
 import com.script.comminutioncraft.common.machine.Factories;
 import com.script.comminutioncraft.common.machine.FluidMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.FluidTankMenu;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FuelMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.FusionReactorBlockEntity;
@@ -1906,6 +1907,29 @@ public final class ModGameTests {
             int far = fluidIn(helper, new BlockPos(4, 2, 2));
             helper.assertTrue(near == 0 && far == 4_000, "The lava-only side should take no water, got " + near + " near / " + far + " far");
         });
+    }
+
+    /**
+     * Right-click opens a tank's side config (owner, 2026-12-06): the menu's side buttons change the tank's faces, and it
+     * names the block so the cube shows the right textures (Containment Cell too).
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void fluidTankMenuSetsSides(GameTestHelper helper) {
+        BlockPos tankPos = new BlockPos(1, 2, 1);
+        BlockPos cellPos = new BlockPos(3, 2, 1);
+        helper.setBlock(tankPos, ModBlocks.FLUID_TANK.get());
+        helper.setBlock(cellPos, ModBlocks.CONTAINMENT_CELL.get());
+        FluidTankBlockEntity tank = be(helper, tankPos, FluidTankBlockEntity.class);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        FluidTankMenu menu = new FluidTankMenu(0, tank);
+        helper.assertTrue(tank.getControls().side(RelativeSide.TOP) == SideMode.INPUT, "A new tank's top should be Input");
+        menu.clickMenuButton(player, MachineControls.BUTTON_FIRST_SIDE + RelativeSide.TOP.ordinal());
+        helper.assertTrue(tank.getControls().side(RelativeSide.TOP) == SideMode.OUTPUT && menu.getSideMode(RelativeSide.TOP) == SideMode.OUTPUT,
+                "The side button should turn the top to Output, got " + tank.getControls().side(RelativeSide.TOP));
+        FluidTankMenu cell = new FluidTankMenu(0, be(helper, cellPos, FluidTankBlockEntity.class));
+        helper.assertTrue("fluid_tank".equals(menu.blockName()) && "containment_cell".equals(cell.blockName()),
+                "The menus should name their blocks, got " + menu.blockName() + " / " + cell.blockName());
+        helper.succeed();
     }
 
     /**
