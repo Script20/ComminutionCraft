@@ -3,8 +3,11 @@ package com.script.comminutioncraft.common.machine;
 import com.script.comminutioncraft.common.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -14,8 +17,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 /**
- * Fluid Tank block: right-click with a bucket (or any fluid container) to fill or empty it. It has no GUI; its
- * faces are set with the wrench. Its window is see-through (the model renders cutout), the contents are drawn by
+ * Fluid Tank block: right-click with a bucket (or any fluid container) to fill or empty it; empty-handed it opens the
+ * side config cube (owner, 2026-12-06; the wrench sets faces too). Its window is see-through (the model renders cutout), the contents are drawn by
  * FluidTankRenderer. Comparators read how full it is.
  */
 public class FluidTankBlock extends MachineBlock {
@@ -36,6 +39,19 @@ public class FluidTankBlock extends MachineBlock {
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    /** Empty hand: the side config cube (the Creative Fluid Tank keeps its own GUI). */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof FluidTankBlockEntity tank) || tank instanceof MenuProvider) {
+            return super.useWithoutItem(state, level, pos, player, hit);
+        }
+        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(new SimpleMenuProvider((id, inventory, p) -> new FluidTankMenu(id, tank), getName()),
+                    buffer -> buffer.writeUtf(FluidTankMenu.blockName(tank)));
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override

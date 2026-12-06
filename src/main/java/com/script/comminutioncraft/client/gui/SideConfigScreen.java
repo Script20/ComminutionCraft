@@ -71,19 +71,22 @@ public class SideConfigScreen extends Screen {
         }
     }
 
-    private final Screen parent;
+    /** The machine screen to go back to; null when this is the block's whole GUI (Fluid Tank): then it closes. */
+    private final @Nullable Screen parent;
     private final AbstractContainerMenu menu;
     private final ControllableMenu controls;
     private final String machineName;
     private final int accent;
 
+    /** Blocks without a front texture of their own (tanks) show their side texture there. */
+    private String frontSuffix = "_front";
     private int left;
     private int top;
     private float yaw = 35;
     private float pitch = 25;
     private boolean rotating;
 
-    public <M extends AbstractContainerMenu & ControllableMenu> SideConfigScreen(Screen parent, M menu, int accent) {
+    public <M extends AbstractContainerMenu & ControllableMenu> SideConfigScreen(@Nullable Screen parent, M menu, int accent) {
         super(Component.translatable("gui.comminutioncraft.side_config"));
         this.parent = parent;
         this.menu = menu;
@@ -98,6 +101,8 @@ public class SideConfigScreen extends Screen {
     @Override
     protected void init() {
         left = (width - WIDTH) / 2;
+        frontSuffix = minecraft.getResourceManager().getResource(ComminutionCraft.id("textures/block/" + machineName + "_front.png"))
+                .isPresent() ? "_front" : "_side";
         top = (height - HEIGHT) / 2;
         // Clear All (every side to None) and Done, side by side at the bottom
         int buttonsX = left + (WIDTH - 2 * 70 - 6) / 2;
@@ -116,6 +121,10 @@ public class SideConfigScreen extends Screen {
 
     @Override
     public void onClose() {
+        if (parent == null && minecraft.player != null) {
+            minecraft.player.closeContainer();
+            return;
+        }
         minecraft.setScreen(parent);
     }
 
@@ -217,7 +226,7 @@ public class SideConfigScreen extends Screen {
 
     private Identifier texture(RelativeSide side) {
         String suffix = switch (side) {
-            case FRONT -> "_front";
+            case FRONT -> frontSuffix;
             case TOP, BOTTOM -> "_top";
             default -> "_side";
         };
