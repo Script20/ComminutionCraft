@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.1 - Minecraft 1.21.1 (2026-12-06)
+- Rebuild of 0.13.0; no changes.
+
 ## 0.13.0 - Minecraft 1.21.1 (2026-12-06)
 
 ### Added
