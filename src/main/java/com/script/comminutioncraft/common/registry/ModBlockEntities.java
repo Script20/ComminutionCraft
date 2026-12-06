@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.cable.FluidPipeBlockEntity;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlockEntity;
 import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.AntimatterGranulatorBlockEntity;
@@ -192,6 +193,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ItemPipeBlockEntity>> ITEM_PIPE =
             BLOCK_ENTITY_TYPES.register("item_pipe",
                     () -> new BlockEntityType<>(ItemPipeBlockEntity::new, ModBlocks.ITEM_PIPE.get(), ModBlocks.FUSION_ITEM_PIPE.get()));
+
+    /** Fluid Pipe, Plasma Cable and Magnetic Conduit: their sides' Insert / Extract and filter settings. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPipeBlockEntity>> FLUID_PIPE =
+            BLOCK_ENTITY_TYPES.register("fluid_pipe",
+                    () -> new BlockEntityType<>(FluidPipeBlockEntity::new, ModBlocks.FLUID_PIPE.get(), ModBlocks.PLASMA_CABLE.get(),
+                            ModBlocks.MAGNETIC_CONDUIT.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativeChestBlockEntity>> CREATIVE_CHEST =
             BLOCK_ENTITY_TYPES.register("creative_chest",

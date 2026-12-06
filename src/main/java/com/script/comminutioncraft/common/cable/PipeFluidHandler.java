@@ -16,7 +16,8 @@ import org.jspecify.annotations.Nullable;
  * What a pipe exposes as its fluid capability. Like {@link CableEnergyHandler}, pipes store nothing: fluid inserted
  * into any pipe is handed straight to every fluid block on the same network (except the one it came from) that
  * accepts that fluid, split evenly. Different fluids never mix because nothing waits inside the pipe.
- * Each insert carries at most the pipe block's transfer rate, and only fluids that pipe carries (see {@link FluidPipeBlock}).
+ * Each insert carries at most the pipe block's transfer rate, and only fluids that pipe carries (see {@link FluidPipeBlock}),
+ * and only into Insert sides whose filter lets it through ({@link FluidPipeBlockEntity#takes}).
  */
 public record PipeFluidHandler(Level level, BlockPos pos, @Nullable Direction side, FluidPipeBlock pipe) implements ResourceHandler<FluidResource> {
     @Override
@@ -56,7 +57,7 @@ public record PipeFluidHandler(Level level, BlockPos pos, @Nullable Direction si
         }
         network.busy = true;
         try {
-            List<ResourceHandler<FluidResource>> targets = findTargets(network);
+            List<ResourceHandler<FluidResource>> targets = findTargets(network, resource);
             int offered = Math.min(amount, pipe.getTransferRate());
             int remaining = offered;
             for (int i = 0; i < targets.size() && remaining > 0; i++) {
@@ -70,11 +71,12 @@ public record PipeFluidHandler(Level level, BlockPos pos, @Nullable Direction si
         }
     }
 
-    private List<ResourceHandler<FluidResource>> findTargets(CableNetworks.Network network) {
+    private List<ResourceHandler<FluidResource>> findTargets(CableNetworks.Network network, FluidResource resource) {
         BlockPos source = side != null ? pos.relative(side) : null;
         List<ResourceHandler<FluidResource>> targets = new ArrayList<>();
         for (CableNetworks.Endpoint endpoint : network.endpoints()) {
-            if (endpoint.pos().equals(source) || !level.isLoaded(endpoint.pos())) {
+            if (endpoint.pos().equals(source) || !level.isLoaded(endpoint.pos())
+                    || !FluidPipeBlockEntity.takes(level, endpoint.pos().relative(endpoint.face()), endpoint.face().getOpposite(), resource)) {
                 continue;
             }
             ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, endpoint.pos(), endpoint.face());

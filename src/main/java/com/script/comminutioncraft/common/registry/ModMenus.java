@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.cable.FluidPipeMenu;
 import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorMenu;
 import com.script.comminutioncraft.common.machine.CreativeChestMenu;
@@ -145,6 +146,9 @@ public final class ModMenus {
     /** Opened with the pipe's position and the clicked side (see ItemPipeBlock.useWithoutItem). */
     public static final DeferredHolder<MenuType<?>, MenuType<ItemPipeMenu>> ITEM_PIPE =
             MENUS.register("item_pipe", () -> IMenuTypeExtension.create(ItemPipeMenu::client));
+    /** Opened with the pipe's position and the clicked side (see FluidPipeBlock.useWithoutItem). */
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidPipeMenu>> FLUID_PIPE =
+            MENUS.register("fluid_pipe", () -> IMenuTypeExtension.create(FluidPipeMenu::client));
 
     public static final DeferredHolder<MenuType<?>, MenuType<OreMinerMenu>> ORE_MINER =
             MENUS.register("ore_miner", () -> IMenuTypeExtension.create(OreMinerMenu::client));

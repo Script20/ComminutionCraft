@@ -6,6 +6,7 @@ import com.script.comminutioncraft.client.multiblock.MultiblockRenderer;
 import com.script.comminutioncraft.client.render.BlackHoleEntityRenderer;
 import com.script.comminutioncraft.client.render.BlackHoleRenderer;
 import com.script.comminutioncraft.client.render.FennecFoxRenderer;
+import com.script.comminutioncraft.client.render.FluidPipeRenderer;
 import com.script.comminutioncraft.client.render.FluidTankRenderer;
 import com.script.comminutioncraft.client.render.FusionReactorRenderer;
 import com.script.comminutioncraft.client.render.ItemPipeRenderer;
@@ -36,6 +37,8 @@ public final class ModRenderers {
         event.registerBlockEntityRenderer(ModBlockEntities.CREATIVE_FLUID_TANK.get(), context -> new FluidTankRenderer(context.sprites()));
         // items moving through Item Pipes
         event.registerBlockEntityRenderer(ModBlockEntities.ITEM_PIPE.get(), ItemPipeRenderer::new);
+        // Extract plates on fluid pipes
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), FluidPipeRenderer::new);
         // the Fusion Reactor's glowing core, the Event Horizon Reactor's black hole (and /summon's)
         event.registerBlockEntityRenderer(ModBlockEntities.FUSION_REACTOR.get(), context -> new FusionReactorRenderer(context.sprites()));
         event.registerBlockEntityRenderer(ModBlockEntities.EVENT_HORIZON_REACTOR.get(), context -> new BlackHoleRenderer());

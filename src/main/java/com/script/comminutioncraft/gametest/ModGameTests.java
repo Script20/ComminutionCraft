@@ -7,6 +7,8 @@ import com.script.comminutioncraft.common.cable.CableConnection;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
 import com.script.comminutioncraft.common.cable.FluidPipeBlock;
+import com.script.comminutioncraft.common.cable.FluidPipeBlockEntity;
+import com.script.comminutioncraft.common.cable.FluidPipeMenu;
 import com.script.comminutioncraft.common.config.MachineConfig;
 import com.script.comminutioncraft.common.data.ModWorldGen;
 import com.script.comminutioncraft.common.data.ProcessedMetal;
@@ -211,6 +213,9 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("item_pipe_filter_round_robin", () -> ModGameTests::itemPipeFilterRoundRobin);
         TEST_FUNCTIONS.register("item_pipe_circuit_sizes_the_filter", () -> ModGameTests::itemPipeCircuitSizesTheFilter);
         TEST_FUNCTIONS.register("singularity_tool_stats", () -> ModGameTests::singularityToolStats);
+        TEST_FUNCTIONS.register("fluid_pipe_extracts_with_redstone", () -> ModGameTests::fluidPipeExtractsWithRedstone);
+        TEST_FUNCTIONS.register("fluid_pipe_filter_round_robin", () -> ModGameTests::fluidPipeFilterRoundRobin);
+        TEST_FUNCTIONS.register("fluid_pipe_insert_side_filters", () -> ModGameTests::fluidPipeInsertSideFilters);
         TEST_FUNCTIONS.register("item_pipe_wrench_cycles_mode", () -> ModGameTests::itemPipeWrenchCyclesMode);
         TEST_FUNCTIONS.register("item_pipe_stuffed_then_recovers", () -> ModGameTests::itemPipeStuffedThenRecovers);
         TEST_FUNCTIONS.register("item_pipe_pulls_only_what_fits", () -> ModGameTests::itemPipePullsOnlyWhatFits);
@@ -2333,6 +2338,93 @@ public final class ModGameTests {
             }
         }
         return total;
+    }
+
+    /**
+     * Fluid Tank -> 3 Fluid Pipes -> Fluid Tank, 4,000 mB water in the first. The first pipe's west side Extracts from it;
+     * the source tank's faces are all Output, but its redstone is High so it never pushes by itself.
+     */
+    private static FluidTankBlockEntity fluidPipeLine(GameTestHelper helper) {
+        BlockPos source = new BlockPos(0, 1, 2);
+        helper.setBlock(source, ModBlocks.FLUID_TANK.get());
+        for (int x = 1; x <= 3; x++) {
+            helper.setBlock(new BlockPos(x, 1, 2), ModBlocks.FLUID_PIPE.get());
+        }
+        helper.setBlock(new BlockPos(4, 1, 2), ModBlocks.FLUID_TANK.get());
+        FluidTankBlockEntity tank = helper.getBlockEntity(source, FluidTankBlockEntity.class);
+        for (RelativeSide side : RelativeSide.values()) {
+            tank.getControls().setSide(side, SideMode.OUTPUT);
+        }
+        tank.getControls().setRedstone(RedstoneMode.HIGH);
+        tank.getTank().fill(FluidResource.of(Fluids.WATER), 4_000);
+        FluidPipeBlock.setMode(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 2)), Direction.WEST, ItemPipeBlock.Mode.EXTRACT);
+        return tank;
+    }
+
+    /** The fluid in the tank at {@code pos} (mB). */
+    private static int fluidIn(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockEntity(pos, FluidTankBlockEntity.class).getTank().getAmount();
+    }
+
+    /**
+     * Fluid pipes Extract like Item Pipes (owner, 2026-12-06): a side starts at redstone High, so nothing moves until
+     * the pipe is powered; then the tank's 4,000 mB water goes down the line into the far tank.
+     */
+    private static void fluidPipeExtractsWithRedstone(GameTestHelper helper) {
+        FluidTankBlockEntity source = fluidPipeLine(helper);
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(fluidIn(helper, new BlockPos(0, 1, 2)) == 4_000, "Without a signal nothing should be pulled");
+            helper.setBlock(new BlockPos(1, 2, 2), Blocks.REDSTONE_BLOCK);
+            helper.succeedWhen(() -> {
+                int far = fluidIn(helper, new BlockPos(4, 1, 2));
+                helper.assertTrue(far == 4_000, "The far tank should get all 4,000 mB, has " + far);
+                helper.assertTrue(fluidIn(helper, new BlockPos(0, 1, 2)) == 0, "The source tank should be empty");
+            });
+        });
+    }
+
+    /**
+     * With a circuit, a water whitelist and round robin, the Extract side shares the water between a near tank and the
+     * far one, 2,000 mB each (closest first would fill the near one only).
+     */
+    private static void fluidPipeFilterRoundRobin(GameTestHelper helper) {
+        fluidPipeLine(helper);
+        helper.setBlock(new BlockPos(2, 1, 3), ModBlocks.FLUID_TANK.get()); // next to the middle pipe
+        FluidPipeBlockEntity pipe = helper.getBlockEntity(new BlockPos(1, 1, 2), FluidPipeBlockEntity.class);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        FluidPipeMenu menu = new FluidPipeMenu(0, player.getInventory(), pipe, Direction.WEST);
+        menu.getSlot(FluidPipeMenu.CIRCUIT_SLOT).set(new ItemStack(ModItems.ELECTRONIC_CIRCUIT.get()));
+        menu.setGhostFluid(player, 0, FluidResource.of(Fluids.WATER));
+        helper.assertTrue(pipe.side(Direction.WEST).hasCircuit() && !pipe.side(Direction.WEST).spreads(),
+                "The circuit should start on closest first");
+        menu.clickMenuButton(player, FluidPipeMenu.BUTTON_SPREAD);
+        helper.setBlock(new BlockPos(1, 2, 2), Blocks.REDSTONE_BLOCK);
+        helper.succeedWhen(() -> {
+            int near = fluidIn(helper, new BlockPos(2, 1, 3));
+            int far = fluidIn(helper, new BlockPos(4, 1, 2));
+            helper.assertTrue(near == 2_000 && far == 2_000, "Round robin should give 2,000 mB to each tank, got " + near + " / " + far);
+        });
+    }
+
+    /**
+     * An Insert side's filter limits what its block gets, also for fluid a machine pushes into the pipes: the source
+     * tank pushes its water (no Extract side), and the near tank's side only takes lava, so all of it goes to the far one.
+     */
+    private static void fluidPipeInsertSideFilters(GameTestHelper helper) {
+        FluidTankBlockEntity source = fluidPipeLine(helper);
+        FluidPipeBlock.setMode(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 2)), Direction.WEST, ItemPipeBlock.Mode.INSERT);
+        helper.setBlock(new BlockPos(2, 1, 3), ModBlocks.FLUID_TANK.get());
+        FluidPipeBlockEntity pipe = helper.getBlockEntity(new BlockPos(2, 1, 2), FluidPipeBlockEntity.class);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        FluidPipeMenu menu = new FluidPipeMenu(0, player.getInventory(), pipe, Direction.SOUTH);
+        menu.getSlot(FluidPipeMenu.CIRCUIT_SLOT).set(new ItemStack(ModItems.ELECTRONIC_CIRCUIT.get()));
+        menu.setGhostFluid(player, 0, FluidResource.of(Fluids.LAVA));
+        source.getControls().setRedstone(RedstoneMode.IGNORE);
+        helper.succeedWhen(() -> {
+            int near = fluidIn(helper, new BlockPos(2, 1, 3));
+            int far = fluidIn(helper, new BlockPos(4, 1, 2));
+            helper.assertTrue(near == 0 && far == 4_000, "The lava-only side should take no water, got " + near + " near / " + far + " far");
+        });
     }
 
     /**

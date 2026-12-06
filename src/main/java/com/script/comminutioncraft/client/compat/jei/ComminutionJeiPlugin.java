@@ -8,10 +8,12 @@ import com.script.comminutioncraft.client.gui.CreativeChestScreen;
 import com.script.comminutioncraft.client.gui.ElectricGeneratorScreen;
 import com.script.comminutioncraft.client.gui.ElectricMachineScreen;
 import com.script.comminutioncraft.client.gui.FactoryScreen;
+import com.script.comminutioncraft.client.gui.FluidPipeScreen;
 import com.script.comminutioncraft.client.gui.ItemPipeScreen;
 import com.script.comminutioncraft.client.gui.MachineScreen;
 import com.script.comminutioncraft.client.gui.OreMinerScreen;
 import com.script.comminutioncraft.client.gui.PlasmaMachineScreen;
+import com.script.comminutioncraft.common.cable.FluidPipeMenu;
 import com.script.comminutioncraft.common.data.ProcessedMetal;
 import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.AntimatterGranulatorBlockEntity;
@@ -33,6 +35,7 @@ import com.script.comminutioncraft.common.machine.SingularityProcessorBlockEntit
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import com.script.comminutioncraft.common.machine.miner.OreMinerBlockEntity;
 import com.script.comminutioncraft.common.machine.miner.OreMinerMenu;
+import com.script.comminutioncraft.common.network.SetGhostFluidPayload;
 import com.script.comminutioncraft.common.network.SetGhostItemPayload;
 import com.script.comminutioncraft.common.pipe.ItemPipeMenu;
 import com.script.comminutioncraft.common.recipe.AssemblingRecipe;
@@ -61,6 +64,7 @@ import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
 import mezz.jei.api.gui.handlers.IGuiClickableArea;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
+import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.types.IRecipeHolderType;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
@@ -84,6 +88,7 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 /**
  * JEI: a Granulating category (both granulators), our smelters and the generator listed as smelting / fuel
@@ -372,6 +377,38 @@ public class ComminutionJeiPlugin implements IModPlugin {
             public void onComplete() {}
         });
 
+        // fluids (or a fluid's bucket) onto a fluid pipe's filter cells
+        registration.addGhostIngredientHandler(FluidPipeScreen.class, new IGhostIngredientHandler<>() {
+            @Override
+            public <I> List<Target<I>> getTargetsTyped(FluidPipeScreen screen, ITypedIngredient<I> ingredient, boolean doStart) {
+                FluidResource fluid = ingredient.getIngredient(NeoForgeTypes.FLUID_STACK).map(FluidResource::of)
+                        .orElseGet(() -> ingredient.getItemStack().map(FluidPipeMenu::fluidIn).orElse(FluidResource.EMPTY));
+                if (fluid.isEmpty() || !screen.getMenu().hasCircuit()) {
+                    return List.of();
+                }
+                List<Target<I>> targets = new ArrayList<>();
+                for (int i = 0; i < screen.getMenu().filterSlots(); i++) {
+                    int index = i;
+                    Rect2i area = new Rect2i(screen.filterScreenX(i), screen.filterScreenY(i), 16, 16);
+                    targets.add(new Target<>() {
+                        @Override
+                        public Rect2i getArea() {
+                            return area;
+                        }
+
+                        @Override
+                        public void accept(I dropped) {
+                            ClientPacketDistributor.sendToServer(new SetGhostFluidPayload(index, fluid));
+                        }
+                    });
+                }
+                return targets;
+            }
+
+            @Override
+            public void onComplete() {}
+        });
+
         registration.addGhostIngredientHandler(OreMinerScreen.class, new IGhostIngredientHandler<>() {
             @Override
             public <I> List<Target<I>> getTargetsTyped(OreMinerScreen screen, ITypedIngredient<I> ingredient, boolean doStart) {
@@ -411,6 +448,12 @@ public class ComminutionJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(ItemPipeScreen.class, new IGuiContainerHandler<>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(ItemPipeScreen screen) {
+                return screen.extraAreas();
+            }
+        });
+        registration.addGuiContainerHandler(FluidPipeScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(FluidPipeScreen screen) {
                 return screen.extraAreas();
             }
         });
