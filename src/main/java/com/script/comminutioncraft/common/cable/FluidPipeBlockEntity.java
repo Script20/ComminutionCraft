@@ -245,6 +245,10 @@ public class FluidPipeBlockEntity extends BlockEntity implements BlockRemoval {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        CompoundTag tag = saveWithoutMetadata(registries);
+        // Default sides aren't saved, so a pipe set back to all-Insert gives an empty tag, and 1.21.1's onDataPacket
+        // skips empty tags: the client would keep drawing the old Extract plate. Never send it empty.
+        tag.putBoolean("synced", true);
+        return tag;
     }
 }
