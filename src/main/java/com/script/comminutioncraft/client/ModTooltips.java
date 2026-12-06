@@ -123,6 +123,8 @@ public final class ModTooltips {
             lines.add(gray("tooltip.comminutioncraft.item_pipe_circuit"));
         } else if (block instanceof FluidPipeBlock pipe) {
             lines.add(gray("tooltip.comminutioncraft.pipe_rate", number(pipe.getTransferRate())));
+            lines.add(gray("tooltip.comminutioncraft.fluid_pipe"));
+            lines.add(gray("tooltip.comminutioncraft.fluid_pipe_circuit"));
             if (pipe.carries(new FluidStack(ModFluids.ANTIMATTER.get(), 1))) {
                 lines.add(Component.translatable("tooltip.comminutioncraft.antimatter_only").withStyle(ChatFormatting.WHITE));
             } else if (!pipe.carries(new FluidStack(Fluids.WATER, 1))) {

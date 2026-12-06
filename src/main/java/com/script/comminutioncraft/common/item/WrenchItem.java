@@ -3,6 +3,7 @@ package com.script.comminutioncraft.common.item;
 import com.google.common.base.Suppliers;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
+import com.script.comminutioncraft.common.cable.FluidPipeBlock;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
 import com.script.comminutioncraft.common.machine.HorizonPortBlock;
 import com.script.comminutioncraft.common.machine.control.ControllableMachine;
@@ -122,11 +123,13 @@ public class WrenchItem extends Item {
         // The arm (or core face) that was clicked: whichever way the hit point sticks out from the centre most.
         Vec3 offset = context.getClickLocation().subtract(Vec3.atCenterOf(pos));
         Direction side = Direction.getNearest(offset.x, offset.y, offset.z);
-        if (level.getBlockState(pos).getBlock() instanceof ItemPipeBlock) {
+        Block block = level.getBlockState(pos).getBlock();
+        if (block instanceof ItemPipeBlock || block instanceof FluidPipeBlock) {
             if (level.isClientSide()) {
                 return InteractionResult.SUCCESS;
             }
-            ItemPipeBlock.Mode mode = ItemPipeBlock.cycleMode(level, pos, side);
+            ItemPipeBlock.Mode mode = block instanceof ItemPipeBlock ? ItemPipeBlock.cycleMode(level, pos, side)
+                    : FluidPipeBlock.cycleMode(level, pos, side);
             if (mode != null) {
                 if (context.getPlayer() != null) {
                     context.getPlayer().displayClientMessage(Component.translatable("message.comminutioncraft.wrench.pipe_mode", mode.displayName()), true);

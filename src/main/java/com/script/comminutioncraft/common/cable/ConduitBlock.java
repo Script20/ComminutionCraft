@@ -1,5 +1,6 @@
 package com.script.comminutioncraft.common.cable;
 
+import com.script.comminutioncraft.common.machine.BlockRemoval;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -216,6 +217,10 @@ public abstract class ConduitBlock extends Block {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        // Item / fluid pipes drop their circuits (26.1 calls BlockEntity.preRemoveSideEffects itself)
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BlockRemoval blockEntity) {
+            blockEntity.preRemoveSideEffects(pos, state);
+        }
         super.onRemove(state, level, pos, newState, movedByPiston);
         CableNetworks.invalidate(level);
     }

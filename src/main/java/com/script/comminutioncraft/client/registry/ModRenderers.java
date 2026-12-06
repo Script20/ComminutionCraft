@@ -4,6 +4,7 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.client.render.BlackHoleEntityRenderer;
 import com.script.comminutioncraft.client.render.BlackHoleRenderer;
 import com.script.comminutioncraft.client.render.FennecFoxRenderer;
+import com.script.comminutioncraft.client.render.FluidPipeRenderer;
 import com.script.comminutioncraft.client.render.FluidTankRenderer;
 import com.script.comminutioncraft.client.render.FusionReactorRenderer;
 import com.script.comminutioncraft.client.render.ItemPipeRenderer;
@@ -37,6 +38,8 @@ public final class ModRenderers {
         event.registerBlockEntityRenderer(ModBlockEntities.CREATIVE_FLUID_TANK.get(), context -> new FluidTankRenderer());
         // items on their way through Item Pipes, and the Extract plates
         event.registerBlockEntityRenderer(ModBlockEntities.ITEM_PIPE.get(), context -> new ItemPipeRenderer());
+        // Extract plates on fluid pipes
+        event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PIPE.get(), context -> new FluidPipeRenderer());
         // the Soaryn Chest is a vanilla chest to look at
         event.registerBlockEntityRenderer(ModBlockEntities.SOARYN_CHEST.get(), ChestRenderer::new);
         // the Event Horizon Reactor's black hole and field; the summonable black hole
