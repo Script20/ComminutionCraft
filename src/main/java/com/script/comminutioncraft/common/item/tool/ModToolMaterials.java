@@ -28,7 +28,7 @@ public final class ModToolMaterials {
     public static final Tier PLATING = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 1_800, 8.5F, 3.5F, 12,
             () -> Ingredient.of(PLATING_REPAIR));
     /** Beyond netherite. */
-    public static final Tier SINGULARITY = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 4_000, 12.0F, 5.0F, 20,
+    public static final Tier SINGULARITY = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 5_320, 16.0F, 5.0F, 27,
             () -> Ingredient.of(SINGULARITY_REPAIR));
 
     private ModToolMaterials() {}

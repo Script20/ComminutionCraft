@@ -127,8 +127,8 @@ public final class ModItems {
     public static final List<DeferredItem<ChainsawItem>> CHAINSAWS = List.of(PLASMA_CHAINSAW, FUSION_CHAINSAW, ANTIMATTER_CHAINSAW,
             SINGULARITY_CHAINSAW);
 
-    public static final ToolSet REACTOR_PLATING_TOOLS = toolSet("reactor_plating", ModToolMaterials.PLATING, false);
-    public static final ToolSet SINGULARITY_TOOLS = toolSet("singularity", ModToolMaterials.SINGULARITY, true);
+    public static final ToolSet REACTOR_PLATING_TOOLS = toolSet("reactor_plating", ModToolMaterials.PLATING, false, 1.0F);
+    public static final ToolSet SINGULARITY_TOOLS = toolSet("singularity", ModToolMaterials.SINGULARITY, true, 1.33F);
 
     /** One material's pickaxe, axe, shovel, hoe, sword and paxel. */
     public record ToolSet(DeferredItem<PickaxeItem> pickaxe, DeferredItem<AxeItem> axe, DeferredItem<ShovelItem> shovel,
@@ -147,20 +147,30 @@ public final class ModItems {
     }
 
     /** 26.1's Item.Properties.pickaxe / sword / tool(...) = the 1.21.1 tool classes with their attribute helpers. */
-    private static ToolSet toolSet(String name, Tier tier, boolean fireResistant) {
+    private static ToolSet toolSet(String name, Tier tier, boolean fireResistant, float damageScale) {
+        float bonus = tier.getAttackDamageBonus();
         UnaryOperator<Item.Properties> extra = properties -> fireResistant ? properties.fireResistant() : properties;
         return new ToolSet(
                 ITEMS.registerItem(name + "_pickaxe", properties -> new PickaxeItem(tier,
-                        extra.apply(properties).attributes(PickaxeItem.createAttributes(tier, 1.0F, -2.8F)))),
+                        extra.apply(properties).attributes(PickaxeItem.createAttributes(tier, damage(bonus, 1.0F, damageScale), -2.8F)))),
                 ITEMS.registerItem(name + "_axe", properties -> new AxeItem(tier,
-                        extra.apply(properties).attributes(AxeItem.createAttributes(tier, 5.0F, -3.0F)))),
+                        extra.apply(properties).attributes(AxeItem.createAttributes(tier, damage(bonus, 5.0F, damageScale), -3.0F)))),
                 ITEMS.registerItem(name + "_shovel", properties -> new ShovelItem(tier,
-                        extra.apply(properties).attributes(ShovelItem.createAttributes(tier, 1.5F, -3.0F)))),
+                        extra.apply(properties).attributes(ShovelItem.createAttributes(tier, damage(bonus, 1.5F, damageScale), -3.0F)))),
                 ITEMS.registerItem(name + "_hoe", properties -> new HoeItem(tier,
-                        extra.apply(properties).attributes(HoeItem.createAttributes(tier, -3.0F, 0.0F)))),
+                        extra.apply(properties).attributes(HoeItem.createAttributes(tier, damage(bonus, -3.0F, damageScale), 0.0F)))),
                 ITEMS.registerItem(name + "_sword", properties -> new SwordItem(tier,
-                        extra.apply(properties).attributes(SwordItem.createAttributes(tier, 3, -2.4F)))),
-                ITEMS.registerItem(name + "_paxel", properties -> new PaxelItem(tier, 5.0F, -3.0F, extra.apply(properties))));
+                        extra.apply(properties).attributes(SwordItem.createAttributes(tier, Math.round(damage(bonus, 3.0F, damageScale)), -2.4F)))),
+                ITEMS.registerItem(name + "_paxel", properties -> new PaxelItem(tier, damage(bonus, 5.0F, damageScale), -3.0F, extra.apply(properties))));
+    }
+
+    /**
+     * A tool's attack damage bonus so that its total damage (1 + the material's bonus + this) is {@code scale} times what
+     * {@code base} gives, rounded to half a heart (owner 2026-12-06: Singularity tools hit a third harder).
+     */
+    private static float damage(float materialBonus, float base, float scale) {
+        float total = 1 + materialBonus + base;
+        return Math.round(total * scale * 2) / 2.0F - 1 - materialBonus;
     }
 
     // Machines (block items)

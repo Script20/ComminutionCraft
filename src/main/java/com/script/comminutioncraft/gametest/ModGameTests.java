@@ -84,6 +84,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -95,6 +96,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -104,6 +106,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -1784,6 +1787,33 @@ public final class ModGameTests {
                     "Round robin should give 8 raw iron to each chest, got " + near.countItem(Items.RAW_IRON) + " / " + far.countItem(Items.RAW_IRON));
             helper.assertTrue(source.countItem(Items.COBBLESTONE) == 16, "The whitelist should leave the cobblestone");
         });
+    }
+
+    /**
+     * Singularity tools are a third better than at first (owner, 2026-12-06): 5,320 uses, a sword that hits for 12 and an
+     * axe for 14.5; the Reactor Plating sword still hits for 7.5.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void singularityToolStats(GameTestHelper helper) {
+        ItemStack sword = new ItemStack(ModItems.SINGULARITY_TOOLS.sword().get());
+        helper.assertTrue(sword.getMaxDamage() == 5_320, "Singularity tools should last 5,320 uses, not " + sword.getMaxDamage());
+        double singularity = attackDamage(sword);
+        double axe = attackDamage(new ItemStack(ModItems.SINGULARITY_TOOLS.axe().get()));
+        double plating = attackDamage(new ItemStack(ModItems.REACTOR_PLATING_TOOLS.sword().get()));
+        helper.assertTrue(singularity == 12 && axe == 14.5 && plating == 7.5,
+                "Expected sword 12, axe 14.5 and plating sword 7.5, got " + singularity + " / " + axe + " / " + plating);
+        helper.succeed();
+    }
+
+    /** What an item hits for: the hand's 1 plus its attack damage modifiers. */
+    private static double attackDamage(ItemStack stack) {
+        double total = 1;
+        for (ItemAttributeModifiers.Entry entry : stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers()) {
+            if (entry.attribute().value() == Attributes.ATTACK_DAMAGE.value()) {
+                total += entry.modifier().amount();
+            }
+        }
+        return total;
     }
 
     /**
