@@ -98,12 +98,15 @@ public class FennecFoxModel extends AgeableListModel<FennecFox> {
 
     /**
      * Sitting: the body tips up but drops with it, so its front stays on the front legs and the hips sit on the ground
-     * (tipping it up from the hips alone left a gap above the front legs); the hind legs fold under the hips and the tail
-     * lies behind on the ground.
+     * (tipping it up from the hips alone left a gap above the front legs); the head moves back and down onto the raised
+     * chest (tipped up, the chest ends 2-3 px behind where the standing head is, so it hung in front of it); the hind
+     * legs fold under the hips and the tail lies behind on the ground.
      */
     private void sit() {
         body.xRot = -0.4F; // front up (a positive tilt dips the chest into the ground and leaves the head floating)
         body.y += 3.5F;
+        head.z += 3.0F;
+        head.y += 1.0F;
         leftFrontLeg.xRot = 0.0F;
         rightFrontLeg.xRot = 0.0F;
         leftHindLeg.xRot = -1.45F; // feet forward, under the body
