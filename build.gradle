@@ -50,6 +50,18 @@ repositories {
             includeGroup "maven.modrinth"
         }
     }
+    exclusiveContent {
+        // CurseForge-only mods (Allthemodium) through CurseMaven (only curse.maven:* is looked up here)
+        forRepository {
+            maven {
+                name = "CurseMaven"
+                url = "https://cursemaven.com"
+            }
+        }
+        filter {
+            includeGroup "curse.maven"
+        }
+    }
 }
 
 base {
@@ -151,6 +163,11 @@ dependencies {
     // Patchouli (the guide book, optional): compile against it and run it in dev only
     compileOnly("maven.modrinth:patchouli:${patchouli_version}")
     localRuntime("maven.modrinth:patchouli:${patchouli_version}")
+
+    // Allthemodium (dev runs only, to test the Ore Miner on its ores) + GeckoLib and AllTheOres, which it needs
+    localRuntime("curse.maven:allthemodium-364466:${allthemodium_file}")
+    localRuntime("curse.maven:alltheores-405593:${alltheores_file}")
+    localRuntime("maven.modrinth:geckolib:${geckolib_version}")
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar

@@ -443,8 +443,17 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
 
     // ---- Ores ----
 
+    /**
+     * An ore: its block is in {@code c:ores}, or its item is (Allthemodium 3.2.1 on 1.21.1 only tags the items, so its
+     * ores were never found). Hardness doesn't matter: the miner never digs, so unbreakable ores (Allthemodium's) are
+     * taken too.
+     */
     public static boolean isOre(BlockState state) {
-        return state.is(Tags.Blocks.ORES);
+        if (state.is(Tags.Blocks.ORES)) {
+            return true;
+        }
+        Item item = state.getBlock().asItem();
+        return item != Items.AIR && item.builtInRegistryHolder().is(Tags.Items.ORES);
     }
 
     /** What fills a mined ore's spot: deepslate for deepslate ores, the dimension's stone otherwise. */
