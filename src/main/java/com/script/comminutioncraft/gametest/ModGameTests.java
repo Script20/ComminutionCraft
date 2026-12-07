@@ -93,6 +93,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -123,6 +124,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.SaplingBlock;
@@ -254,7 +256,8 @@ public final class ModGameTests {
 
     /**
      * Tag-result smelting (used for other mods' metals) gives the tag's item. Tested with c:ingots/iron, since
-     * modded metals don't exist in the test world. Also checks those metals correctly report themselves unavailable.
+     * it's always there. Also checks modded metals with no raw material in the pack report themselves unavailable (the
+     * dev runs load AllTheOres on 26.1, so some of them do exist).
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void tagSmeltingGivesTagItem(GameTestHelper helper) {
@@ -262,8 +265,10 @@ public final class ModGameTests {
                 Ingredient.of(ModItems.GRANULATED_IRON.get()), new TagResult(ProcessedMetal.commonItemTag("ingots/iron"), 2), 0.7F, 200);
         ItemStack result = recipe.assemble(new SingleRecipeInput(new ItemStack(ModItems.GRANULATED_IRON.get())), helper.getLevel().registryAccess());
         helper.assertTrue(result.is(Items.IRON_INGOT) && result.getCount() == 2, "Expected 2 iron ingots from c:ingots/iron, got " + result);
-        helper.assertTrue(ProcessedMetal.ALL.stream().filter(ProcessedMetal::fromOtherMods).noneMatch(ProcessedMetal::isAvailable),
-                "A modded metal reports itself available in a world without that mod");
+        helper.assertTrue(ProcessedMetal.ALL.stream().filter(ProcessedMetal::fromOtherMods)
+                        .filter(metal -> !BuiltInRegistries.ITEM.getTagOrEmpty(metal.rawTag()).iterator().hasNext())
+                        .noneMatch(ProcessedMetal::isAvailable),
+                "A modded metal reports itself available with no raw material in the pack");
         helper.succeed();
     }
 
@@ -1216,8 +1221,8 @@ public final class ModGameTests {
     }
 
     /**
-     * 5 Washed Iron + 250 mB oxygen -> 5 Purified Iron, using 50 mB oxygen each. Any by-product is Purified Gold (no
-     * mod adds nickel in the test world, so the fallback recipe is the one that loaded).
+     * 5 Washed Iron + 250 mB oxygen -> 5 Purified Iron, using 50 mB oxygen each. Any by-product is Purified Gold, or
+     * Purified Nickel when a mod adds nickel (AllTheOres in the 26.1 dev runs).
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void orePurifierPurifiesWithOxygen(GameTestHelper helper) {
@@ -1232,7 +1237,9 @@ public final class ModGameTests {
             helper.assertTrue(output.is(ModItems.PURIFIED_IRON.get()) && output.getCount() == 5, "Expected 5 Purified Iron, got " + output);
             helper.assertTrue(purifier.getOxygen().getAmount() == 50, "Expected 50 mB oxygen left, has " + purifier.getOxygen().getAmount());
             ItemStack byproduct = purifier.getItem(OrePurifierBlockEntity.SLOT_BYPRODUCT);
-            helper.assertTrue(byproduct.isEmpty() || byproduct.is(ModItems.PURIFIED_GOLD.get()), "Unexpected by-product " + byproduct);
+            ProcessedMetal nickel = ProcessedMetal.byName("nickel"); // Purified Nickel when a mod adds nickel
+            helper.assertTrue(byproduct.isEmpty() || byproduct.is(ModItems.PURIFIED_GOLD.get())
+                    || nickel.isAvailable() && byproduct.is(nickel.purified().get()), "Unexpected by-product " + byproduct);
         });
     }
 
@@ -2395,6 +2402,42 @@ public final class ModGameTests {
                 dust += stack.is(Items.GLOWSTONE_DUST) ? stack.getCount() : 0;
             }
             helper.assertTrue(dust > 0, "Expected glowstone dust in the outputs");
+            miner.getControls().setRedstone(RedstoneMode.HIGH); // stop it before it reaches the next chunk
+        });
+    }
+
+    /**
+     * Allthemodium's ores are unbreakable (hardness -1) and on 1.21.1 only their items are in {@code c:ores}: the miner
+     * still finds and takes them (owner, 2026-12-07). Uses the real Vibranium Ore, so it only checks something when
+     * Allthemodium is loaded (it is in the dev runs).
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void oreMinerMinesAllthemodiumOres(GameTestHelper helper) {
+        Block vibranium = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("allthemodium", "vibranium_ore")).orElse(null);
+        if (vibranium == null) {
+            helper.succeed(); // Allthemodium isn't loaded
+            return;
+        }
+        BlockPos minerPos = new BlockPos(2, 2, 2);
+        helper.setBlock(minerPos, ModBlocks.ELECTRIC_ORE_MINER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(minerPos.above(), ModBlocks.CREATIVE_ENERGY_BATTERY.get());
+        BlockPos absolute = helper.absolutePos(minerPos);
+        BlockPos ore = minerPos.offset((absolute.getX() & 15) == 15 ? -1 : 1, 0, 0); // inside the miner's own chunk
+        helper.setBlock(ore, vibranium);
+        helper.assertTrue(OreMinerBlockEntity.isOre(vibranium.defaultBlockState()), "Vibranium Ore should count as an ore");
+        OreMinerBlockEntity miner = be(helper, minerPos, OreMinerBlockEntity.class);
+        miner.getControls().setSide(RelativeSide.BOTTOM, SideMode.NONE); // keep the drops in to see them
+        helper.runAfterDelay(20, () -> {
+            miner.handleButton(OreMinerBlockEntity.BUTTON_RUN);
+            miner.jumpTo(1); // its own chunk
+        });
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.STONE, ore);
+            boolean dropped = false;
+            for (int slot = 0; slot < miner.getContainerSize(); slot++) {
+                dropped |= BuiltInRegistries.ITEM.getKey(miner.getItem(slot).getItem()).getPath().contains("vibranium");
+            }
+            helper.assertTrue(dropped, "Expected raw vibranium in the outputs");
             miner.getControls().setRedstone(RedstoneMode.HIGH); // stop it before it reaches the next chunk
         });
     }
