@@ -134,6 +134,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -2439,6 +2440,30 @@ public final class ModGameTests {
             }
             helper.assertTrue(dropped, "Expected raw vibranium in the outputs");
             miner.getControls().setRedstone(RedstoneMode.HIGH); // stop it before it reaches the next chunk
+        });
+    }
+
+    /**
+     * Flowing water and lava don't knock cables and pipes off (owner 2026-12-08): conduits are waterloggable, so water
+     * can't flow into them and lava can't either. A pipe placed in a water source fills with it.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void conduitsSurviveFlowingFluids(GameTestHelper helper) {
+        BlockPos cable = new BlockPos(2, 2, 1);
+        BlockPos pipe = new BlockPos(2, 2, 3);
+        helper.setBlock(cable, ModBlocks.ENERGY_CABLE.get());
+        helper.setBlock(pipe, ModBlocks.ITEM_PIPE.get());
+        helper.setBlock(cable.west(), Blocks.WATER);
+        helper.setBlock(pipe.west(), Blocks.LAVA);
+        BlockPos soaked = new BlockPos(4, 2, 1);
+        helper.setBlock(soaked, Blocks.WATER);
+        helper.setBlock(soaked, ModBlocks.FLUID_PIPE.get().defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true));
+        helper.runAfterDelay(80, () -> {
+            helper.assertBlockPresent(ModBlocks.ENERGY_CABLE.get(), cable);
+            helper.assertBlockPresent(ModBlocks.ITEM_PIPE.get(), pipe);
+            helper.assertTrue(helper.getLevel().getFluidState(helper.absolutePos(soaked)).is(Fluids.WATER),
+                    "A waterlogged pipe should hold water");
+            helper.succeed();
         });
     }
 

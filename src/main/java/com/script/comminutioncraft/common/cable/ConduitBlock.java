@@ -11,10 +11,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -24,8 +28,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * joined to a block that has this conduit's capability on that side, or cut with the wrench. Connections update
  * automatically as neighbours change; cut sides stay cut. Different conduit blocks never join each other.
  * What flows is up to the subclass's capability (see {@link CableNetworks} for the shared network search).
+ * Waterloggable like a chain (owner 2026-12-08): flowing water and lava can't wash it away, and it sits in water.
  */
-public abstract class ConduitBlock extends Block {
+public abstract class ConduitBlock extends Block implements SimpleWaterloggedBlock {
     public static final Map<Direction, EnumProperty<CableConnection>> CONNECTIONS = new EnumMap<>(Direction.class);
 
     static {
@@ -69,7 +74,7 @@ public abstract class ConduitBlock extends Block {
         if (tracksStraight()) {
             state = state.setValue(STRAIGHT, false);
         }
-        registerDefaultState(state);
+        registerDefaultState(state.setValue(BlockStateProperties.WATERLOGGED, false));
         shapes = getShapeForEachState(ConduitBlock::calculateShape);
     }
 
@@ -98,6 +103,7 @@ public abstract class ConduitBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         CONNECTIONS.values().forEach(builder::add);
+        builder.add(BlockStateProperties.WATERLOGGED);
         if (tracksStraight()) {
             builder.add(STRAIGHT);
         }
@@ -112,7 +118,8 @@ public abstract class ConduitBlock extends Block {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState state = defaultBlockState();
+        BlockState state = defaultBlockState().setValue(BlockStateProperties.WATERLOGGED,
+                context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
         for (Direction direction : Direction.values()) {
             state = state.setValue(CONNECTIONS.get(direction),
                     connectionTo(context.getLevel(), context.getClickedPos(), direction, CableConnection.NONE));
@@ -123,12 +130,20 @@ public abstract class ConduitBlock extends Block {
     @Override
     protected BlockState updateShape(BlockState state, Direction directionToNeighbour, BlockState neighbourState,
                                      LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
+        if (state.getValue(BlockStateProperties.WATERLOGGED)) {
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
         EnumProperty<CableConnection> property = CONNECTIONS.get(directionToNeighbour);
         CableConnection updated = connectionTo(level, pos, directionToNeighbour, state.getValue(property));
         if (updated != state.getValue(property)) {
             CableNetworks.invalidate(level);
         }
         return withShape(state.setValue(property, updated));
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     /** Keeps {@link #STRAIGHT} in step with the connections. */
