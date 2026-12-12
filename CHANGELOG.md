@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0 - Minecraft 1.21.1 (2026-12-12)
+
+### Changed
+- **Cables, pipes and conduits can be waterlogged.** Place one in water and it fills like a slab or fence; flowing water
+  and lava no longer wash them away. This covers every Energy Cable tier, the Fluid Pipe, Plasma Cable, Magnetic
+  Conduit and both Item Pipes.
+
+### Fixed
+- **Ore Miner and mods that only tag their ores as items** (e.g. Allthemodium in All The Mods 10): those ores were never
+  found. A block now counts as an ore if the block or its item is in `c:ores`, so Allthemodium, Vibranium and
+  Unobtainium ore are mined.
+- **Fennec Fox:** a sitting fox's head rests on its chest again instead of hanging in front of it.
+
 ## 0.13.1 - Minecraft 1.21.1 (2026-12-06)
 - Rebuild of 0.13.0; no changes.
 
