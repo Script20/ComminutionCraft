@@ -1,0 +1,32 @@
+{
+  "name": "Particle Accelerator",
+  "icon": "comminutioncraft:accelerator_controller",
+  "category": "comminutioncraft:tier_5_antimatter",
+  "sortnum": 0,
+  "advancement": "comminutioncraft:main/fusion_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A hollow square ring of $(item)Accelerator Segments$(), one block high, 5 to 15 blocks a side. One segment is the $(item)Particle Accelerator Controller$(); any others can be $(item)Accelerator Ports$().$(br2)No extra accelerator blocks may touch the ring."
+    },
+    {
+      "type": "comminutioncraft:multiblock",
+      "name": "Particle Accelerator",
+      "structure": "particle_accelerator",
+      "text": "A 7x7 ring. Bigger rings work faster."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A port is Input or Output as a whole: switch it with the Wrench in Configure mode.$(br2)Input ports take FE and hydrogen; Output ports give antimatter.$(br2)It uses 333 FE/t per ring block and 100 mB of hydrogen per mB of antimatter. A 7x7 ring makes 1 mB a second on about 8,000 FE/t."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:accelerator_segment",
+      "recipe2": "comminutioncraft:accelerator_port"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:accelerator_controller"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Plasma Energy Battery",
+  "icon": "comminutioncraft:plasma_energy_battery",
+  "category": "comminutioncraft:tier_3_plasma",
+  "sortnum": 5,
+  "advancement": "comminutioncraft:main/electric_generator",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Stores $(bold)8,000,000 FE$() and moves up to 8,000 FE/t. It works like the Energy Battery, charge slot included."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:plasma_energy_battery"
+    }
+  ]
+}

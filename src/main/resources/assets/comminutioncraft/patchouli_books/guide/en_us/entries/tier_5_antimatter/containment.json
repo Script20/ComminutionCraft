@@ -1,0 +1,22 @@
+{
+  "name": "Containment",
+  "icon": "comminutioncraft:containment_cell",
+  "category": "comminutioncraft:tier_5_antimatter",
+  "sortnum": 1,
+  "advancement": "comminutioncraft:main/fusion_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Antimatter only stays in $(item)Containment Cells$() (4,000 mB) and only travels through $(item)Magnetic Conduits$(). Ordinary tanks and pipes refuse it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It's used for power and for the $(item)Antimatter Circuit$(): a Fusion Circuit plus 10 mB in the Circuit Assembler. Getting one opens the Singularity tier."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:containment_cell",
+      "recipe2": "comminutioncraft:magnetic_conduit"
+    }
+  ]
+}

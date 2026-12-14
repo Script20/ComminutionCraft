@@ -1,0 +1,26 @@
+{
+  "name": "Fusion Fuel",
+  "icon": "comminutioncraft:fusion_fuel_pellet",
+  "category": "comminutioncraft:tier_4_fusion",
+  "sortnum": 1,
+  "advancement": "comminutioncraft:main/plasma_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Isotope Separator$(): 20 mB of water into 1 mB of deuterium, 50 FE per mB.$(br2)$(bold)Tritium Breeder$(): deuterium into tritium one to one, 400 FE per mB."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Pellet Press$(): an iron nugget, 100 mB deuterium and 100 mB tritium make a $(item)Fusion Fuel Pellet$(), 100 ticks at 40 FE/t."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:isotope_separator",
+      "recipe2": "comminutioncraft:tritium_breeder"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:pellet_press"
+    }
+  ]
+}

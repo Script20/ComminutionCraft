@@ -1,0 +1,21 @@
+{
+  "name": "Ore Washer",
+  "icon": "comminutioncraft:ore_washer",
+  "category": "comminutioncraft:tier_3_plasma",
+  "sortnum": 2,
+  "advancement": "comminutioncraft:main/electric_generator",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(bold)3x$() step: raw ore or an ore block into $(bold)three washed ore$(), 60 ticks at 80 FE/t and 250 mB of water.$(br2)Water comes from pipes, from water source blocks touching it, or a bucket poured in."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Granulate washed ore in an Electric or Plasma Granulator, then smelt it."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:ore_washer"
+    }
+  ]
+}

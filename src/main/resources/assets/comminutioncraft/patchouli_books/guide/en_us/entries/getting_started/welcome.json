@@ -6,11 +6,19 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Comminution means crushing ore into smaller pieces. That is the whole idea here: break ore down further than a furnace can, and get more ingots out of every block you mine.$(br2)You start with $(item)coal$() and a granulator that doubles your ore, and finish with a black hole that turns one raw ore into five ingots."
+      "text": "$(italic)Comminution$() means crushing ore into smaller pieces. That's the whole idea here: break ore down further than a furnace can, and get more ingots out of every block you mine."
     },
     {
       "type": "patchouli:text",
-      "text": "Each $(l:tiers/tier_1_coal)tier$() unlocks the next: its machines make the parts and the power the next tier needs.$(br2)Machines are colour-coded: the glowing seams on every machine show its tier, from coal $(#FF9628)orange$() to singularity $(#FFBA38)gold$().$(br2)Craft a $(item)Wrench$() first. It is the key to almost everything."
+      "text": "You start with coal and a granulator that doubles your ore, and finish with a black hole that turns one raw ore into five ingots."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "This book grows as you play. Each tier's chapter opens when you reach it:$(br2)$(li)$(bold)Electric$(): craft an Electronic Circuit.$(li)$(bold)Plasma$(): build an Electric Generator.$(li)$(bold)Fusion$(): get a Plasma Circuit.$(li)$(bold)Antimatter$(): get a Fusion Circuit.$(li)$(bold)Singularity$(): get an Antimatter Circuit."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Machines are colour-coded: the glowing seams on every block show its tier, from coal $(#FF9628)orange$() through $(#40C4FF)blue$(), $(#FF50D2)magenta$(), $(#60FF80)green$() and $(#D6E4FF)icy white$() to singularity $(#FFBA38)gold$().$(br2)Hold $(bold)Shift$() on any item for details. $(l)JEI$() shows every recipe, and clicking a machine's progress arrow opens its recipes."
     }
   ]
 }

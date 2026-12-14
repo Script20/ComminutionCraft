@@ -1,0 +1,6 @@
+{
+  "name": "Tier 1: Coal",
+  "description": "Coal-burning machines that double your ore from day one.",
+  "icon": "comminutioncraft:coal_granulator",
+  "sortnum": 1
+}

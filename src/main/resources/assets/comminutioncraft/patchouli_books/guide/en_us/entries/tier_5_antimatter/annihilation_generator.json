@@ -1,0 +1,17 @@
+{
+  "name": "Annihilation Generator",
+  "icon": "comminutioncraft:annihilation_generator",
+  "category": "comminutioncraft:tier_5_antimatter",
+  "sortnum": 2,
+  "advancement": "comminutioncraft:main/fusion_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Annihilates antimatter: $(bold)1 mB = 2,000,000 FE$(), burned over 20 ticks, so up to 100,000 FE/t. It holds 4,000,000 FE and pushes up to 128,000 FE/t out of every side.$(br2)A 7x7 accelerator ring feeds one with plenty to spare."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:annihilation_generator"
+    }
+  ]
+}

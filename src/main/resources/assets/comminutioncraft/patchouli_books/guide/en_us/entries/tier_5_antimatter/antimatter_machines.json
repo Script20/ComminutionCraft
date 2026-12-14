@@ -1,0 +1,27 @@
+{
+  "name": "Antimatter Machines",
+  "icon": "comminutioncraft:antimatter_granulator",
+  "category": "comminutioncraft:tier_5_antimatter",
+  "sortnum": 4,
+  "advancement": "comminutioncraft:main/fusion_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The fastest of each machine, on FE only (200,000 FE buffers):"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(bold)Granulator$(): 20 ticks at 200 FE/t$(li)$(bold)Smelter$(): 12 ticks at 250 FE/t$(li)$(bold)Washer$(): 30 ticks at 250 FE/t + 125 mB water$(li)$(bold)Purifier$(): 30 ticks at 300 FE/t + 25 mB oxygen"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:antimatter_granulator",
+      "recipe2": "comminutioncraft:antimatter_smelter"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:antimatter_washer",
+      "recipe2": "comminutioncraft:antimatter_purifier"
+    }
+  ]
+}

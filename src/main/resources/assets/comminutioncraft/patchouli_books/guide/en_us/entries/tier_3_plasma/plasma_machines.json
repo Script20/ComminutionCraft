@@ -1,0 +1,18 @@
+{
+  "name": "Plasma Machines",
+  "icon": "comminutioncraft:plasma_granulator",
+  "category": "comminutioncraft:tier_3_plasma",
+  "sortnum": 4,
+  "advancement": "comminutioncraft:main/electric_generator",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Faster versions of the electric machines, on FE only:$(br2)$(bold)Plasma Granulator$(): 40 ticks at 60 FE/t.$(br2)$(bold)Plasma Smelter$(): 25 ticks at 80 FE/t.$(br2)Both hold 50,000 FE and take up to 1,000 FE/t."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:plasma_granulator",
+      "recipe2": "comminutioncraft:plasma_smelter"
+    }
+  ]
+}

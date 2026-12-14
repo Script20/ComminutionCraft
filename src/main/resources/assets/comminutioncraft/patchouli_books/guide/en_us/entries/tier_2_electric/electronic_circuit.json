@@ -1,0 +1,17 @@
+{
+  "name": "Electronic Circuit",
+  "icon": "comminutioncraft:electronic_circuit",
+  "category": "comminutioncraft:tier_2_electric",
+  "sortnum": 0,
+  "advancement": "comminutioncraft:main/electronic_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Redstone and copper make the $(item)Electronic Circuit$(), the heart of every Electric machine.$(br2)Every later circuit is built from the one before it, all the way to the Singularity Circuit."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:electronic_circuit"
+    }
+  ]
+}

@@ -2,19 +2,28 @@
   "name": "The Wrench",
   "icon": "comminutioncraft:wrench",
   "category": "comminutioncraft:getting_started",
-  "sortnum": 2,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Press $(k:key.comminutioncraft.wrench_mode) while holding the Wrench to switch modes:$(br2)$(li)$(bold)Rotate$(): turn a block.$(li)$(bold)Cables$(): cut or restore one arm of a cable or pipe.$(li)$(bold)Configure$(): click a machine face to change it, or a multiblock port to switch it between Input and Output. $(bold)Sneak$()-click picks a machine up."
+      "text": "Press $(k:key.comminutioncraft.wrench_mode) while holding the Wrench to switch modes:"
     },
     {
       "type": "patchouli:text",
-      "text": "Mining a machine with a pickaxe drops it plain. Picking it up with the Wrench keeps its stored power, its settings and its upgrades."
+      "text": "$(li)$(bold)Rotate$(): turn a block.$(li)$(bold)Cables/Pipes$(): cut or restore one arm of a cable or pipe, or cycle a pipe side.$(li)$(bold)Configure$(): click a machine face to change its mode, or a multiblock port to switch it between Input and Output."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Pickaxe or Wrench?$()$(br2)Mining a machine with a pickaxe drops a plain block: it forgets its power, settings and upgrades."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Sneak$() and click it with the Wrench in Configure mode instead: it comes up with its stored FE, its settings and its upgrade cards. Tanks and washers keep their fluid too."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "comminutioncraft:wrench"
+      "recipe": "comminutioncraft:wrench",
+      "text": "Craft one first: almost everything in this mod is set up with it."
     }
   ]
 }

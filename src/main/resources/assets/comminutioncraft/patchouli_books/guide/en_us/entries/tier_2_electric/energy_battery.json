@@ -1,0 +1,21 @@
+{
+  "name": "Energy Battery",
+  "icon": "comminutioncraft:energy_battery",
+  "category": "comminutioncraft:tier_2_electric",
+  "sortnum": 3,
+  "advancement": "comminutioncraft:main/electronic_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Stores $(bold)1,000,000 FE$() and moves up to 1,000 FE/t in and out. Input faces take power; Output faces push it out.$(br2)Its front shows the charge, and a comparator reads it. Redstone switches its output."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Put a drill or chainsaw in its charge slot to fill it."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:energy_battery"
+    }
+  ]
+}

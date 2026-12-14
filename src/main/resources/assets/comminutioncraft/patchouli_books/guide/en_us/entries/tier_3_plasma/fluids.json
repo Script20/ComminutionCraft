@@ -1,0 +1,26 @@
+{
+  "name": "Pipes and Tanks",
+  "icon": "comminutioncraft:fluid_tank",
+  "category": "comminutioncraft:tier_3_plasma",
+  "sortnum": 1,
+  "advancement": "comminutioncraft:main/electric_generator",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Fluid Pipes$() carry any fluid, 1,000 mB at a time. $(item)Plasma Cables$() carry only plasma, 8,000 mB at a time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The $(item)Fluid Tank$() holds 32,000 mB of one fluid and shows it inside. Buckets work on any face; right-click with an empty hand to set its sides. Picked up with the Wrench, it keeps its fluid."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:fluid_pipe",
+      "recipe2": "comminutioncraft:fluid_tank"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:plasma_cable"
+    }
+  ]
+}

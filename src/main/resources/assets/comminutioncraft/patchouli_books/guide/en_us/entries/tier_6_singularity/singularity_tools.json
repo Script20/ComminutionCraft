@@ -1,0 +1,31 @@
+{
+  "name": "Singularity Tools",
+  "icon": "comminutioncraft:singularity_drill",
+  "category": "comminutioncraft:tier_6_singularity",
+  "sortnum": 5,
+  "advancement": "comminutioncraft:main/antimatter_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Singularity Drill$(): 3x3 with Fortune III, and right-click an ore to mine the whole vein, up to 64 blocks.$(br2)$(bold)Singularity Chainsaw$(): right-click a trunk to clear the whole tree, leaves and all, and replant a sapling."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Both use 800 FE per block."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:singularity_drill",
+      "recipe2": "comminutioncraft:singularity_chainsaw"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The $(bold)Singularity tool set$(): upgrade each Reactor Plating tool with a Singularity Shard on a smithing table. No template needed."
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "comminutioncraft:singularity_pickaxe_smithing",
+      "recipe2": "comminutioncraft:singularity_paxel_smithing"
+    }
+  ]
+}

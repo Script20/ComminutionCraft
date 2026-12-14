@@ -1,0 +1,18 @@
+{
+  "name": "Electric Machines",
+  "icon": "comminutioncraft:electric_granulator",
+  "category": "comminutioncraft:tier_2_electric",
+  "sortnum": 2,
+  "advancement": "comminutioncraft:main/electronic_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Electric Granulator$(): 75 ticks at 27 FE/t. Also takes washed and purified ore.$(br2)$(bold)Electric Smelter$(): 50 ticks at 40 FE/t.$(br2)Both hold 20,000 FE and take up to 200 FE/t. Without power they pause and keep their progress."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:electric_granulator",
+      "recipe2": "comminutioncraft:electric_smelter"
+    }
+  ]
+}

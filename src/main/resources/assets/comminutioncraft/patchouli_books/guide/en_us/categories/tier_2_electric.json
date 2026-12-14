@@ -1,0 +1,6 @@
+{
+  "name": "Tier 2: Electric",
+  "description": "FE power, faster machines, batteries and cables. Opens when you craft an Electronic Circuit.",
+  "icon": "comminutioncraft:electric_generator",
+  "sortnum": 2
+}

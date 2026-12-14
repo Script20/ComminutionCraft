@@ -1,0 +1,26 @@
+{
+  "name": "Singularity Processor",
+  "icon": "comminutioncraft:singularity_processor",
+  "category": "comminutioncraft:tier_6_singularity",
+  "sortnum": 3,
+  "advancement": "comminutioncraft:main/antimatter_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(bold)5x$() step: raw ore or an ore block into $(bold)five ingots$(), in one go: 40 ticks at 5,000 FE/t.$(br2)It only works within $(bold)16 blocks$() of a running black hole."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Rare drops: diamond 3%, emerald 2%, $(item)Singularity Shard$() 2%, netherite scrap 0.5%, nether star 0.05%."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:singularity_processor"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "comminutioncraft:singularity_shard",
+      "text": "The Singularity Shard only drops from the processor. The endgame recipes need it."
+    }
+  ]
+}

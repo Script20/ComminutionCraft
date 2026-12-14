@@ -1,0 +1,26 @@
+{
+  "name": "Circuit Assembler",
+  "icon": "comminutioncraft:circuit_assembler",
+  "category": "comminutioncraft:tier_3_plasma",
+  "sortnum": 3,
+  "advancement": "comminutioncraft:main/electric_generator",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Forges parts with plasma: 100 mB each, 100 ticks at 20 FE/t."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Electronic Circuit → $(item)Plasma Circuit$()$(li)Iron block → 2 $(item)Reactor Plating$()$(li)Plasma Circuit → $(item)Fusion Circuit$()$(li)Fusion Circuit + 10 mB antimatter → Antimatter Circuit$(li)Antimatter Circuit + 50 mB antimatter → Singularity Circuit"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:circuit_assembler"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "comminutioncraft:plasma_circuit",
+      "text": "The Plasma Circuit goes into most tier-3 machines, and getting one opens the Fusion tier."
+    }
+  ]
+}

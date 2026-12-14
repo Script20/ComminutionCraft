@@ -1,0 +1,43 @@
+{
+  "name": "The Plasma Power Chain",
+  "icon": "comminutioncraft:mhd_generator",
+  "category": "comminutioncraft:tier_3_plasma",
+  "sortnum": 0,
+  "advancement": "comminutioncraft:main/electric_generator",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Tier 3 makes its own power from thin air:"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(bold)Atmospheric Water Generator$(): water from the air.$(li)$(bold)Electrolyser$(): water into hydrogen and oxygen.$(li)$(bold)Plasma Generator$(): hydrogen into plasma.$(li)$(bold)MHD Generator$(): plasma into FE.$(br2)Pipe each one into the next."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Atmospheric Water Generator$(): no FE. 1 mB/t of water per side open to the air, times the biome's humidity: deserts about 5%, plains 65%, rivers 120%, jungles 140%. An $(item)Air Filter$() doubles it and slowly wears out."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:atmospheric_water_generator",
+      "recipe2": "comminutioncraft:air_filter"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Electrolyser$(): 2 water into 1 hydrogen and ½ oxygen, 10 FE per mB. Hydrogen leaves by Output faces, $(bold)oxygen by By-product faces$() (the back, by default). Keep the oxygen: later tiers need it.$(br2)$(bold)Plasma Generator$(): hydrogen into plasma one to one, 16 FE per mB."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:electrolyser",
+      "recipe2": "comminutioncraft:plasma_generator"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)MHD Generator$(): plasma into $(bold)60 FE per mB$(), up to 600 FE/t, pushed out of every side.$(br2)That's about 34 FE net per mB of plasma, after the electrolyser and plasma generator take their share. Several water generators feed one chain."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:mhd_generator"
+    }
+  ]
+}

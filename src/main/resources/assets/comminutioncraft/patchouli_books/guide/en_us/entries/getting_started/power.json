@@ -1,17 +1,26 @@
 {
-  "name": "Power",
-  "icon": "comminutioncraft:electric_generator",
+  "name": "Power and Cables",
+  "icon": "comminutioncraft:energy_cable",
   "category": "comminutioncraft:getting_started",
-  "sortnum": 4,
+  "sortnum": 7,
+  "advancement": "comminutioncraft:main/electronic_circuit",
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "From tier 2 on, machines run on $(bold)FE$(), so generators from other mods work too.$(br2)Cables carry power from generators to machines and share it out evenly. Each tier has a faster cable and a bigger battery. Cables of different tiers never join."
+      "text": "Powered machines run on $(bold)FE$(), so generators, cables and batteries from other mods work too.$(br2)Cables carry power per tick, shared evenly between the machines on the network:"
     },
     {
-      "type": "patchouli:spotlight",
-      "item": "comminutioncraft:energy_battery",
-      "text": "Batteries store power between generators and machines. Their faces follow the side configuration: power goes in through Input faces and out of Output faces."
+      "type": "patchouli:text",
+      "text": "$(li)Energy Cable: 1,000 FE/t$(li)Fusion Cable: 32,000 FE/t$(li)Antimatter Cable: 128,000 FE/t$(li)Singularity Cable: 512,000 FE/t"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cables of different tiers never join each other, and never join pipes.$(br2)$(bold)Batteries$() store power and push it out of their Output faces. Each has a charge slot for drills and chainsaws.$(br2)Cables and pipes can sit in water."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:energy_cable",
+      "recipe2": "comminutioncraft:energy_battery"
     }
   ]
 }

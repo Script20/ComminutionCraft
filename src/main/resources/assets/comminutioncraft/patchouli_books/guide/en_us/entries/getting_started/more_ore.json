@@ -1,0 +1,28 @@
+{
+  "name": "Getting More Ore",
+  "icon": "comminutioncraft:granulated_iron",
+  "category": "comminutioncraft:getting_started",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every tier adds a step to the ore chain, and every step means more ingots per raw ore:"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(bold)2x$(): a Granulator turns raw ore into two granulated ore. Smelt those.$(li)$(bold)3x$(): the Ore Washer turns raw ore into three washed ore.$(li)$(bold)3x + extras$(): the Ore Purifier cleans washed ore and sometimes gives a second metal."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(bold)4x$(): the Froth Flotation Cell turns raw ore into four concentrate, which the washer turns into washed ore one to one.$(li)$(bold)5x$(): the Singularity Processor turns raw ore straight into five ingots."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Washed and purified ore still go through a granulator (Electric or better) and then a smelter."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ore blocks work in the washers, the flotation cell and the processor, not just raw ore.$(br2)Other mods' metals go through the same chain: tin, lead, silver, nickel, zinc, aluminum, osmium and uranium, as soon as a mod adds them. Metals no installed mod provides stay hidden."
+    }
+  ]
+}

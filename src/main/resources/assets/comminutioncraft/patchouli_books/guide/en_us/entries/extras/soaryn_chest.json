@@ -1,0 +1,16 @@
+{
+  "name": "Soaryn Chest",
+  "icon": "comminutioncraft:soaryn_chest",
+  "category": "comminutioncraft:extras",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A chest that $(bold)empties your inventory into itself$() when you place it. Your hotbar stays with you, unless the config says otherwise.$(br2)Handy for clearing out after a mining trip."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:soaryn_chest"
+    }
+  ]
+}
