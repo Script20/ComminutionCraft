@@ -1,0 +1,17 @@
+{
+  "name": "Marble and Volcanic Basalt",
+  "icon": "comminutioncraft:marble",
+  "category": "comminutioncraft:extras",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Two decorative stones, each a full set: natural, cobbled, mossy, polished, smooth, bricks (cracked, mossy, chiseled), pillar, stairs, slabs, walls and a button. Everything is stonecutter-friendly.$(br2)$(bold)Marble$() generates underground like granite."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "comminutioncraft:volcanic_basalt",
+      "text": "Volcanic Basalt forms a crust around underground lava pools. Mine it with care."
+    }
+  ]
+}

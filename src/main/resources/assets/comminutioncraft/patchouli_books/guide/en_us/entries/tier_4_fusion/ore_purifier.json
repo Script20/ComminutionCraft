@@ -1,0 +1,25 @@
+{
+  "name": "Ore Purifier",
+  "icon": "comminutioncraft:ore_purifier",
+  "category": "comminutioncraft:tier_4_fusion",
+  "sortnum": 3,
+  "advancement": "comminutioncraft:main/plasma_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Washed ore and 50 mB of oxygen make $(bold)purified ore$(), 60 ticks at 100 FE/t. Granulate and smelt it like washed ore."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "There's a $(bold)20% chance$() of a by-product: the purified ore of the metal found with it in real ores. Iron gives nickel, copper gives gold, gold and lead give silver."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If the partner metal isn't in your pack, you get Purified Gold (from iron) or Purified Iron instead.$(br2)By-products land in their own slot. Oxygen comes from the $(l:tier_3_plasma/power_chain)Electrolyser$(/l)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:ore_purifier"
+    }
+  ]
+}

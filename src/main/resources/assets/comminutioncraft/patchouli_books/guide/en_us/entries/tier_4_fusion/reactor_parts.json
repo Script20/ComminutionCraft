@@ -1,0 +1,23 @@
+{
+  "name": "Plating and Fusion Circuits",
+  "icon": "comminutioncraft:reactor_plating",
+  "category": "comminutioncraft:tier_4_fusion",
+  "sortnum": 0,
+  "advancement": "comminutioncraft:main/plasma_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(l:tier_3_plasma/circuit_assembler)Circuit Assembler$(/l) forges the parts tier 4 is built from:$(br2)$(li)an iron block makes two $(item)Reactor Plating$(),$(li)a Plasma Circuit makes a $(item)Fusion Circuit$().$(br2)Getting a Fusion Circuit opens the Antimatter tier."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "comminutioncraft:reactor_plating",
+      "text": "Reactor Plating: the shell of the Fusion Reactor and of everything after it."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "comminutioncraft:fusion_circuit",
+      "text": "The Fusion Circuit, forged from a Plasma Circuit with 100 mB of plasma."
+    }
+  ]
+}

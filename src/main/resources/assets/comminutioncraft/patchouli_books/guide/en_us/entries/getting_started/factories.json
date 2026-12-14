@@ -1,0 +1,31 @@
+{
+  "name": "Factories",
+  "icon": "comminutioncraft:electric_factory_kit",
+  "category": "comminutioncraft:getting_started",
+  "sortnum": 6,
+  "advancement": "comminutioncraft:main/electronic_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Machines that come after a tier's multiplying step can become $(bold)factories$(): one block with several lanes working side by side."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Electric Smelter: 2 lanes.$(li)Plasma Granulator, Plasma Smelter, Ore Purifier: 3 lanes.$(li)Antimatter Washer, Purifier, Granulator, Smelter: 4 lanes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Right-click a placed machine with the matching $(item)Factory Upgrade Kit$() to turn it into a factory. It keeps its power, settings, upgrades and contents.$(br2)Items piped in go to the emptiest lane, and a full lane shares with an empty one."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:electric_factory_kit",
+      "recipe2": "comminutioncraft:plasma_factory_kit"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:fusion_factory_kit",
+      "recipe2": "comminutioncraft:antimatter_factory_kit"
+    }
+  ]
+}

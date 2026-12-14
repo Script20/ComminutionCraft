@@ -1,0 +1,31 @@
+{
+  "name": "Upgrades",
+  "icon": "comminutioncraft:speed_upgrade",
+  "category": "comminutioncraft:getting_started",
+  "sortnum": 5,
+  "advancement": "comminutioncraft:main/electronic_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Most powered machines have an Upgrades tab with four slots, up to 8 cards each:"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(bold)Speed$(): +50% speed per card, but each operation costs more FE.$(li)$(bold)Energy$(): 16% less FE per card, and a bigger power buffer.$(li)$(bold)Gas$() / $(bold)Liquid$(): 16% less of that kind of fluid per card."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A machine only takes Gas or Liquid cards if it actually uses that kind of fluid; its tab says \"Not used here\" otherwise.$(br2)Breaking a machine drops its cards. Crafting a machine into a better one hands its cards back."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:speed_upgrade",
+      "recipe2": "comminutioncraft:energy_upgrade"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:gas_upgrade",
+      "recipe2": "comminutioncraft:liquid_upgrade"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Antimatter Logistics",
+  "icon": "comminutioncraft:antimatter_cable",
+  "category": "comminutioncraft:tier_5_antimatter",
+  "sortnum": 5,
+  "advancement": "comminutioncraft:main/fusion_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Antimatter Cable$(): 128,000 FE/t per network.$(br2)$(bold)Antimatter Energy Battery$(): 512,000,000 FE, 128,000 FE/t."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:antimatter_cable",
+      "recipe2": "comminutioncraft:antimatter_energy_battery"
+    }
+  ]
+}

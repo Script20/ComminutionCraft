@@ -1,0 +1,17 @@
+{
+  "name": "Froth Flotation Cell",
+  "icon": "comminutioncraft:froth_flotation_cell",
+  "category": "comminutioncraft:tier_5_antimatter",
+  "sortnum": 3,
+  "advancement": "comminutioncraft:main/fusion_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(bold)4x$() step: raw ore or an ore block, 500 mB water and 100 mB oxygen make $(bold)four ore concentrate$(), 80 ticks at 200 FE/t.$(br2)A washer turns each concentrate into one washed ore. Then purify, granulate and smelt as before: four ingots per raw ore."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:froth_flotation_cell"
+    }
+  ]
+}

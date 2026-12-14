@@ -1,0 +1,21 @@
+{
+  "name": "Coal Machines",
+  "icon": "comminutioncraft:coal_granulator",
+  "category": "comminutioncraft:tier_1_coal",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Coal machines burn any furnace fuel.$(br2)$(bold)Coal Granulator$(): raw ore in, $(bold)two granulated ore$() out, in 150 ticks. A coal runs about 11 ores.$(br2)$(bold)Coal Smelter$(): smelts anything a furnace can, in 100 ticks; 10 items per coal."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Smelt the granulated ore in the Coal Smelter, a furnace or a blast furnace for twice the ingots.$(br2)Washed and purified ore from later tiers need an Electric granulator or better."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:coal_granulator",
+      "recipe2": "comminutioncraft:coal_smelter"
+    }
+  ]
+}

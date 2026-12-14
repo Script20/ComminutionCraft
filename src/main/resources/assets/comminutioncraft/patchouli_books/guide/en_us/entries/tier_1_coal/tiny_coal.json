@@ -1,0 +1,16 @@
+{
+  "name": "Tiny Coal",
+  "icon": "comminutioncraft:tiny_coal",
+  "category": "comminutioncraft:tier_1_coal",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "One coal crafts into eight $(item)Tiny Coal$(). Each burns for one furnace item, so nothing is wasted on small batches."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:tiny_coal"
+    }
+  ]
+}

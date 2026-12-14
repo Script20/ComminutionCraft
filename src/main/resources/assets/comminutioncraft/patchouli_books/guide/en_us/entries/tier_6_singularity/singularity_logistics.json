@@ -1,0 +1,22 @@
+{
+  "name": "Singularity Logistics",
+  "icon": "comminutioncraft:singularity_cable",
+  "category": "comminutioncraft:tier_6_singularity",
+  "sortnum": 4,
+  "advancement": "comminutioncraft:main/antimatter_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Singularity Circuit$(): an Antimatter Circuit and 50 mB of antimatter in the Circuit Assembler.$(br2)$(bold)Singularity Cable$(): 512,000 FE/t per network, exactly one reactor's output."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Singularity Energy Battery$(): 2,000,000,000 FE, 512,000 FE/t."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:singularity_cable",
+      "recipe2": "comminutioncraft:singularity_energy_battery"
+    }
+  ]
+}

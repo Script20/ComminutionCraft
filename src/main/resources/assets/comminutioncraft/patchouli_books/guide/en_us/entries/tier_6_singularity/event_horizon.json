@@ -1,0 +1,36 @@
+{
+  "name": "Event Horizon Reactor",
+  "icon": "comminutioncraft:horizon_controller",
+  "category": "comminutioncraft:tier_6_singularity",
+  "sortnum": 0,
+  "advancement": "comminutioncraft:main/antimatter_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A 7x7x7 cage: $(item)Containment Frame$() on all 12 edges, the $(item)Event Horizon Controller$() in the middle of a bottom edge facing out, and $(item)Horizon Ports$() anywhere in the frame.$(br2)The inner 5x5x5 must be empty. The faces' openings can hold anything: glass keeps people out."
+    },
+    {
+      "type": "comminutioncraft:multiblock",
+      "name": "Event Horizon Reactor",
+      "structure": "event_horizon",
+      "text": "Step through the layers to see the frame."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Feed it $(bold)1,000 mB of antimatter$() and a black hole forms in the middle.$(br2)It eats any item, by mass: from Input ports, the controller's slot, or thrown into the field. Each mass makes $(bold)102,400 FE$(), up to 5 mass a tick: $(bold)512,000 FE/t$(), one full Singularity Cable."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ports are Input (items and antimatter) or Output (FE): switch them with the Wrench. Each Output port pushes up to 512,000 FE/t.$(br2)Starved of mass for a minute, the black hole collapses and needs antimatter again."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:containment_frame",
+      "recipe2": "comminutioncraft:horizon_port"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:horizon_controller"
+    }
+  ]
+}

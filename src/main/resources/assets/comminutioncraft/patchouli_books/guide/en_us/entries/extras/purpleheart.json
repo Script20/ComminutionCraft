@@ -1,0 +1,17 @@
+{
+  "name": "Purpleheart Wood",
+  "icon": "comminutioncraft:purpleheart_sapling",
+  "category": "comminutioncraft:extras",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Tall, straight $(bold)Purpleheart$() trees grow in jungles, with flowering leaves and deep purple heartwood.$(br2)It's a full wood set: planks, stairs, slabs, fences, gates, doors, trapdoors, signs, hanging signs and boats."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "comminutioncraft:purpleheart_log",
+      "text": "Strip a log with an axe to show the purple all the way through."
+    }
+  ]
+}

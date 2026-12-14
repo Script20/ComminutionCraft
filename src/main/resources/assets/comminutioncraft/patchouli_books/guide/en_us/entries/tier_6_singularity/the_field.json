@@ -1,0 +1,17 @@
+{
+  "name": "The Field",
+  "icon": "comminutioncraft:horizon_controller",
+  "category": "comminutioncraft:tier_6_singularity",
+  "sortnum": 1,
+  "advancement": "comminutioncraft:main/antimatter_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(4)$(bold)Warning.$()$(br2)While the black hole is running, the inner 5x5x5 is a $(bold)deadly field$(). Anything that walks in dies, $(bold)even in creative mode$(). Items that fall in are eaten.$(br2)Put glass in the cage's faces to keep people and animals out."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "To go inside safely, switch the reactor off with $(bold)redstone$() (its redstone tab). The black hole goes dormant: dark, harmless and not starving, until you switch it back on.$(br2)Spectators can watch from anywhere.$(br2)Just want to look at one? $(bold)/summon comminutioncraft:black_hole$() makes a harmless one."
+    }
+  ]
+}

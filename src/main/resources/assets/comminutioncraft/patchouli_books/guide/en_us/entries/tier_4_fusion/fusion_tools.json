@@ -1,0 +1,31 @@
+{
+  "name": "Fusion Tools",
+  "icon": "comminutioncraft:fusion_drill",
+  "category": "comminutioncraft:tier_4_fusion",
+  "sortnum": 5,
+  "advancement": "comminutioncraft:main/plasma_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Fusion Drill$(): mines $(bold)3x3$() across the face you hit. Press $(k:key.comminutioncraft.drill_mode) while holding it to switch to 1x1.$(br2)$(bold)Fusion Chainsaw$(): one cut fells the whole tree, up to 256 logs, but only real trees with natural leaves, never your log walls."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Both use 400 FE per block."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:fusion_drill",
+      "recipe2": "comminutioncraft:fusion_chainsaw"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Reactor Plating tools$(): a sword, pickaxe, axe, shovel and hoe that outlast diamond, and the $(item)Paxel$(): pickaxe, axe and shovel in one. Right-click strips logs or makes paths; sneak to till."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:reactor_plating_pickaxe",
+      "recipe2": "comminutioncraft:reactor_plating_paxel"
+    }
+  ]
+}

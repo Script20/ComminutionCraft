@@ -1,0 +1,17 @@
+{
+  "name": "Electric Drill",
+  "icon": "comminutioncraft:electric_drill",
+  "category": "comminutioncraft:tier_2_electric",
+  "sortnum": 4,
+  "advancement": "comminutioncraft:main/electronic_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Craft the Coal Drill into an $(item)Electric Drill$(): no more bits, it runs on FE (200 FE per block). Charge it in a battery's charge slot.$(br2)Every later drill is crafted from the one before and keeps its charge."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:electric_drill"
+    }
+  ]
+}

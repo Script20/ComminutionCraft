@@ -1,0 +1,41 @@
+{
+  "name": "Fusion Reactor",
+  "icon": "comminutioncraft:reactor_controller",
+  "category": "comminutioncraft:tier_4_fusion",
+  "sortnum": 2,
+  "advancement": "comminutioncraft:main/plasma_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A 3x3x3 of $(item)Reactor Casing$() around an empty middle, with the $(item)Fusion Reactor Controller$() in the middle of one face, facing out."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The other face centres can be casing, $(item)Reactor Glass$() (to watch the core) or $(item)Reactor Ports$(). Ports can also go on the edges."
+    },
+    {
+      "type": "comminutioncraft:multiblock",
+      "name": "Fusion Reactor",
+      "structure": "fusion_reactor",
+      "text": "Click Visualize to see where each block goes in the world."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ports take pellets and plasma on Input faces, and give FE and tritium on Output faces.$(br2)To start it, keep pellets inside and feed it plasma: 10 mB/t heats it, about 1,000 mB from cold. Hot, it burns a pellet every 10 seconds for $(bold)4,000 FE/t$() and breeds 60 mB of tritium back."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "That tritium isn't quite enough to run forever: top it up from a breeder.$(br2)Out of pellets, it cools down and needs heating again. With its 1,000,000 FE buffer full, it waits, staying hot."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:reactor_casing",
+      "recipe2": "comminutioncraft:reactor_glass"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:reactor_port",
+      "recipe2": "comminutioncraft:reactor_controller"
+    }
+  ]
+}

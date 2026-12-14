@@ -1,0 +1,25 @@
+{
+  "name": "Pipes and Filters",
+  "icon": "comminutioncraft:item_pipe",
+  "category": "comminutioncraft:getting_started",
+  "sortnum": 8,
+  "advancement": "comminutioncraft:main/electronic_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Each side of a pipe that touches a block is $(bold)Insert$() (the default), $(bold)Extract$() or $(bold)None$(). Right-click the pipe for its GUI, or cycle a side with the Wrench.$(br2)An Extract side needs a redstone signal by default (change it on its redstone tab)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Put a circuit in a side to open a filter, whitelist or blacklist:$(br2)$(li)Electronic Circuit: 9 slots$(li)Plasma Circuit: 18$(li)Fusion Circuit: 24$(li)Antimatter Circuit: 32$(br2)With a circuit in, Extract sides can also share round robin instead of filling the nearest target first."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The $(item)Item Pipe$() moves 8 items every half second at 4 blocks a second. It never drops items: anything with nowhere to go waits inside the pipe, shown by a red ring.$(br2)Fluid pipes work the same way: click a filter slot with a bucket or a tank to set a fluid."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:item_pipe"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Matter Mass",
+  "icon": "comminutioncraft:singularity_shard",
+  "category": "comminutioncraft:tier_6_singularity",
+  "sortnum": 2,
+  "advancement": "comminutioncraft:main/antimatter_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Heavier, rarer items feed the black hole more:"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)most items: 1$(li)metals: 8 to 64 per ingot or raw ore (copper 8, iron 16, gold 32, uranium 64), 9x for blocks$(li)diamond 128, netherite ingot 1,024$(li)Nether Star 2,048, Dragon Egg 4,096"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cobblestone, dirt and junk still count: one mass each, and the black hole is never picky.$(br2)Pack makers can change any item's mass with the $(bold)comminutioncraft:matter_mass$() data map."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "The Ore Hammer",
+  "icon": "comminutioncraft:ore_hammer",
+  "category": "comminutioncraft:getting_started",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Want more ore before you have a single machine? Mine ore with the $(item)Ore Hammer$().$(br2)Every raw ore an ore block would drop comes out as $(bold)two granulated ore$() instead, ready to smelt. It's ore doubling by hand, from the first day."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It mines like an iron pickaxe and works on other mods' ores too."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:ore_hammer",
+      "text": "Smelt the granulated ore in any furnace for two ingots per raw ore."
+    }
+  ]
+}

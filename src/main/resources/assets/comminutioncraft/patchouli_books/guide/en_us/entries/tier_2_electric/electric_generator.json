@@ -1,0 +1,17 @@
+{
+  "name": "Electric Generator",
+  "icon": "comminutioncraft:electric_generator",
+  "category": "comminutioncraft:tier_2_electric",
+  "sortnum": 1,
+  "advancement": "comminutioncraft:main/electronic_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Burns furnace fuel into $(bold)40 FE/t$(): 32,000 FE per coal. It holds 40,000 FE and pushes up to 400 FE/t out of every side, into machines, cables or a battery.$(br2)It pauses when its buffer is full, so no fuel is wasted."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:electric_generator"
+    }
+  ]
+}

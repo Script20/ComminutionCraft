@@ -1,0 +1,33 @@
+{
+  "name": "Ore Miners",
+  "icon": "comminutioncraft:electric_ore_miner",
+  "category": "comminutioncraft:extras",
+  "sortnum": 0,
+  "advancement": "comminutioncraft:main/electric_generator",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Ore Miners pull ore out of the ground $(bold)without digging$(): the ores vanish and the rest of the world stays as it is."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each tier covers a square of chunks: 3x3, 5x5, 7x7, 9x9, 11x11. Its own chunk is in the middle of the back row, and the area stretches out the way its front faces."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "It works chunk by chunk in a snake, scanning each one from the bottom up, and keeps its own chunk and the one it's working on loaded.$(br2)Placed miners start $(bold)stopped$(): press Start in the GUI. Start again restarts from the first chunk."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Holes are filled with matching stone (deepslate, netherrack, end stone...) or left as air: your choice.$(br2)From Plasma on, it can give raw ore or the ore block, and a circuit opens a filter. A whitelist also mines other blocks it names, like glowstone."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Per ore: Electric 40 ticks and 1,600 FE, Plasma 20 / 3,000, Fusion 10 / 6,000, Antimatter 5 / 12,000, Singularity 2 / 24,000.$(br2)Speed and Energy upgrades work on miners too. Each miner is crafted from the one before."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:electric_ore_miner"
+    }
+  ]
+}

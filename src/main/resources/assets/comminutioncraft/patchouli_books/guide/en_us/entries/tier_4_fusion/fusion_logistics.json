@@ -1,0 +1,22 @@
+{
+  "name": "Fusion Logistics",
+  "icon": "comminutioncraft:fusion_cable",
+  "category": "comminutioncraft:tier_4_fusion",
+  "sortnum": 4,
+  "advancement": "comminutioncraft:main/plasma_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Fusion Cable$(): 32,000 FE/t per network.$(br2)$(bold)Fusion Energy Battery$(): 64,000,000 FE, 32,000 FE/t.$(br2)$(bold)Fusion Item Pipe$(): moves 64 items every half second, $(bold)instantly$(), with nothing in transit. It's its own network and won't join normal Item Pipes."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:fusion_cable",
+      "recipe2": "comminutioncraft:fusion_energy_battery"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:fusion_item_pipe"
+    }
+  ]
+}

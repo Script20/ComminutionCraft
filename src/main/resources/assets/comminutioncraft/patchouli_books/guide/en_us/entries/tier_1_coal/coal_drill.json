@@ -1,0 +1,21 @@
+{
+  "name": "Coal Drill",
+  "icon": "comminutioncraft:coal_drill",
+  "category": "comminutioncraft:tier_1_coal",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(item)Coal Drill$() is a pickaxe and shovel in one, at iron level.$(br2)It runs on a $(item)Drill Bit$() that wears down as you mine. When it's worn, craft the drill with a new bit to swap it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Better drills come later: they run on FE instead and keep the charge when you upgrade them."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:coal_drill",
+      "recipe2": "comminutioncraft:drill_bit"
+    }
+  ]
+}

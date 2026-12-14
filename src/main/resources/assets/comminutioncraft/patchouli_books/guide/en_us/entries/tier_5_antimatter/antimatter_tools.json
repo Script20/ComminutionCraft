@@ -1,0 +1,18 @@
+{
+  "name": "Antimatter Tools",
+  "icon": "comminutioncraft:antimatter_drill",
+  "category": "comminutioncraft:tier_5_antimatter",
+  "sortnum": 6,
+  "advancement": "comminutioncraft:main/fusion_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(item)Antimatter Drill$() mines 3x3 like the Fusion Drill, with $(bold)Fortune III$() built in.$(br2)The $(item)Antimatter Chainsaw$() fells whole trees, faster.$(br2)Both use 600 FE per block."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:antimatter_drill",
+      "recipe2": "comminutioncraft:antimatter_chainsaw"
+    }
+  ]
+}

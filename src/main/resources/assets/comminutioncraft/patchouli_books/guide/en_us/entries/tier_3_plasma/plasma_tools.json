@@ -1,0 +1,18 @@
+{
+  "name": "Plasma Drill and Chainsaw",
+  "icon": "comminutioncraft:plasma_drill",
+  "category": "comminutioncraft:tier_3_plasma",
+  "sortnum": 6,
+  "advancement": "comminutioncraft:main/electric_generator",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(item)Plasma Drill$() and $(item)Plasma Chainsaw$() run on FE (300 FE per block) and mine anything a netherite tool can.$(br2)The chainsaw is a powered axe that also cuts leaves. From Fusion on, it fells whole trees."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:plasma_drill",
+      "recipe2": "comminutioncraft:plasma_chainsaw"
+    }
+  ]
+}
