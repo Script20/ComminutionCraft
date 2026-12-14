@@ -7,6 +7,7 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.CableConnection;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
+import com.script.comminutioncraft.common.cable.EnergyCableBlockEntity;
 import com.script.comminutioncraft.common.cable.FluidPipeBlock;
 import com.script.comminutioncraft.common.cable.FluidPipeBlockEntity;
 import com.script.comminutioncraft.common.cable.FluidPipeMenu;
@@ -2465,6 +2466,37 @@ public final class ModGameTests {
                     "A waterlogged pipe should hold water");
             helper.succeed();
         });
+    }
+
+    /**
+     * Every energy cable tier has a block entity, and FE asked for through it (the way Flux Networks' Flux Point
+     * finds its neighbours: block entity first, then the capability) reaches the battery on the other end.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void energyCablesHaveBlockEntities(GameTestHelper helper) {
+        ConduitBlock[] cables = {ModBlocks.ENERGY_CABLE.get(), ModBlocks.FUSION_CABLE.get(),
+                ModBlocks.ANTIMATTER_CABLE.get(), ModBlocks.SINGULARITY_CABLE.get()};
+        for (int i = 0; i < cables.length; i++) {
+            BlockPos pos = new BlockPos(i, 2, 4);
+            helper.setBlock(pos, cables[i]);
+            helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof EnergyCableBlockEntity,
+                    cables[i].getName().getString() + " has no block entity");
+        }
+        BlockPos battery = new BlockPos(1, 2, 2);
+        BlockPos cable = new BlockPos(2, 2, 2);
+        helper.setBlock(battery, ModBlocks.PLASMA_ENERGY_BATTERY.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        placeConduit(helper, cable, ModBlocks.ENERGY_CABLE.get());
+        BlockPos absolute = helper.absolutePos(cable);
+        BlockEntity cableEntity = helper.getLevel().getBlockEntity(absolute);
+        helper.assertTrue(cableEntity != null, "The energy cable has no block entity");
+        IEnergyStorage handler = Capabilities.EnergyStorage.BLOCK.getCapability(helper.getLevel(), absolute,
+                cableEntity.getBlockState(), cableEntity, Direction.EAST);
+        helper.assertTrue(handler != null, "The cable's block entity gives no FE capability");
+        int moved = handler.receiveEnergy(500, false);
+        helper.assertTrue(moved == 500, "The cable should pass 500 FE on, passed " + moved);
+        helper.assertTrue(be(helper, battery, EnergyBatteryBlockEntity.class).getEnergy() == 500,
+                "The battery should hold 500 FE");
+        helper.succeed();
     }
 
     /**
