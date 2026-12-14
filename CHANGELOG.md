@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.15.0 - Minecraft 1.21.1 (2026-12-14)
+
+### Changed
+- **Event Horizon Reactor is about twice as strong:** each unit of mass now gives 102,400 FE (was 50,000), so at full
+  burn it makes 512,000 FE/t, exactly what one Singularity Cable carries. Each Output port pushes up to 512,000 FE/t
+  (was 250,000). These are config defaults: an existing `comminutioncraft-server.toml` keeps its old values, so set
+  `energyPerMass = 102400` and `maxEnergyOutput = 512000` under `[event_horizon_reactor]` (or delete the file) to get
+  the new numbers.
+
+### Fixed
+- **Flux Networks:** Flux Points now power our Energy, Fusion, Antimatter and Singularity Cables. Flux Points only send
+  power to blocks with a block entity, which the cables didn't have.
+
 ## 0.14.0 - Minecraft 1.21.1 (2026-12-12)
 
 ### Changed
