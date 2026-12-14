@@ -6,6 +6,7 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.CableConnection;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.cable.EnergyCableBlock;
+import com.script.comminutioncraft.common.cable.EnergyCableBlockEntity;
 import com.script.comminutioncraft.common.cable.FluidPipeBlock;
 import com.script.comminutioncraft.common.cable.FluidPipeBlockEntity;
 import com.script.comminutioncraft.common.cable.FluidPipeMenu;
@@ -128,6 +129,7 @@ import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -273,6 +275,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("ore_miner_mines_whitelisted_blocks", () -> ModGameTests::oreMinerMinesWhitelistedBlocks);
         TEST_FUNCTIONS.register("ore_miner_mines_allthemodium_ores", () -> ModGameTests::oreMinerMinesAllthemodiumOres);
         TEST_FUNCTIONS.register("conduits_survive_flowing_fluids", () -> ModGameTests::conduitsSurviveFlowingFluids);
+        TEST_FUNCTIONS.register("energy_cables_have_block_entities", () -> ModGameTests::energyCablesHaveBlockEntities);
         TEST_FUNCTIONS.register("fluid_machines_send_their_upgrades", () -> ModGameTests::fluidMachinesSendTheirUpgrades);
         TEST_FUNCTIONS.register("machine_crafting_gives_upgrades_back", () -> ModGameTests::machineCraftingGivesUpgradesBack);
         TEST_FUNCTIONS.register("fennec_fox_tames_only_when_sneaking", () -> ModGameTests::fennecFoxTamesOnlyWhenSneaking);
@@ -1424,6 +1427,36 @@ public final class ModGameTests {
                     "A waterlogged pipe should hold water");
             helper.succeed();
         });
+    }
+
+    /**
+     * Every energy cable tier has a block entity, and FE asked for through it (the way Flux Networks' Flux Point
+     * finds its neighbours: block entity first, then the capability) reaches the battery on the other end.
+     */
+    private static void energyCablesHaveBlockEntities(GameTestHelper helper) {
+        ConduitBlock[] cables = {ModBlocks.ENERGY_CABLE.get(), ModBlocks.FUSION_CABLE.get(),
+                ModBlocks.ANTIMATTER_CABLE.get(), ModBlocks.SINGULARITY_CABLE.get()};
+        for (int i = 0; i < cables.length; i++) {
+            BlockPos pos = new BlockPos(i, 1, 4);
+            helper.setBlock(pos, cables[i]);
+            helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof EnergyCableBlockEntity,
+                    cables[i].getName().getString() + " has no block entity");
+        }
+        BlockPos battery = new BlockPos(1, 1, 2);
+        BlockPos cable = new BlockPos(2, 1, 2);
+        helper.setBlock(battery, ModBlocks.PLASMA_ENERGY_BATTERY.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        placeConduit(helper, cable, ModBlocks.ENERGY_CABLE.get());
+        BlockPos absolute = helper.absolutePos(cable);
+        BlockEntity cableEntity = helper.getLevel().getBlockEntity(absolute);
+        helper.assertTrue(cableEntity != null, "The energy cable has no block entity");
+        EnergyHandler handler = Capabilities.Energy.BLOCK.getCapability(helper.getLevel(), absolute,
+                cableEntity.getBlockState(), cableEntity, Direction.EAST);
+        helper.assertTrue(handler != null, "The cable's block entity gives no FE capability");
+        int moved = insertCommitted(handler, 500);
+        helper.assertTrue(moved == 500, "The cable should pass 500 FE on, passed " + moved);
+        helper.assertTrue(helper.getBlockEntity(battery, EnergyBatteryBlockEntity.class).getEnergy() == 500,
+                "The battery should hold 500 FE");
+        helper.succeed();
     }
 
     /**

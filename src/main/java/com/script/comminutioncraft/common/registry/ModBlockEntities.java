@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.common.registry;
 
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.cable.EnergyCableBlockEntity;
 import com.script.comminutioncraft.common.cable.FluidPipeBlockEntity;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlockEntity;
 import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlockEntity;
@@ -199,6 +200,12 @@ public final class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("fluid_pipe",
                     () -> new BlockEntityType<>(FluidPipeBlockEntity::new, ModBlocks.FLUID_PIPE.get(), ModBlocks.PLASMA_CABLE.get(),
                             ModBlocks.MAGNETIC_CONDUIT.get()));
+
+    /** Every energy cable tier: empty, so mods that look for a block entity (Flux Networks) find the cable. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyCableBlockEntity>> ENERGY_CABLE =
+            BLOCK_ENTITY_TYPES.register("energy_cable",
+                    () -> new BlockEntityType<>(EnergyCableBlockEntity::new, ModBlocks.ENERGY_CABLE.get(), ModBlocks.FUSION_CABLE.get(),
+                            ModBlocks.ANTIMATTER_CABLE.get(), ModBlocks.SINGULARITY_CABLE.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativeChestBlockEntity>> CREATIVE_CHEST =
             BLOCK_ENTITY_TYPES.register("creative_chest",
