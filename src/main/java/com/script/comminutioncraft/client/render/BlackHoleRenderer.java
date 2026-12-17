@@ -170,7 +170,7 @@ public class BlackHoleRenderer implements BlockEntityRenderer<EventHorizonReacto
     /** The deadly 5x5x5 field: a faint gold shimmer drifting up its faces ({@code strength} 1 = normal, more = brighter). */
     public static void drawField(PoseStack poseStack, SubmitNodeCollector collector, double time, float strength) {
         float pulse = 0.8F + 0.2F * (float) Math.sin(time * 1.7 % TAU);
-        int alpha = Math.min(255, Math.round(60 * pulse * strength));
+        int alpha = Math.min(255, Math.round(100 * pulse * strength));
         if (alpha <= 0) {
             return;
         }
