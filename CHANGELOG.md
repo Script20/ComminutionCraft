@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.16.0 - Minecraft 1.21.1 (2026-12-17)
+
+### Changed
+- **The guide book is rewritten:** 48 entries in 8 chapters - Getting Started, one chapter per tier and Extras. Tier
+  chapters unlock as you progress: Electric when you get an Electronic Circuit, Plasma with an Electric Generator,
+  Fusion with a Plasma Circuit, Antimatter with a Fusion Circuit and Singularity with an Antimatter Circuit. Getting
+  Started now covers the Ore Hammer, and the creative blocks section is gone.
+- **Bigger pipe filters:** each circuit tier adds nine filter slots to Item and Fluid Pipes: Electronic 9, Plasma 18,
+  Fusion 27 (was 24) and Antimatter 36 (was 32), which fills the whole grid. Filters already set up keep their entries.
+- **The Event Horizon Reactor's field is easier to see:** its gold shimmer is about twice as strong.
+- **Guide book look:** the six tier colours on the book's spine are now all the same length, on the item and down the
+  middle of the open book.
+
 ## 0.15.0 - Minecraft 1.21.1 (2026-12-14)
 
 ### Changed
