@@ -187,7 +187,7 @@ Drill (vein-mines ores on right-click), Singularity Chainsaw (clears a whole tre
   (Electric Smelter; Plasma Granulator / Smelter and Ore Purifier; the antimatter machines), keeping its contents.
 - **Pipes:** each side of an Item Pipe, Fluid Pipe, Plasma Cable or Magnetic Conduit is **Insert**, **Extract** or
   **None** (right-click the pipe for its GUI). Extract needs a redstone signal by default. A circuit in a side opens a
-  whitelist / blacklist filter (9 to 32 slots by circuit tier) and round robin. Item Pipes never drop items: anything
+  whitelist / blacklist filter (9 to 36 slots by circuit tier) and round robin. Item Pipes never drop items: anything
   with nowhere to go waits inside the pipe.
 - **Wrench**: press **V** while holding it to switch mode (rebindable under Controls > Comminution Craft):
   - **Rotate:** right-click a block to turn it.
