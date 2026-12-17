@@ -14,7 +14,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /**
  * One side of a fluid pipe that touches a block, like the Item Pipe's {@link PipeSide} (owner, 2026-12-06): Insert
  * (default) or Extract (None = the side is cut), the redstone mode for Extract (starts at High) and, with a circuit in,
- * a fluid filter (whitelist or blacklist) of 9 to 32 slots and, on Extract, round robin instead of closest first.
+ * a fluid filter (whitelist or blacklist) of 9 to 36 slots and, on Extract, round robin instead of closest first.
  */
 public final class FluidPipeSide {
     boolean extract;

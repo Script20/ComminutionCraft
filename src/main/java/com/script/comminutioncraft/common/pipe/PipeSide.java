@@ -12,12 +12,12 @@ import net.minecraft.world.item.ItemStack;
 /**
  * One side of an Item Pipe that touches a block: Insert (default) or Extract (None = the side is cut, see
  * {@link ItemPipeBlock}), the redstone mode for Extract (starts at High), and, with a circuit in, a filter (whitelist
- * or blacklist) whose size the circuit sets (owner, 2026-12-05: Electronic 9, Plasma 18, Fusion 24, Antimatter 32) and,
+ * or blacklist) whose size the circuit sets (owner, 2026-12-17: nine more per tier, Electronic 9, Plasma 18, Fusion 27, Antimatter 36) and,
  * on Extract, round robin instead of closest first.
  */
 public final class PipeSide {
     /** The most filter slots a circuit opens (the Antimatter Circuit's). */
-    public static final int FILTER_SLOTS = 32;
+    public static final int FILTER_SLOTS = 36;
 
     boolean extract;
     RedstoneMode redstone = RedstoneMode.HIGH;
@@ -57,12 +57,12 @@ public final class PipeSide {
         return roundRobin;
     }
 
-    /** How many filter slots a circuit opens: Electronic 9, Plasma 18, Fusion 24, Antimatter 32; 0 = not a pipe circuit. */
+    /** How many filter slots a circuit opens: Electronic 9, Plasma 18, Fusion 27, Antimatter 36; 0 = not a pipe circuit. */
     public static int filterSlotsFor(ItemStack stack) {
         if (stack.is(ModItems.ANTIMATTER_CIRCUIT.get())) {
-            return 32;
+            return 36;
         } else if (stack.is(ModItems.FUSION_CIRCUIT.get())) {
-            return 24;
+            return 27;
         } else if (stack.is(ModItems.PLASMA_CIRCUIT.get())) {
             return 18;
         }
