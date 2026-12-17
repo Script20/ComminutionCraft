@@ -20,8 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Item Pipe GUI, one side at a time: the circuit slot (a real slot), up to 32 ghost filter slots in rows of 9 (click
- * with an item to set one, empty-handed to clear it, or drag from JEI; the circuit opens 9 to 32 of them, see
+ * Item Pipe GUI, one side at a time: the circuit slot (a real slot), up to 36 ghost filter slots in rows of 9 (click
+ * with an item to set one, empty-handed to clear it, or drag from JEI; the circuit opens 9 to 36 of them, see
  * {@link PipeSide#filterSlotsFor}) and the player's inventory. Buttons go
  * through the vanilla menu button packet: {@link #BUTTON_SIDE} + side ordinal picks the side, then mode, list,
  * spread and redstone.
@@ -271,7 +271,7 @@ public class ItemPipeMenu extends AbstractContainerMenu implements GhostItemMenu
         return pipe == null || Container.stillValidBlockEntity(pipe, player);
     }
 
-    /** The selected side's circuit (slot 0) and filter (slots 1-32), straight from the pipe. */
+    /** The selected side's circuit (slot 0) and filter (slots 1-36), straight from the pipe. */
     private final class SideView implements Container {
         @Override
         public int getContainerSize() {

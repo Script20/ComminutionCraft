@@ -11,7 +11,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Put a circuit in a side to open a filter, whitelist or blacklist:$(br2)$(li)Electronic Circuit: 9 slots$(li)Plasma Circuit: 18$(li)Fusion Circuit: 24$(li)Antimatter Circuit: 32$(br2)With a circuit in, Extract sides can also share round robin instead of filling the nearest target first."
+      "text": "Put a circuit in a side to open a filter, whitelist or blacklist:$(br2)$(li)Electronic Circuit: 9 slots$(li)Plasma Circuit: 18$(li)Fusion Circuit: 27$(li)Antimatter Circuit: 36$(br2)With a circuit in, Extract sides can also share round robin instead of filling the nearest target first."
     },
     {
       "type": "patchouli:text",

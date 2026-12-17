@@ -2552,8 +2552,8 @@ public final class ModGameTests {
     }
 
     /**
-     * The circuit sets the filter's size (owner, 2026-12-05): Plasma opens 18 slots (the 19th refuses an item),
-     * Antimatter 32, and a smaller circuit hides the far entries without forgetting them. A circuit going in leaves the
+     * The circuit sets the filter's size (owner, 2026-12-17): Plasma opens 18 slots (the 19th refuses an item),
+     * Fusion 27, Antimatter 36, and a smaller circuit hides the far entries without forgetting them. A circuit going in leaves the
      * side on closest first, and taking it out turns round robin off. The Fusion Item Pipe takes any of the four.
      */
     private static void itemPipeCircuitSizesTheFilter(GameTestHelper helper) {
@@ -2578,9 +2578,12 @@ public final class ModGameTests {
         circuit.remove(1);
         helper.assertFalse(side.isRoundRobin(), "Taking the circuit out should go back to closest first");
         circuit.set(new ItemStack(ModItems.ANTIMATTER_CIRCUIT.get()));
-        helper.assertTrue(side.filterSlots() == 32 && !side.spreads(), "An Antimatter Circuit should open 32 slots, closest first");
-        menu.setGhost(player, ItemPipeMenu.FILTER_START + 31, new ItemStack(Items.RAW_GOLD));
-        helper.assertTrue(side.lists(new ItemStack(Items.RAW_GOLD)), "The 32nd slot should take raw gold");
+        helper.assertTrue(side.filterSlots() == 36 && !side.spreads(), "An Antimatter Circuit should open 36 slots, closest first");
+        menu.setGhost(player, ItemPipeMenu.FILTER_START + 35, new ItemStack(Items.RAW_GOLD));
+        helper.assertTrue(side.lists(new ItemStack(Items.RAW_GOLD)), "The 36th slot should take raw gold");
+        circuit.set(new ItemStack(ModItems.FUSION_CIRCUIT.get()));
+        helper.assertTrue(side.filterSlots() == 27 && !side.lists(new ItemStack(Items.RAW_GOLD)),
+                "A Fusion Circuit should open 27 slots, got " + side.filterSlots());
         circuit.set(new ItemStack(ModItems.ELECTRONIC_CIRCUIT.get()));
         helper.assertTrue(side.filterSlots() == 9 && !side.lists(new ItemStack(Items.RAW_GOLD)) && !side.lists(new ItemStack(Items.RAW_IRON)),
                 "An Electronic Circuit should use only the first 9 slots");

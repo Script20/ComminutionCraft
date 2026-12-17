@@ -28,8 +28,8 @@ import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Fluid pipe GUI, one side at a time, laid out like the Item Pipe's: the circuit slot (a real slot), up to 32 fluid
- * filter cells in rows of 9 (the circuit opens 9 to 32, {@link PipeSide#filterSlotsFor}) and the player's inventory.
+ * Fluid pipe GUI, one side at a time, laid out like the Item Pipe's: the circuit slot (a real slot), up to 36 fluid
+ * filter cells in rows of 9 (the circuit opens 9 to 36, {@link PipeSide#filterSlotsFor}) and the player's inventory.
  * The filter cells aren't slots: clicking one sends {@link #BUTTON_FILTER} + its index and the server sets it to the
  * fluid in the carried item (a bucket, a Fluid Tank...), or clears it empty-handed; JEI drops fluids through
  * {@link GhostFluidMenu}. The cells' fluids reach the client as registry ids in data slots.

@@ -236,7 +236,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.comminutioncraft.item_pipe.filter", "Filter (%s slots)");
         add("gui.comminutioncraft.item_pipe.filter_locked", "Filter (needs a circuit)");
         add("gui.comminutioncraft.item_pipe.circuit", "A circuit unlocks this side's filter and round robin");
-        add("gui.comminutioncraft.item_pipe.circuit_sizes", "Filter slots: Electronic 9, Plasma 18, Fusion 24, Antimatter 32");
+        add("gui.comminutioncraft.item_pipe.circuit_sizes", "Filter slots: Electronic 9, Plasma 18, Fusion 27, Antimatter 36");
         add("gui.comminutioncraft.item_pipe.mode.insert", "Insert");
         add("gui.comminutioncraft.item_pipe.mode.extract", "Extract");
         add("gui.comminutioncraft.item_pipe.mode.none", "None");
@@ -267,10 +267,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("jade.comminutioncraft.item_pipe_stuffed", "Stuffed: Items have no destination.");
         add("jade.comminutioncraft.item_pipe_moving", "Moving through these pipes:");
         add("tooltip.comminutioncraft.item_pipe", "Moves items; wrench a side touching a block to Extract to pull from it");
-        add("tooltip.comminutioncraft.item_pipe_circuit", "A circuit in a side's GUI unlocks its filter (9 to 32 slots) and round robin");
+        add("tooltip.comminutioncraft.item_pipe_circuit", "A circuit in a side's GUI unlocks its filter (9 to 36 slots) and round robin");
         add("tooltip.comminutioncraft.fusion_item_pipe", "Moves items instantly; wrench a side touching a block to Extract to pull from it");
         add("tooltip.comminutioncraft.fluid_pipe", "Wrench a side touching a block to Extract to pull from it");
-        add("tooltip.comminutioncraft.fluid_pipe_circuit", "A circuit in a side's GUI unlocks its fluid filter (9 to 32 slots) and round robin");
+        add("tooltip.comminutioncraft.fluid_pipe_circuit", "A circuit in a side's GUI unlocks its fluid filter (9 to 36 slots) and round robin");
         add(ModBlocks.FLUID_TANK.get(), "Fluid Tank");
         add(ModBlocks.SOARYN_CHEST.get(), "Soaryn Chest");
         add("container.comminutioncraft.soaryn_chest", "Soaryn Chest");
