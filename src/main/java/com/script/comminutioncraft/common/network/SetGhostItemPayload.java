@@ -8,8 +8,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** An item dragged from JEI onto a ghost slot (client -> server): the open {@link GhostItemMenu} decides what to do. */
 public record SetGhostItemPayload(int slot, ItemStack stack) implements CustomPacketPayload {
@@ -19,8 +19,8 @@ public record SetGhostItemPayload(int slot, ItemStack stack) implements CustomPa
             ItemStack.OPTIONAL_STREAM_CODEC, SetGhostItemPayload::stack,
             SetGhostItemPayload::new);
 
-    public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, STREAM_CODEC, SetGhostItemPayload::handle);
+    static void register(PayloadRegistrar registrar) {
+        registrar.playToServer(TYPE, STREAM_CODEC, SetGhostItemPayload::handle);
     }
 
     /** Runs on the server thread (the registrar's default). */

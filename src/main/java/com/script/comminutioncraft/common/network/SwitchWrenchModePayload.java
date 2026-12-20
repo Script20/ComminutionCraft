@@ -8,8 +8,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Client -> server: the wrench-mode key was pressed while holding a wrench in {@code hand}. */
 public record SwitchWrenchModePayload(InteractionHand hand) implements CustomPacketPayload {
@@ -17,8 +17,8 @@ public record SwitchWrenchModePayload(InteractionHand hand) implements CustomPac
     public static final StreamCodec<ByteBuf, SwitchWrenchModePayload> STREAM_CODEC =
             InteractionHand.STREAM_CODEC.map(SwitchWrenchModePayload::new, SwitchWrenchModePayload::hand);
 
-    public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, STREAM_CODEC, SwitchWrenchModePayload::handle);
+    static void register(PayloadRegistrar registrar) {
+        registrar.playToServer(TYPE, STREAM_CODEC, SwitchWrenchModePayload::handle);
     }
 
     /** Runs on the server thread (the registrar's default). */
