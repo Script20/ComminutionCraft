@@ -8,8 +8,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** A fluid dragged from JEI onto a ghost fluid slot (client -> server): the open {@link GhostFluidMenu} decides what to do. */
 public record SetGhostFluidPayload(int index, FluidStack fluid) implements CustomPacketPayload {
@@ -19,8 +19,8 @@ public record SetGhostFluidPayload(int index, FluidStack fluid) implements Custo
             FluidStack.OPTIONAL_STREAM_CODEC, SetGhostFluidPayload::fluid,
             SetGhostFluidPayload::new);
 
-    public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, STREAM_CODEC, SetGhostFluidPayload::handle);
+    static void register(PayloadRegistrar registrar) {
+        registrar.playToServer(TYPE, STREAM_CODEC, SetGhostFluidPayload::handle);
     }
 
     /** Runs on the server thread (the registrar's default). */

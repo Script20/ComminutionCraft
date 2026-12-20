@@ -4,10 +4,7 @@ import com.script.comminutioncraft.common.block.ModWoods;
 import com.script.comminutioncraft.common.compat.patchouli.GuideBook;
 import com.script.comminutioncraft.common.entity.FennecFox;
 import com.script.comminutioncraft.common.machine.miner.OreMinerBlockEntity;
-import com.script.comminutioncraft.common.network.SetGhostFluidPayload;
-import com.script.comminutioncraft.common.network.SetGhostItemPayload;
-import com.script.comminutioncraft.common.network.SwitchDrillModePayload;
-import com.script.comminutioncraft.common.network.SwitchWrenchModePayload;
+import com.script.comminutioncraft.common.network.ModNetwork;
 import net.neoforged.bus.api.IEventBus;
 
 /**
@@ -41,9 +38,6 @@ public final class ModRegistries {
         modEventBus.addListener(FennecFox::registerSpawnPlacements);
         ModWoods.register(modEventBus); // signs, flammability, flower pot
 
-        modEventBus.addListener(SwitchWrenchModePayload::register);
-        modEventBus.addListener(SwitchDrillModePayload::register);
-        modEventBus.addListener(SetGhostItemPayload::register);
-        modEventBus.addListener(SetGhostFluidPayload::register);
+        modEventBus.addListener(ModNetwork::register);
     }
 }

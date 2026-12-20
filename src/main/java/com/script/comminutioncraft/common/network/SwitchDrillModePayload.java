@@ -9,8 +9,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Client -> server: the drill-mode key was pressed while holding a Fusion or better drill in {@code hand}. */
 public record SwitchDrillModePayload(InteractionHand hand) implements CustomPacketPayload {
@@ -19,8 +19,8 @@ public record SwitchDrillModePayload(InteractionHand hand) implements CustomPack
             ByteBufCodecs.BOOL.map(main -> new SwitchDrillModePayload(main ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND),
                     payload -> payload.hand() == InteractionHand.MAIN_HAND);
 
-    public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, STREAM_CODEC, SwitchDrillModePayload::handle);
+    static void register(PayloadRegistrar registrar) {
+        registrar.playToServer(TYPE, STREAM_CODEC, SwitchDrillModePayload::handle);
     }
 
     /** Runs on the server thread (the registrar's default). */
