@@ -337,7 +337,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
         // ---- Tier 4 ----
 
-        // The "plasma-forged parts": the Circuit Assembler forges plating and fusion circuits with plasma.
+        // The "plasma-forged parts": the Assembler forges plating and fusion circuits with plasma.
         output.accept(key("assembling/reactor_plating"),
                 new AssemblingRecipe(tag(ProcessedMetal.commonItemTag("storage_blocks/iron")), new ItemStackTemplate(ModItems.REACTOR_PLATING.get(), 2)),
                 null);
@@ -607,7 +607,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_antimatter_circuit", has(ModItems.ANTIMATTER_CIRCUIT.get()))
                 .save(output, key("antimatter_energy_battery"));
 
-        // The Circuit Assembler makes Plasma Circuits, so it can't need one itself.
+        // The Assembler makes Plasma Circuits, so it can't need one itself.
         output.accept(key("assembling/plasma_circuit"),
                 new AssemblingRecipe(Ingredient.of(ModItems.ELECTRONIC_CIRCUIT.get()), new ItemStackTemplate(ModItems.PLASMA_CIRCUIT.get())),
                 null);
@@ -635,7 +635,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_plasma_granulator", has(ModItems.PLASMA_GRANULATOR.get()))
                 .save(output, key("ore_washer"));
 
-        // Tier-3 blocks are upgrades of the tier-2 ones and need Plasma Circuits (made in the Circuit Assembler)
+        // Tier-3 blocks are upgrades of the tier-2 ones and need Plasma Circuits (made in the Assembler)
         shaped(RecipeCategory.MISC, ModItems.PLASMA_GRANULATOR.get())
                 .pattern("IPI")
                 .pattern("GMG")

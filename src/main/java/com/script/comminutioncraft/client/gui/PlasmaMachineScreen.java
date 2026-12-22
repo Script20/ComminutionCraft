@@ -7,9 +7,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-/** GUI for tier-3 machines that use plasma (the Circuit Assembler): energy bar, input, progress arrow, output, plasma gauge. */
+/** GUI for tier-3 machines that use plasma (the Assembler): energy bar, input, progress arrow, output, plasma gauge. */
 public class PlasmaMachineScreen extends MachineScreen<PlasmaMachineMenu> {
-    /** The Circuit Assembler's antimatter tube, left of the plasma one. */
+    /** The Assembler's antimatter tube, left of the plasma one. */
     private static final int ANTIMATTER_X = 141;
 
     public PlasmaMachineScreen(PlasmaMachineMenu menu, Inventory inventory, Component title, Identifier texture) {

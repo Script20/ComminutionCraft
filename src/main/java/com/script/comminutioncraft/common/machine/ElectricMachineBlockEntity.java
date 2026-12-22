@@ -84,7 +84,7 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
 
     public static final ConfigInt ENERGY_CAPACITY = MachineConfig.ELECTRIC_MACHINES_ENERGY_CAPACITY;
     public static final ConfigInt MAX_ENERGY_INPUT = MachineConfig.ELECTRIC_MACHINES_MAX_ENERGY_INPUT;
-    /** Tier-3 machines (Plasma Granulator / Smelter, Ore Washer, Circuit Assembler) hold more and take FE faster. */
+    /** Tier-3 machines (Plasma Granulator / Smelter, Ore Washer, Assembler) hold more and take FE faster. */
     public static final ConfigInt TIER3_ENERGY_CAPACITY = MachineConfig.PLASMA_MACHINES_ENERGY_CAPACITY;
     public static final ConfigInt TIER3_MAX_ENERGY_INPUT = MachineConfig.PLASMA_MACHINES_MAX_ENERGY_INPUT;
     /** How long the front stays lit after work stops, so a machine on a thin power supply doesn't flicker. */
@@ -241,7 +241,7 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
         return true;
     }
 
-    /** Like {@link #hasOperationResources()}, for this recipe (the Circuit Assembler checks a recipe's antimatter). */
+    /** Like {@link #hasOperationResources()}, for this recipe (the Assembler checks a recipe's antimatter). */
     protected boolean hasOperationResources(RecipeHolder<? extends Recipe<SingleRecipeInput>> recipe) {
         return hasOperationResources();
     }

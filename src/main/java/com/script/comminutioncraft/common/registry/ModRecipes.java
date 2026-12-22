@@ -49,7 +49,7 @@ public final class ModRecipes {
             RECIPE_SERIALIZERS.register("granulating",
                     () -> new RecipeSerializer<>(GranulatingRecipe.CODEC, GranulatingRecipe.STREAM_CODEC));
 
-    /** "comminutioncraft:assembling" — Circuit Assembler. */
+    /** "comminutioncraft:assembling" — Assembler. */
     public static final DeferredHolder<RecipeType<?>, RecipeType<AssemblingRecipe>> ASSEMBLING_TYPE =
             RECIPE_TYPES.register("assembling", RecipeType::simple);
 

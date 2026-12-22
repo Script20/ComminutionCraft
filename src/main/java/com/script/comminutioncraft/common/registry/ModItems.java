@@ -84,9 +84,9 @@ public final class ModItems {
 
     // Crafting components
     public static final DeferredItem<Item> ELECTRONIC_CIRCUIT = ITEMS.registerSimpleItem("electronic_circuit");
-    /** Tier-3 recipes use it; the Circuit Assembler makes it from an Electronic Circuit and plasma. */
+    /** Tier-3 recipes use it; the Assembler makes it from an Electronic Circuit and plasma. */
     public static final DeferredItem<Item> PLASMA_CIRCUIT = ITEMS.registerSimpleItem("plasma_circuit");
-    // Tier 4: the "plasma-forged parts" (Circuit Assembler) and the reactor's fuel (Pellet Press)
+    // Tier 4: the "plasma-forged parts" (Assembler) and the reactor's fuel (Pellet Press)
     public static final DeferredItem<Item> FUSION_CIRCUIT = ITEMS.registerSimpleItem("fusion_circuit");
     public static final DeferredItem<Item> ANTIMATTER_CIRCUIT = ITEMS.registerSimpleItem("antimatter_circuit");
     public static final DeferredItem<Item> SINGULARITY_CIRCUIT = ITEMS.registerSimpleItem("singularity_circuit");

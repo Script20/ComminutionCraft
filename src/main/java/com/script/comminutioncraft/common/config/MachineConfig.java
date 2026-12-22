@@ -213,7 +213,7 @@ public final class MachineConfig {
         ELECTRIC_MACHINES_ENERGY_CAPACITY = integer(builder, "electric_machines", "energyCapacity", "Energy capacity", "FE buffer", 20_000);
         ELECTRIC_MACHINES_MAX_ENERGY_INPUT = integer(builder, "electric_machines", "maxEnergyInput", "Max energy input", "Max FE accepted per insert", 200);
         builder.pop();
-        section(builder, "plasma_machines", "Plasma Granulator, Plasma Smelter, Ore Washer, Circuit Assembler, Pellet Press, Ore Purifier");
+        section(builder, "plasma_machines", "Plasma Granulator, Plasma Smelter, Ore Washer, Assembler, Pellet Press, Ore Purifier");
         PLASMA_MACHINES_ENERGY_CAPACITY = integer(builder, "plasma_machines", "energyCapacity", "Energy capacity", "FE buffer", 50_000);
         PLASMA_MACHINES_MAX_ENERGY_INPUT = integer(builder, "plasma_machines", "maxEnergyInput", "Max energy input", "Max FE accepted per insert", 1_000);
         builder.pop();
@@ -240,7 +240,7 @@ public final class MachineConfig {
         ORE_WASHER_WATER_CAPACITY = integer(builder, "ore_washer", "waterCapacity", "Water capacity", "Water tank, mB", 8_000);
         ORE_WASHER_WATER_PER_SOURCE = integer(builder, "ore_washer", "waterPerSource", "Water per source", "mB per tick pulled from each touching water source block", 50);
         builder.pop();
-        section(builder, "circuit_assembler", "Circuit Assembler");
+        section(builder, "circuit_assembler", "Assembler");
         CIRCUIT_ASSEMBLER_PROCESS_TIME = integer(builder, "circuit_assembler", "processTime", "Process time", "Ticks per operation", 100);
         CIRCUIT_ASSEMBLER_ENERGY_PER_TICK = integer(builder, "circuit_assembler", "energyPerTick", "Energy per tick", "FE used per tick while working", 20);
         CIRCUIT_ASSEMBLER_PLASMA_PER_OPERATION = integer(builder, "circuit_assembler", "plasmaPerOperation", "Plasma per operation", "mB of plasma per operation", 100);

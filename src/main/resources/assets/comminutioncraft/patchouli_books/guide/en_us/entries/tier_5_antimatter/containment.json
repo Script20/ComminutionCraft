@@ -11,7 +11,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "It's used for power and for the $(item)Antimatter Circuit$(): a Fusion Circuit plus 10 mB in the Circuit Assembler. Getting one opens the Singularity tier."
+      "text": "It's used for power and for the $(item)Antimatter Circuit$(): a Fusion Circuit plus 10 mB in the Assembler. Getting one opens the Singularity tier."
     },
     {
       "type": "patchouli:crafting",

@@ -2237,7 +2237,7 @@ public final class ModGameTests {
         });
     }
 
-    /** The Circuit Assembler forges an iron block into 2 Reactor Plating and a Plasma Circuit into a Fusion Circuit. */
+    /** The Assembler forges an iron block into 2 Reactor Plating and a Plasma Circuit into a Fusion Circuit. */
     private static void assemblerForgesReactorParts(GameTestHelper helper) {
         BlockPos platingPos = new BlockPos(1, 1, 2);
         BlockPos circuitPos = new BlockPos(3, 1, 2);
@@ -3003,7 +3003,7 @@ public final class ModGameTests {
     }
 
     /**
-     * A Fusion Circuit + 10 mB antimatter -> Antimatter Circuit in the Circuit Assembler. With 15 mB and two Fusion
+     * A Fusion Circuit + 10 mB antimatter -> Antimatter Circuit in the Assembler. With 15 mB and two Fusion
      * Circuits, it makes one and waits (5 mB isn't enough for the second); an Electronic Circuit still needs no antimatter.
      */
     private static void assemblerMakesAntimatterCircuit(GameTestHelper helper) {

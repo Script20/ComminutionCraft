@@ -33,7 +33,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Tier 3 Circuit Assembler: stamps an Electronic Circuit into a Plasma Circuit ({@code comminutioncraft:assembling}
+ * Tier 3 Assembler: stamps an Electronic Circuit into a Plasma Circuit ({@code comminutioncraft:assembling}
  * recipes). Each one takes 100 ticks at 20 FE/t (2,000 FE) and 100 mB of plasma.
  */
 public class CircuitAssemblerBlockEntity extends PlasmaMachineBlockEntity {

@@ -515,7 +515,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
             }
         });
 
-        // The Circuit Assembler's screen (the only one with a plasma gauge).
+        // The Assembler's screen (the only one with a plasma gauge).
         registration.addGuiContainerHandler(PlasmaMachineScreen.class, new IGuiContainerHandler<>() {
             @Override
             public List<IGuiClickableArea> getGuiClickableAreas(PlasmaMachineScreen screen, double mouseX, double mouseY) {
