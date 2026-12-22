@@ -48,8 +48,8 @@ import org.jspecify.annotations.Nullable;
  * Formed, it first heats up on plasma ({@link #IGNITION_PLASMA_PER_TICK} mB/t until the core reaches 100%, so
  * ~1,000 mB from cold), then burns Fusion Fuel Pellets: each lasts {@link #PELLET_BURN_TICKS} ticks at
  * {@link #ENERGY_PER_TICK} FE/t and gives {@link #TRITIUM_PER_PELLET} mB of tritium back. Without fuel the core cools
- * and needs plasma again. It pauses (staying hot) while its FE buffer is full. Pellets and plasma come in through ports'
- * Input faces (or the GUI slot); FE and tritium go out of ports' Output faces. While it burns, the shell's seams glow.
+ * and needs plasma again. It pauses (staying hot) while its FE buffer is full. Pellets and plasma come in through
+ * Input ports (or the GUI slot); FE and tritium go out of Output ports. While it burns, the shell's seams glow.
  */
 public class FusionReactorBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, TickingMachine, ControllableMachine {
     public static final int SLOT_PELLETS = 0;
@@ -150,7 +150,7 @@ public class FusionReactorBlockEntity extends BaseContainerBlockEntity implement
         return energy;
     }
 
-    /** Extract-only view of the FE buffer (ports' Output faces). */
+    /** Extract-only view of the FE buffer (Output ports). */
     public EnergyHandler getEnergyOutput() {
         return energyOut;
     }

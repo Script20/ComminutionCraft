@@ -21,7 +21,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Ports take pellets and plasma on Input faces, and give FE and tritium on Output faces.$(br2)To start it, keep pellets inside and feed it plasma: 10 mB/t heats it, about 1,000 mB from cold. Hot, it burns a pellet every 10 seconds for $(bold)4,000 FE/t$() and breeds 60 mB of tritium back."
+      "text": "A port is Input (takes pellets and plasma, green) or Output (gives FE and tritium, orange): switch it with the Wrench in Configure mode.$(br2)To start it, keep pellets inside and feed it plasma: 10 mB/t heats it, about 1,000 mB from cold. Hot, it burns a pellet every 10 seconds for $(bold)4,000 FE/t$() and breeds 60 mB of tritium back."
     },
     {
       "type": "patchouli:text",

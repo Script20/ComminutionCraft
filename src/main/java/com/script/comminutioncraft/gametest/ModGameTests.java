@@ -94,11 +94,13 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -137,6 +139,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -235,7 +238,9 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("creative_chest_endless_takes_nothing", () -> ModGameTests::creativeChestEndless);
         TEST_FUNCTIONS.register("accelerator_ring_forms_and_unforms", () -> ModGameTests::acceleratorRingFormsAndUnforms);
         TEST_FUNCTIONS.register("accelerator_makes_antimatter", () -> ModGameTests::acceleratorMakesAntimatter);
-        TEST_FUNCTIONS.register("wrench_switches_accelerator_port", () -> ModGameTests::wrenchSwitchesAcceleratorPort);
+        TEST_FUNCTIONS.register("wrench_switches_multiblock_ports", () -> ModGameTests::wrenchSwitchesMultiblockPorts);
+        TEST_FUNCTIONS.register("reactor_port_is_input_or_output", () -> ModGameTests::reactorPortIsInputOrOutput);
+        TEST_FUNCTIONS.register("old_reactor_ports_convert", () -> ModGameTests::oldReactorPortsConvert);
         TEST_FUNCTIONS.register("annihilation_generator_charges_battery", () -> ModGameTests::annihilationGeneratorChargesBattery);
         TEST_FUNCTIONS.register("assembler_makes_antimatter_circuit", () -> ModGameTests::assemblerMakesAntimatterCircuit);
         TEST_FUNCTIONS.register("flotation_cell_makes_concentrate", () -> ModGameTests::flotationCellMakesConcentrate);
@@ -2185,7 +2190,7 @@ public final class ModGameTests {
     }
 
     /**
-     * Given plasma and two pellets, the reactor heats up, burns a pellet for FE (pushed out of the port's Output face
+     * Given plasma and two pellets, the reactor heats up, burns a pellet for FE (pushed out of the Output port
      * into a battery) and gets tritium back when the pellet is spent.
      */
     private static void reactorBurnsPelletsForFe(GameTestHelper helper) {
@@ -2932,19 +2937,69 @@ public final class ModGameTests {
         });
     }
 
-    /** The wrench in Configure mode switches an Accelerator Port between Input and Output (and back). */
-    private static void wrenchSwitchesAcceleratorPort(GameTestHelper helper) {
+    /** The wrench in Configure mode switches every multiblock's port between Input and Output (and back). */
+    private static void wrenchSwitchesMultiblockPorts(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 2);
-        helper.setBlock(pos, ModBlocks.ACCELERATOR_PORT.get());
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
         ItemStack wrench = new ItemStack(ModItems.WRENCH.get());
         wrench.set(ModDataComponents.WRENCH_MODE.get(), WrenchMode.CONFIGURE);
-        helper.assertTrue(!helper.getBlockState(pos).getValue(AcceleratorPortBlock.OUTPUT), "A new port should be Input");
-        useWrench(helper, player, wrench, pos, new Vec3(0, 0.5, 0), Direction.UP);
-        helper.assertTrue(helper.getBlockState(pos).getValue(AcceleratorPortBlock.OUTPUT), "One Configure click should make it Output");
-        useWrench(helper, player, wrench, pos, new Vec3(0.5, 0, 0), Direction.EAST);
-        helper.assertTrue(!helper.getBlockState(pos).getValue(AcceleratorPortBlock.OUTPUT), "A second click should make it Input again");
+        for (Block port : List.of(ModBlocks.REACTOR_PORT.get(), ModBlocks.ACCELERATOR_PORT.get(), ModBlocks.HORIZON_PORT.get())) {
+            helper.setBlock(pos, port);
+            helper.assertTrue(!helper.getBlockState(pos).getValue(AcceleratorPortBlock.OUTPUT), "A new port should be Input: " + port);
+            useWrench(helper, player, wrench, pos, new Vec3(0, 0.5, 0), Direction.UP);
+            helper.assertTrue(helper.getBlockState(pos).getValue(AcceleratorPortBlock.OUTPUT), "One Configure click should make it Output: " + port);
+            useWrench(helper, player, wrench, pos, new Vec3(0.5, 0, 0), Direction.EAST);
+            helper.assertTrue(!helper.getBlockState(pos).getValue(AcceleratorPortBlock.OUTPUT), "A second click should make it Input again: " + port);
+        }
         helper.succeed();
+    }
+
+    /** An Output port only gives FE and tritium; switched to Input it only takes pellets and plasma. */
+    private static void reactorPortIsInputOrOutput(GameTestHelper helper) {
+        FusionReactorBlockEntity reactor = buildReactor(helper);
+        BlockPos pos = new BlockPos(3, 1, 2);
+        ReactorPortBlockEntity port = helper.getBlockEntity(pos, ReactorPortBlockEntity.class);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(reactor.isFormed(), "The reactor didn't form");
+            for (Direction side : Direction.values()) {
+                helper.assertTrue(port.getEnergyHandler(side) != null, "Output port gives no FE on " + side);
+                helper.assertTrue(port.getItemHandler(side) == null, "Output port takes pellets on " + side);
+            }
+            AcceleratorPortBlock.toggle(helper.getLevel(), helper.absolutePos(pos));
+            for (Direction side : Direction.values()) {
+                helper.assertTrue(port.getEnergyHandler(side) == null, "Input port gives FE on " + side);
+                helper.assertTrue(port.getItemHandler(side) != null, "Input port takes no pellets on " + side);
+            }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Ports saved with a mode per face (up to 0.16.0): one with a battery on an Output face becomes Output, one with
+     * nothing on its Output face becomes Input.
+     */
+    private static void oldReactorPortsConvert(GameTestHelper helper) {
+        BlockPos output = new BlockPos(1, 1, 1);
+        BlockPos input = new BlockPos(1, 1, 3);
+        helper.setBlock(output.east(), ModBlocks.ENERGY_BATTERY.get());
+        helper.setBlock(input.east(), ModBlocks.ENERGY_BATTERY.get());
+        MachineControls oldModes = new MachineControls(MachineControls.outputBelow(), () -> {});
+        placeOldPort(helper, input, oldModes);
+        oldModes.setSide(RelativeSide.LEFT, SideMode.OUTPUT); // facing north, left is east
+        placeOldPort(helper, output, oldModes);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(helper.getBlockState(output).getValue(AcceleratorPortBlock.OUTPUT), "The port feeding a battery should be Output");
+            helper.assertTrue(!helper.getBlockState(input).getValue(AcceleratorPortBlock.OUTPUT), "The port with nothing to feed should be Input");
+            helper.succeed();
+        });
+    }
+
+    private static void placeOldPort(GameTestHelper helper, BlockPos pos, MachineControls modes) {
+        helper.setBlock(pos, ModBlocks.REACTOR_PORT.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("side_config", modes.packSides());
+        helper.getBlockEntity(pos, ReactorPortBlockEntity.class).loadWithComponents(
+                TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), tag));
     }
 
     /**
@@ -3129,8 +3184,8 @@ public final class ModGameTests {
 
     /**
      * Builds a 3x3x3 Fusion Reactor at x 1-3, y 0-2, z 1-3 (it replaces part of the floor): casing frame, glass in
-     * the face centres, the controller in the south face's centre (facing south) and a port in the east face's centre
-     * with its east face set to Output.
+     * the face centres, the controller in the south face's centre (facing south) and an Output port in the east
+     * face's centre.
      */
     private static FusionReactorBlockEntity buildReactor(GameTestHelper helper) {
         BlockPos core = new BlockPos(2, 1, 2);
@@ -3149,10 +3204,7 @@ public final class ModGameTests {
         }
         BlockPos controllerPos = core.south();
         helper.setBlock(controllerPos, ModBlocks.REACTOR_CONTROLLER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.SOUTH));
-        BlockPos portPos = core.east();
-        helper.setBlock(portPos, ModBlocks.REACTOR_PORT.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
-        // Facing north, the port's left is east (away from the reactor).
-        helper.getBlockEntity(portPos, ReactorPortBlockEntity.class).getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT);
+        helper.setBlock(core.east(), ModBlocks.REACTOR_PORT.get().defaultBlockState().setValue(AcceleratorPortBlock.OUTPUT, true));
         return helper.getBlockEntity(controllerPos, FusionReactorBlockEntity.class);
     }
 

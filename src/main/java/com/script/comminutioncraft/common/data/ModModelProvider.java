@@ -214,7 +214,7 @@ public class ModModelProvider extends ModelProvider {
         // Fusion Reactor: casing and ports glow while it burns (an _on texture); the glass is cutout; the controller is
         // a furnace-style front over casing sides.
         litCube(blockModels, ModBlocks.REACTOR_CASING.get());
-        litCube(blockModels, ModBlocks.REACTOR_PORT.get());
+        reactorPort(blockModels, ModBlocks.REACTOR_PORT.get());
         blockModels.createTrivialCube(ModBlocks.REACTOR_GLASS.get());
         blockModels.createFurnace(ModBlocks.REACTOR_CONTROLLER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
         conduit(blockModels, itemModels, ModBlocks.FUSION_CABLE.get(), ModItems.FUSION_CABLE.get());
@@ -386,6 +386,25 @@ public class ModModelProvider extends ModelProvider {
                     ? ModelTemplates.CUBE_COLUMN.create(block, textures, blockModels.modelOutput)
                     : ModelTemplates.CUBE_COLUMN.createWithSuffix(block, suffix, textures, blockModels.modelOutput);
         }
+        portStates(blockModels, block, models);
+    }
+
+    /** The Reactor Port: one texture on every face, for Input / Output ({@code _output}), each with a lit variant. */
+    private static void reactorPort(BlockModelGenerators blockModels, Block block) {
+        Identifier[] models = new Identifier[4];
+        models[0] = TexturedModel.CUBE.create(block, blockModels.modelOutput);
+        String[] suffixes = {"", "_on", "_output", "_output_on"};
+        for (int i = 1; i < 4; i++) {
+            String suffix = suffixes[i];
+            models[i] = TexturedModel.CUBE.get(block)
+                    .updateTextures(t -> t.put(TextureSlot.ALL, TextureMapping.getBlockTexture(block, suffix)))
+                    .createWithSuffix(block, suffix, blockModels.modelOutput);
+        }
+        portStates(blockModels, block, models);
+    }
+
+    /** A multiblock port's models: Input, Input lit, Output, Output lit. */
+    private static void portStates(BlockModelGenerators blockModels, Block block, Identifier[] models) {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
                 .with(PropertyDispatch.initial(BlockStateProperties.LIT,
                                 AcceleratorPortBlock.OUTPUT)
