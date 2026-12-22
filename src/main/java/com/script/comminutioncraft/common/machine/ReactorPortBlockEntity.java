@@ -45,8 +45,9 @@ public class ReactorPortBlockEntity extends BlockEntity implements TickingMachin
         super(ModBlockEntities.REACTOR_PORT.get(), pos, state);
     }
 
-    void setController(BlockPos pos) {
-        if (!pos.equals(controllerPos)) {
+    /** Links the port; cables and pipes beside it look again when it just became part of a formed multiblock. */
+    void setController(BlockPos pos, boolean justFormed) {
+        if (justFormed || !pos.equals(controllerPos)) {
             controllerPos = pos;
             refreshFaces();
         }

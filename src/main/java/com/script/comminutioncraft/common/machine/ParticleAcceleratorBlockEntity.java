@@ -237,11 +237,12 @@ public class ParticleAcceleratorBlockEntity extends BlockEntity implements Ticki
             ringSide = 0;
             return;
         }
+        boolean justFormed = !isFormed();
         ring = found;
         ringSide = side;
         for (BlockPos p : found) {
             if (level.getBlockEntity(p) instanceof AcceleratorPortBlockEntity port) {
-                port.setController(worldPosition);
+                port.setController(worldPosition, justFormed);
             }
         }
     }

@@ -266,6 +266,9 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("flotation_cell_makes_concentrate", () -> ModGameTests::flotationCellMakesConcentrate);
         TEST_FUNCTIONS.register("raw_blocks_give_nine_times_as_much", () -> ModGameTests::rawBlocksGiveNineTimesAsMuch);
         TEST_FUNCTIONS.register("raw_block_costs_nine_operations", () -> ModGameTests::rawBlockCostsNineOperations);
+        TEST_FUNCTIONS.register("reactor_port_keeps_its_cable", () -> ModGameTests::reactorPortKeepsItsCable);
+        TEST_FUNCTIONS.register("accelerator_port_keeps_its_cable", () -> ModGameTests::acceleratorPortKeepsItsCable);
+        TEST_FUNCTIONS.register("horizon_port_keeps_its_cable", () -> ModGameTests::horizonPortKeepsItsCable);
         TEST_FUNCTIONS.register("horizon_reactor_eats_items_for_fe", () -> ModGameTests::horizonReactorEatsItemsForFe);
         TEST_FUNCTIONS.register("horizon_field_kills_even_creative", () -> ModGameTests::horizonFieldKillsEvenCreative);
         TEST_FUNCTIONS.register("horizon_processor_needs_black_hole", () -> ModGameTests::horizonProcessorNeedsBlackHole);
@@ -3211,6 +3214,45 @@ public final class ModGameTests {
             helper.assertTrue(!helper.getBlockState(pos).getValue(AcceleratorPortBlock.OUTPUT), "A second click should make it Input again: " + port);
         }
         helper.succeed();
+    }
+
+    private static void reactorPortKeepsItsCable(GameTestHelper helper) {
+        buildReactor(helper);
+        portKeepsItsCable(helper, new BlockPos(3, 1, 2), Direction.EAST, new BlockPos(1, 0, 1), ModBlocks.REACTOR_CASING.get());
+    }
+
+    private static void acceleratorPortKeepsItsCable(GameTestHelper helper) {
+        buildAccelerator(helper);
+        portKeepsItsCable(helper, new BlockPos(0, 1, 2), Direction.UP, new BlockPos(0, 1, 0), ModBlocks.ACCELERATOR_SEGMENT.get());
+    }
+
+    private static void horizonPortKeepsItsCable(GameTestHelper helper) {
+        buildHorizon(helper);
+        portKeepsItsCable(helper, new BlockPos(1, 1, 4), Direction.WEST, new BlockPos(1, 1, 1), ModBlocks.CONTAINMENT_FRAME.get());
+    }
+
+    /**
+     * A cable on an idle multiblock's port joins once the multiblock forms (as after loading a world), and joins again
+     * when it re-forms, although the cable was updated while it was broken.
+     */
+    private static void portKeepsItsCable(GameTestHelper helper, BlockPos port, Direction side, BlockPos part, Block partBlock) {
+        BlockPos cable = port.relative(side);
+        Direction toPort = side.getOpposite();
+        int wait = FusionReactorBlockEntity.FORM_CHECK_INTERVAL + 2;
+        placeConduit(helper, cable, ModBlocks.ENERGY_CABLE.get());
+        helper.runAfterDelay(wait, () -> {
+            assertConnection(helper, cable, toPort, CableConnection.MACHINE);
+            helper.setBlock(part, Blocks.AIR);
+            helper.runAfterDelay(wait, () -> {
+                placeConduit(helper, cable, ModBlocks.ENERGY_CABLE.get());
+                assertConnection(helper, cable, toPort, CableConnection.NONE);
+                helper.setBlock(part, partBlock);
+                helper.runAfterDelay(wait, () -> {
+                    assertConnection(helper, cable, toPort, CableConnection.MACHINE);
+                    helper.succeed();
+                });
+            });
+        });
     }
 
     /** An Output port only gives FE and tritium; switched to Input it only takes pellets and plasma. */

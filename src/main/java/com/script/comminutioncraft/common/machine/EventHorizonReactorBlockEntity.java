@@ -365,7 +365,9 @@ public class EventHorizonReactorBlockEntity extends BaseContainerBlockEntity imp
         }
         boolean changed = !found.equals(cage);
         cage = found;
-        ports.forEach(port -> port.setController(worldPosition));
+        boolean justFormed = !formed;
+        formed = true; // before linking: the ports only offer something once we're formed
+        ports.forEach(port -> port.setController(worldPosition, justFormed));
         if (changed && cageLit) {
             lightCage(level, true); // a frame or port swapped in while it runs lights up too
         }
