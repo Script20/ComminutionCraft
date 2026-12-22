@@ -125,17 +125,17 @@ public class ComminutionJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var gui = registration.getJeiHelpers().getGuiHelper();
+        List<ProcessingCategory.Station> granulators = List.of(
+                new ProcessingCategory.Station("jei.comminutioncraft.time.coal_granulator", CoalGranulatorBlockEntity.PROCESS_TIME.get()),
+                new ProcessingCategory.Station("jei.comminutioncraft.time.electric_granulator", ElectricGranulatorBlockEntity.PROCESS_TIME.get()),
+                new ProcessingCategory.Station("jei.comminutioncraft.time.plasma_granulator", PlasmaGranulatorBlockEntity.PROCESS_TIME.get()),
+                new ProcessingCategory.Station("jei.comminutioncraft.time.antimatter_granulator",
+                        AntimatterGranulatorBlockEntity.PROCESS_TIME.get()));
+        List<ProcessingCategory.Station> electricGranulators = granulators.subList(1, granulators.size());
         registration.addRecipeCategories(
                 new ProcessingCategory<>(gui, GRANULATING.get(), Component.translatable("jei.comminutioncraft.granulating"),
-                        ModItems.COAL_GRANULATOR.get(), List.of(
-                        new ProcessingCategory.Station("jei.comminutioncraft.time.coal_granulator", CoalGranulatorBlockEntity.PROCESS_TIME.get()),
-                        new ProcessingCategory.Station("jei.comminutioncraft.time.electric_granulator", ElectricGranulatorBlockEntity.PROCESS_TIME.get()),
-                        new ProcessingCategory.Station("jei.comminutioncraft.time.plasma_granulator", PlasmaGranulatorBlockEntity.PROCESS_TIME.get()),
-                        new ProcessingCategory.Station("jei.comminutioncraft.time.antimatter_granulator",
-                                AntimatterGranulatorBlockEntity.PROCESS_TIME.get())),
-                        List.of(), recipe -> recipe.getMinTier() >= 2
-                                ? List.of(Component.translatable("jei.comminutioncraft.electric_granulators_only"))
-                                : List.of()),
+                        ModItems.COAL_GRANULATOR.get(), granulators, List.of())
+                        .withRecipeStations(recipe -> recipe.getMinTier() >= 2 ? electricGranulators : granulators),
                 new ProcessingCategory<>(gui, ASSEMBLING.get(), Component.translatable("jei.comminutioncraft.assembling"),
                         ModItems.CIRCUIT_ASSEMBLER.get(), List.of(
                         new ProcessingCategory.Station("jei.comminutioncraft.time.circuit_assembler", CircuitAssemblerBlockEntity.PROCESS_TIME.get())),
@@ -161,7 +161,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
                         new ProcessingCategory.Station("jei.comminutioncraft.time.ore_purifier", OrePurifierBlockEntity.PROCESS_TIME.get()),
                         new ProcessingCategory.Station("jei.comminutioncraft.time.antimatter_purifier",
                                 AntimatterPurifierBlockEntity.PROCESS_TIME.get())),
-                        List.of(), recipe -> List.of(),
+                        List.of(), recipe -> List.of(), 0,
                         new ProcessingCategory.SecondOutput<>(PurifyingRecipe::getByproduct, PurifyingRecipe::getChance)).withFluids(
                         new ProcessingCategory.FluidCost(ModFluids.OXYGEN.get(), OrePurifierBlockEntity.OXYGEN_PER_OPERATION.get())),
                 new ProcessingCategory<>(gui, FLOTATION.get(), Component.translatable("jei.comminutioncraft.flotation"),
@@ -179,9 +179,9 @@ public class ComminutionJeiPlugin implements IModPlugin {
                                 SingularityProcessorBlockEntity.REACTOR_RANGE.get())),
                         recipe -> recipe.getByproducts().stream().map(b -> (Component) Component.translatable(
                                 "jei.comminutioncraft.singularity.byproduct", b.item().getHoverName(),
-                                ProcessingCategory.percent(b.chance()))).toList(),
+                                ProcessingCategory.percent(recipe.chancePerItem(b)))).toList(), 7,
                         new ProcessingCategory.SecondOutput<SingularityRecipe>(recipe -> recipe.getByproducts().stream()
-                                .map(b -> new ProcessingCategory.Chance(b.item(), b.chance())).toList())),
+                                .map(b -> new ProcessingCategory.Chance(b.item(), recipe.chancePerItem(b))).toList())),
                 new FusionReactorCategory(gui),
                 new ParticleAcceleratorCategory(gui),
                 new EventHorizonCategory(gui));

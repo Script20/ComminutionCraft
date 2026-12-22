@@ -52,7 +52,6 @@ public class ModLanguageProvider extends LanguageProvider {
         add("jei.comminutioncraft.purifying", "Ore Purifying");
         add("jei.comminutioncraft.time.ore_purifier", "Ore Purifier: %s");
         add("jei.comminutioncraft.chance", "%s chance");
-        add("jei.comminutioncraft.rare", "Rare");
         add("jei.comminutioncraft.fe_per_mb", "%s FE per mB · up to %s mB/t");
         add("jei.comminutioncraft.water_generator.line", "Water from the air, no FE");
         add("jei.comminutioncraft.water_generator.note", "1 mB/t per open face x the biome's humidity; x2 with an Air Filter");
@@ -446,7 +445,6 @@ public class ModLanguageProvider extends LanguageProvider {
         add("jei.comminutioncraft.time.coal_granulator", "Coal Granulator: %s");
         add("jei.comminutioncraft.time.electric_granulator", "Electric Granulator: %s");
         add("jei.comminutioncraft.time.plasma_granulator", "Plasma Granulator: %s");
-        add("jei.comminutioncraft.electric_granulators_only", "Electric or Plasma Granulator only");
         add("jei.comminutioncraft.assembling", "Circuit Assembling");
         add("jei.comminutioncraft.time.circuit_assembler", "Circuit Assembler: %s");
         add("jei.comminutioncraft.washing", "Ore Washing");

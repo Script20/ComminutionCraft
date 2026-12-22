@@ -63,8 +63,6 @@ public class ParticleAcceleratorCategory extends MultiblockCategory<ParticleAcce
     @Override
     protected void addIoExtras(IRecipeExtrasBuilder builder) {
         builder.addRecipeArrowWidget().setPosition(ARROW_X, IO_Y + 1);
-        JeiAmounts.label(builder, HYDROGEN_X, IO_Y + 1, ParticleAcceleratorBlockEntity.HYDROGEN_PER_MB.get());
-        JeiAmounts.label(builder, OUTPUT_X, IO_Y + 1, 1);
         int blocks = ParticleAcceleratorBlockEntity.ringBlocks(SIDE);
         String fe = String.format(Locale.ROOT, "%,d", blocks * ParticleAcceleratorBlockEntity.ENERGY_PER_RING_BLOCK.get());
         String rate = String.format(Locale.ROOT, "%.3f", (float) blocks / Math.max(1, ParticleAcceleratorBlockEntity.RING_TICKS_PER_MB.get()))

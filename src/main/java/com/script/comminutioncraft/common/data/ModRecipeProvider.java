@@ -65,6 +65,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
     /** Chance per operation of the Ore Purifier's by-product. */
     private static final float BYPRODUCT_CHANCE = 0.2F;
+    private static final int RAW_PER_BLOCK = 9;
 
     /**
      * Washed -> purified ore, sometimes with 1 purified ore of the by-product metal (owner, 2026-11-18: purified ore, not
@@ -101,6 +102,20 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('B', core)
                 .unlockedBy("has_circuit", has(circuit))
                 .save(output, key(BuiltInRegistries.ITEM.getKey(kit).getPath()));
+    }
+
+    /** A block of raw ore wherever raw ore goes: nine times the result, for nine times the time, FE and fluids. */
+    private static void rawBlock(RecipeOutput out, ProcessedMetal metal) {
+        Ingredient block = Ingredient.of(metal.rawBlockTag());
+        String name = "raw_" + metal.name() + "_block";
+        out.accept(key("granulating/" + name),
+                new GranulatingRecipe(block, new ItemStack(metal.granulated().get(), 2 * RAW_PER_BLOCK), 1, RAW_PER_BLOCK), null);
+        out.accept(key("washing/" + name),
+                new WashingRecipe(block, new ItemStack(metal.washed().get(), 3 * RAW_PER_BLOCK), RAW_PER_BLOCK), null);
+        out.accept(key("flotation/" + name),
+                new FlotationRecipe(block, new ItemStack(metal.concentrate().get(), 4 * RAW_PER_BLOCK), RAW_PER_BLOCK), null);
+        out.accept(key("singularity/" + name),
+                new SingularityRecipe(block, new TagResult(metal.ingotTag(), 5 * RAW_PER_BLOCK), singularityByproducts(), RAW_PER_BLOCK), null);
     }
 
     /** The Singularity Processor's rare by-products (each rolled on its own chance per operation). */
@@ -169,11 +184,12 @@ public class ModRecipeProvider extends RecipeProvider {
                     new SingularityRecipe(Ingredient.of(metal.oreTag()), new TagResult(metal.ingotTag(), 5), singularityByproducts()),
                     null);
             out.accept(key("granulating/washed_" + metal.name()),
-                    new GranulatingRecipe(Ingredient.of(metal.washed().get()), new ItemStack(metal.granulated().get()), 2),
+                    new GranulatingRecipe(Ingredient.of(metal.washed().get()), new ItemStack(metal.granulated().get()), 2, 1),
                     null);
             out.accept(key("granulating/purified_" + metal.name()),
-                    new GranulatingRecipe(Ingredient.of(metal.purified().get()), new ItemStack(metal.granulated().get()), 2),
+                    new GranulatingRecipe(Ingredient.of(metal.purified().get()), new ItemStack(metal.granulated().get()), 2, 1),
                     null);
+            rawBlock(out.withConditions(new NotCondition(new TagEmptyCondition(metal.rawBlockTag()))), metal);
 
             // granulated ore -> ingot (vanilla furnace, Coal/Electric Smelter, blast furnace)
             Ingredient granulated = Ingredient.of(metal.granulated().get());

@@ -101,12 +101,6 @@ public class FluidConversionCategory extends AbstractRecipeCategory<FluidConvers
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, Conversion recipe, IFocusGroup focuses) {
         builder.addRecipeArrowWidget().setPosition(arrowX(recipe), SLOT_Y);
-        for (int i = 0; i < recipe.in().size(); i++) {
-            JeiAmounts.label(builder, inputX(recipe, i), SLOT_Y, recipe.in().get(i).millibuckets());
-        }
-        for (int i = 0; i < recipe.out().size(); i++) {
-            JeiAmounts.label(builder, outputX(recipe, i), SLOT_Y, recipe.out().get(i).millibuckets());
-        }
         if (recipe.makesEnergy()) {
             int x = outputX(recipe, recipe.out().size());
             builder.addDrawableWidget(energyIcon).setPosition(x, SLOT_Y);

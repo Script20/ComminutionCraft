@@ -15,7 +15,11 @@ public class FlotationRecipe extends ItemProcessingRecipe {
     public static final StreamCodec<RegistryFriendlyByteBuf, FlotationRecipe> STREAM_CODEC = streamCodec(CODEC);
 
     public FlotationRecipe(Ingredient ingredient, ItemStack result) {
-        super(ingredient, result);
+        this(ingredient, result, 1);
+    }
+
+    public FlotationRecipe(Ingredient ingredient, ItemStack result, int operations) {
+        super(ingredient, result, operations);
     }
 
     @Override

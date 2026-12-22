@@ -20,6 +20,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -97,14 +98,20 @@ public class SingularityProcessorBlockEntity extends ElectricMachineBlockEntity 
     }
 
     @Override
-    protected void onOperationDone(RecipeHolder<? extends Recipe<SingleRecipeInput>> recipe) {
+    protected void onItemDone(RecipeHolder<? extends Recipe<SingleRecipeInput>> recipe) {
         if (!(recipe.value() instanceof SingularityRecipe singularity) || level == null) {
             return;
         }
         if (level instanceof ServerLevel server) {
             MachineEventTrigger.fireNear(server, worldPosition, MachineEventTrigger.SINGULARITY_PROCESSED, 16);
         }
-        for (SingularityRecipe.Byproduct byproduct : singularity.getByproducts()) {
+        for (int i = 0; i < singularity.getOperations(); i++) {
+            rollByproducts(level, singularity);
+        }
+    }
+
+    private void rollByproducts(Level level, SingularityRecipe recipe) {
+        for (SingularityRecipe.Byproduct byproduct : recipe.getByproducts()) {
             if (level.getRandom().nextFloat() < byproduct.chance()) {
                 ItemStack stack = byproduct.item().copy();
                 if (MachineSlots.canFit(items, SLOT_BYPRODUCT, stack, getMaxStackSize())) {

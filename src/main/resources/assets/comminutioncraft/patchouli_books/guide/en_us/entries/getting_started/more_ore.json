@@ -22,7 +22,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Ore blocks work in the washers, the flotation cell and the processor, not just raw ore.$(br2)Other mods' metals go through the same chain: tin, lead, silver, nickel, zinc, aluminum, osmium and uranium, as soon as a mod adds them. Metals no installed mod provides stay hidden."
+      "text": "Ore blocks work in the washers, the flotation cell and the processor, not just raw ore. A $(bold)block of raw ore$() works in those and in every granulator: it counts as nine raw ores, in time and power too."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Other mods' metals go through the same chain: tin, lead, silver, nickel, zinc, aluminum, osmium and uranium, as soon as a mod adds them. Metals no installed mod provides stay hidden."
     }
   ]
 }

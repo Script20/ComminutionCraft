@@ -28,18 +28,19 @@ public class GranulatingRecipe extends ItemProcessingRecipe {
     public static final MapCodec<GranulatingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(GranulatingRecipe::getIngredient),
             ItemStack.STRICT_CODEC.fieldOf("result").forGetter(GranulatingRecipe::getResult),
-            Codec.INT.optionalFieldOf("min_tier", 1).forGetter(GranulatingRecipe::getMinTier)
+            Codec.INT.optionalFieldOf("min_tier", 1).forGetter(GranulatingRecipe::getMinTier),
+            operationsField()
     ).apply(instance, GranulatingRecipe::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, GranulatingRecipe> STREAM_CODEC = streamCodec(CODEC);
 
     private final int minTier;
 
     public GranulatingRecipe(Ingredient ingredient, ItemStack result) {
-        this(ingredient, result, 1);
+        this(ingredient, result, 1, 1);
     }
 
-    public GranulatingRecipe(Ingredient ingredient, ItemStack result, int minTier) {
-        super(ingredient, result);
+    public GranulatingRecipe(Ingredient ingredient, ItemStack result, int minTier, int operations) {
+        super(ingredient, result, operations);
         this.minTier = minTier;
     }
 

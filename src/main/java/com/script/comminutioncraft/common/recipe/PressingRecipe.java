@@ -15,7 +15,11 @@ public class PressingRecipe extends ItemProcessingRecipe {
     public static final StreamCodec<RegistryFriendlyByteBuf, PressingRecipe> STREAM_CODEC = streamCodec(CODEC);
 
     public PressingRecipe(Ingredient ingredient, ItemStack result) {
-        super(ingredient, result);
+        this(ingredient, result, 1);
+    }
+
+    public PressingRecipe(Ingredient ingredient, ItemStack result, int operations) {
+        super(ingredient, result, operations);
     }
 
     @Override

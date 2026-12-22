@@ -9,7 +9,9 @@ import com.script.comminutioncraft.common.machine.control.MachineControls;
 import com.script.comminutioncraft.common.machine.control.SideMode;
 import com.script.comminutioncraft.common.machine.upgrade.MachineUpgrades;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeHolder;
+import com.script.comminutioncraft.common.recipe.ItemProcessingRecipe;
 import com.script.comminutioncraft.common.registry.ModDataComponents;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -94,8 +96,11 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
     private final int[] outputSlots;
     protected NonNullList<ItemStack> items;
     private final MachineEnergyStorage energy;
-    /** Ticks of work done on each lane's current item. */
+    /** Ticks of work done on each lane's current operation. */
     private final int[] progress;
+    /** Operations finished on each lane's current item, and how many it needs (9 for a block of raw ore, else 1). */
+    private final int[] operationsDone;
+    private final int[] operations;
     private int litCooldown;
     private final @Nullable Item[] lastInputItem;
     private final MachineExperience experience = new MachineExperience();
@@ -107,7 +112,7 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
         @Override
         public int get(int index) {
             // after the machine's own values: the progress of lanes 1, 2, ... (lane 0 is DATA_PROGRESS)
-            return index >= getDataCount() ? progress[index - getDataCount() + 1] : getData(index);
+            return index >= getDataCount() ? getLaneProgress(index - getDataCount() + 1) : getData(index);
         }
 
         @Override
@@ -144,6 +149,9 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
             outputSlots[i] = lanes + i;
         }
         progress = new int[lanes];
+        operationsDone = new int[lanes];
+        operations = new int[lanes];
+        Arrays.fill(operations, 1);
         lastInputItem = new Item[lanes];
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         energy = new MachineEnergyStorage(energyCapacity * lanes, maxEnergyInput * lanes, 0, this::setChanged);
@@ -212,7 +220,7 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
     /** One synced GUI value (see the DATA_ constants); subclasses add theirs after {@link #DATA_COUNT}. */
     protected int getData(int index) {
         return switch (index) {
-            case DATA_PROGRESS -> progress[0];
+            case DATA_PROGRESS -> getLaneProgress(0);
             case DATA_PROGRESS_TOTAL -> effectiveProcessTime();
             case DATA_ENERGY_LOW -> EnergySync.low(energy.getEnergy());
             case DATA_ENERGY_HIGH -> EnergySync.high(energy.getEnergy());
@@ -257,6 +265,9 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
         onOperationDone();
     }
 
+    /** Called once an item is used up and its result is out, after its last operation. */
+    protected void onItemDone(RecipeHolder<? extends Recipe<SingleRecipeInput>> recipe) {}
+
     /** The recipe this machine would run on this input, or empty if it can't process it. */
     protected abstract Optional<? extends RecipeHolder<? extends Recipe<SingleRecipeInput>>> findRecipe(ServerLevel level, ItemStack input);
 
@@ -300,7 +311,7 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
 
     /** Ticks of work done on the current item (for tooltips like Jade; a factory's first lane). */
     public int getProgress() {
-        return progress[0];
+        return getLaneProgress(0);
     }
 
     /** Ticks one item takes (for tooltips like Jade). */
@@ -400,33 +411,47 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
         Item inputItem = input.isEmpty() ? null : input.getItem();
         if (inputItem != lastInputItem[lane]) {
             lastInputItem[lane] = inputItem;
-            progress[lane] = 0;
+            resetLane(lane);
         }
 
         RecipeHolder<? extends Recipe<SingleRecipeInput>> recipe = input.isEmpty() ? null : findRecipe(level, input).orElse(null);
         ItemStack result = recipe != null ? recipe.value().assemble(new SingleRecipeInput(input), level.registryAccess()) : ItemStack.EMPTY;
         boolean canProcess = !result.isEmpty() && MachineSlots.canFit(items, outputSlot(lane), result, getMaxStackSize());
 
+        operations[lane] = recipe != null ? ItemProcessingRecipe.operationsOf(recipe.value()) : 1;
+
         if (!canProcess) {
-            progress[lane] = 0;
+            resetLane(lane);
         } else if (hasOperationResources(recipe) && energy.consume(effectiveEnergyPerTick())) {
             litCooldown = LIT_COOLDOWN;
             progress[lane]++;
             if (progress[lane] >= effectiveProcessTime()) {
                 progress[lane] = 0;
-                MachineSlots.addTo(items, outputSlot(lane), result);
-                input.shrink(1);
-                experience.recordRecipe(recipe);
                 onOperationDone(recipe);
+                if (++operationsDone[lane] >= operations[lane]) {
+                    operationsDone[lane] = 0;
+                    MachineSlots.addTo(items, outputSlot(lane), result);
+                    input.shrink(1);
+                    experience.recordRecipe(recipe);
+                    onItemDone(recipe);
+                }
                 return true;
             }
         }
         return false;
     }
 
-    /** Ticks of work done on one lane's item (factory GUIs). */
+    private void resetLane(int lane) {
+        progress[lane] = 0;
+        operationsDone[lane] = 0;
+    }
+
+    /**
+     * How far one lane's item is, out of {@link #getTotalProcessTime()} (GUIs and tooltips): an item that takes several
+     * operations fills the arrow once, slower.
+     */
     public int getLaneProgress(int lane) {
-        return progress[lane];
+        return (operationsDone[lane] * effectiveProcessTime() + progress[lane]) / operations[lane];
     }
 
     // ---- Factory Upgrade Kit: this machine becomes its factory ----
@@ -446,6 +471,7 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
             factory.items.set(factory.extraSlot(), removeItemNoUpdate(extraSlot()));
         }
         factory.progress[0] = progress[0];
+        factory.operationsDone[0] = operationsDone[0];
         factory.setChanged();
     }
 
@@ -501,8 +527,10 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
         energy.set(tag.getInt("energy"));
         int[] saved = tag.contains("lane_progress", Tag.TAG_INT_ARRAY)
                 ? tag.getIntArray("lane_progress") : new int[] {tag.getInt("progress")};
+        int[] savedOperations = tag.getIntArray("lane_operations");
         for (int lane = 0; lane < lanes; lane++) {
             progress[lane] = lane < saved.length ? saved[lane] : 0;
+            operationsDone[lane] = lane < savedOperations.length ? savedOperations[lane] : 0;
             ItemStack laneInput = items.get(inputSlot(lane));
             lastInputItem[lane] = laneInput.isEmpty() ? null : laneInput.getItem();
         }
@@ -518,6 +546,7 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
         upgrades.save(tag, registries);
         tag.putInt("progress", progress[0]);
         tag.putIntArray("lane_progress", progress);
+        tag.putIntArray("lane_operations", operationsDone);
         experience.save(tag);
         controls.save(tag);
     }
