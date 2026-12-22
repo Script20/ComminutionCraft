@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.17.0 - Minecraft 1.21.1 (2026-12-22)
+
+### Added
+- **Energy tab:** every machine that takes upgrades has a red bolt tab on the left of its GUI, showing the power it is
+  using right now and the energy it has stored.
+- **Blocks of raw ore in machines:** granulators, washers, the Froth Flotation Cell and the Singularity Processor take
+  blocks of raw ore: nine times the result for nine times the time, power and fluids. This works for other mods' raw ore
+  blocks too.
+- **Antimatter Electrolyser:** makes hydrogen four times as fast as the Electrolyser (40 mB/t) and its tanks are four
+  times as big (32,000 mB). Crafted from an Electrolyser, whose upgrade cards you get back.
+- **Creative Energy Battery side config:** right-click it to choose which faces give power.
+
+### Changed
+- **Atmospheric Water Generator runs on water sources:** it now needs a water source block on its left and right, which
+  it never uses up. With both it makes 256 mB/t in plains, more in humid biomes and less in dry ones, half with only one,
+  and double with an Air Filter. **Generators you already placed stop until they have water beside them.**
+- **Fusion Reactor Ports are Input or Output as a whole:** switch one with the Wrench; an Output port is orange. Input
+  takes fuel pellets and plasma, Output gives power and tritium. **A port that did both becomes Output, so your reactor
+  may need another Input port.**
+- **The Circuit Assembler is now called the Assembler.**
+- **New buttons:** the Item Pipe, Fluid Pipe and Ore Miner GUIs have new icons, and the miner's Fill and Drops buttons
+  show the real blocks.
+- **JEI:** each machine's time is written under its recipe instead of being cut off, fluid amounts and chances are shown
+  when you hover, and generators have a new power icon.
+- **Multiblock controllers match their casing:** the top lines up with the blocks around it whichever way it faces, and
+  the controller lights up with the rest while running.
+- **Cleaner looks:** simpler cable and conduit textures, and the creative blocks share one centred symbol.
+- **Everyone needs the same version:** a player on a different version of the mod is now refused when joining, instead of
+  crashing later.
+
+### Fixed
+- **Cables no longer lose power:** some of the power sent through a cable could vanish when the blocks on it couldn't take
+  their full share. What is left over now goes to the machines that still need it.
+- **Cables and pipes stay connected to multiblock ports:** they could let go of a Fusion Reactor or Event Horizon port
+  when the world loaded, and of any multiblock's port after it was broken and repaired.
+- **Item Pipes are see-through again:** their glass was drawn solid.
+
 ## 0.16.0 - Minecraft 1.21.1 (2026-12-17)
 
 ### Changed
