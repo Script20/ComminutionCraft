@@ -25,16 +25,6 @@ public enum SideMode {
         this.color = color;
     }
 
-    /** Input -> Output -> (By-product, if the machine has one) -> None -> Input. */
-    public SideMode next(boolean byproduct) {
-        return switch (this) {
-            case INPUT -> OUTPUT;
-            case OUTPUT -> byproduct ? BYPRODUCT : NONE;
-            case BYPRODUCT -> NONE;
-            case NONE -> INPUT;
-        };
-    }
-
     public static SideMode byOrdinal(int ordinal) {
         return ordinal >= 0 && ordinal < values().length ? values()[ordinal] : NONE;
     }

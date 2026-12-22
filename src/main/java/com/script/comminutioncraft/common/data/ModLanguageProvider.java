@@ -369,7 +369,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("tooltip.comminutioncraft.creative_tank", "Endless fluid of the kind picked in its GUI");
         add("tooltip.comminutioncraft.creative_chest", "Endless items of the kind picked in its GUI, pushed into every block next to it");
         add("tooltip.comminutioncraft.creative_chest_item", "Item: %s");
-        add("tooltip.comminutioncraft.creative_battery", "Endless FE out of every face");
+        add("tooltip.comminutioncraft.creative_battery", "Endless FE out of its Output faces");
         add("message.comminutioncraft.wrench.cable_cut", "Cable connection cut");
         add("message.comminutioncraft.wrench.cable_restored", "Cable connection restored");
 

@@ -140,7 +140,8 @@ public abstract class FluidMachineBlockEntity extends BlockEntity implements Tic
         if (byproduct) {
             sides.put(RelativeSide.BACK, SideMode.BYPRODUCT);
         }
-        controls = new MachineControls(sides, this::onControlsChanged, byproduct);
+        controls = new MachineControls(sides, this::onControlsChanged,
+                byproduct ? MachineControls.WITH_BYPRODUCT : MachineControls.STANDARD);
     }
 
     public static int dataCount(int tankCount) {

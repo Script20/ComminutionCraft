@@ -123,8 +123,10 @@ public class ModBlockStateProvider extends BlockStateProvider {
         itemPipe(ModBlocks.FUSION_ITEM_PIPE.get());
         furnace(ModBlocks.CREATIVE_ENERGY_BATTERY.get());
         furnace(ModBlocks.CREATIVE_CHEST.get());
-        tank(ModBlocks.CREATIVE_FLUID_TANK.get());
-        simpleBlockItem(ModBlocks.CREATIVE_FLUID_TANK.get(), models().getExistingFile(modLoc("block/creative_fluid_tank")));
+        // turns the way it was placed, so the symbol on top reads like the other creative blocks'
+        ModelFile creativeTank = tankModel(ModBlocks.CREATIVE_FLUID_TANK.get());
+        horizontalBlock(ModBlocks.CREATIVE_FLUID_TANK.get(), creativeTank);
+        simpleBlockItem(ModBlocks.CREATIVE_FLUID_TANK.get(), creativeTank);
         // a chest: the block entity renderer draws it; the model only gives the breaking particles
         ModelFile chest = models().getBuilder("soaryn_chest").texture("particle", mcLoc("block/oak_planks"));
         getVariantBuilder(ModBlocks.SOARYN_CHEST.get()).forAllStates(state -> ConfiguredModel.builder().modelFile(chest).build());
@@ -378,8 +380,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
      * state; the contents and inner walls are FluidTankRenderer. Its item model is ModItemModelProvider's (a BEWLR).
      */
     private void tank(Block tank) {
-        String name = name(tank);
-        simpleBlock(tank, models().cubeColumn(name, texture(tank, "_side"), texture(tank, "_top")).renderType("cutout"));
+        simpleBlock(tank, tankModel(tank));
+    }
+
+    private ModelFile tankModel(Block tank) {
+        return models().cubeColumn(name(tank), texture(tank, "_side"), texture(tank, "_top")).renderType("cutout");
     }
 
     private static String name(Block block) {

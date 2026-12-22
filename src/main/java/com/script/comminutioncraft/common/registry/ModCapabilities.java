@@ -179,10 +179,10 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.ORE_MINER.get(), (miner, side) -> miner.getEnergyHandler());
     }
 
-    /** Creative blocks: endless FE / fluid / items out of every face. */
+    /** Creative blocks: endless FE (Output faces) / fluid / items (every face). */
     private static void creative(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.CREATIVE_ENERGY_BATTERY.get(),
-                (battery, side) -> CreativeEnergyBatteryBlockEntity.ENDLESS);
+                CreativeEnergyBatteryBlockEntity::getEnergyHandler);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.CREATIVE_FLUID_TANK.get(), CreativeFluidTankBlockEntity::getFluidHandler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.CREATIVE_CHEST.get(), CreativeChestBlockEntity::getItemHandler);
     }
