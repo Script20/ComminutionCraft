@@ -43,8 +43,8 @@ public class ItemPipeScreen extends AbstractContainerScreen<ItemPipeMenu> {
         super(menu, inventory, title, 176, ItemPipeMenu.INVENTORY_Y + 82);
     }
 
-    private static Identifier icon(String name) {
-        return ComminutionCraft.id("item_pipe/" + name);
+    private static IconButton.Icon icon(String name) {
+        return IconButton.Icon.sprite("item_pipe/" + name);
     }
 
     private static Component sideName(Direction side) {

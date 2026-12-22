@@ -1,5 +1,6 @@
 package com.script.comminutioncraft.client.gui;
 
+import com.script.comminutioncraft.ComminutionCraft;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -10,10 +11,12 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 
 /**
- * A 20x20 Dark Chassis button (design/previews/gui_icons.png) with a 16x16 icon sprite; the icon and the hover text follow the setting it shows (the
- * click cycles it). Greyed out (and unclickable) while {@code active} says no.
+ * A 20x20 Dark Chassis button (design/previews/gui_icons.png) with a 16x16 {@link Icon}; the icon and the hover text
+ * follow the setting it shows (the click cycles it). Greyed out (and unclickable) while {@code enabled} says no.
  */
 public class IconButton extends AbstractButton {
     public static final int SIZE = 20;
@@ -27,13 +30,13 @@ public class IconButton extends AbstractButton {
     private static final int HIGHLIGHT = 0xFF707683;
     private static final int SHADOW = 0xFF1C1E23;
 
-    private final Supplier<Identifier> icon;
+    private final Supplier<Icon> icon;
     private final Supplier<Component> tooltip;
     private final BooleanSupplier enabled;
     private final Runnable onPress;
     private Component shownTooltip;
 
-    public IconButton(int x, int y, Supplier<Identifier> icon, Supplier<Component> tooltip, BooleanSupplier enabled, Runnable onPress) {
+    public IconButton(int x, int y, Supplier<Icon> icon, Supplier<Component> tooltip, BooleanSupplier enabled, Runnable onPress) {
         super(x, y, SIZE, SIZE, tooltip.get());
         this.icon = icon;
         this.tooltip = tooltip;
@@ -67,11 +70,27 @@ public class IconButton extends AbstractButton {
             graphics.fill(x + 1, y + 1, x1 - 1, y + 2, HIGHLIGHT);
             graphics.fill(x + 1, y1 - 2, x1 - 1, y1 - 1, SHADOW);
         }
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon.get(), x + 2, y + 2, 16, 16, active ? 1.0F : 0.4F);
+        icon.get().draw(graphics, x + 2, y + 2, active);
     }
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput output) {
         defaultButtonNarrationText(output);
+    }
+
+    /** What a button shows: a GUI sprite, or an item the way the inventory draws it (blocks in 3D). */
+    @FunctionalInterface
+    public interface Icon {
+        void draw(GuiGraphicsExtractor graphics, int x, int y, boolean active);
+
+        static Icon sprite(String name) {
+            Identifier id = ComminutionCraft.id(name);
+            return (graphics, x, y, active) -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, id, x, y, 16, 16, active ? 1.0F : 0.4F);
+        }
+
+        /** An item doesn't fade, so it's only for buttons that are always enabled. */
+        static Icon item(ItemLike item) {
+            return (graphics, x, y, active) -> graphics.item(new ItemStack(item), x, y);
+        }
     }
 }

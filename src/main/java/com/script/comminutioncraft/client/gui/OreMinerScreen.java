@@ -8,10 +8,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Ore Miner GUI (owner-approved mock-up design/previews/ore_miner_gui.png): "Mining Chunk: 3/9" and a detail line, the
@@ -32,10 +32,6 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
                 Tier.values()[menu.tier().ordinal() + 1], 214);
     }
 
-    private static Identifier icon(String name) {
-        return ComminutionCraft.id(name);
-    }
-
     private static Component withDesc(String key) {
         return Component.translatable(key).copy().append(CommonComponents.NEW_LINE)
                 .append(Component.translatable(key + ".desc").withStyle(ChatFormatting.GRAY));
@@ -45,23 +41,23 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
     protected void init() {
         super.init();
         addRenderableWidget(new IconButton(leftPos + 148, topPos + 40,
-                () -> icon(menu.running() ? "ore_miner/stop" : "ore_miner/start"),
+                () -> IconButton.Icon.sprite(menu.running() ? "ore_miner/stop" : "ore_miner/start"),
                 () -> withDesc("gui.comminutioncraft.ore_miner." + (menu.running() ? "stop" : "start")),
                 () -> true,
                 () -> clickButton(OreMinerBlockEntity.BUTTON_RUN)));
         addRenderableWidget(new IconButton(leftPos + 28, topPos + 40,
-                () -> icon(menu.fillStone() ? "ore_miner/fill_stone" : "ore_miner/fill_air"),
+                () -> menu.fillStone() ? IconButton.Icon.item(Items.STONE) : IconButton.Icon.sprite("ore_miner/fill_air"),
                 () -> withDesc("gui.comminutioncraft.ore_miner.fill." + (menu.fillStone() ? "stone" : "air")),
                 () -> true,
                 () -> clickButton(OreMinerBlockEntity.BUTTON_FILL)));
         if (menu.tier().hasOptions()) {
             addRenderableWidget(new IconButton(leftPos + 50, topPos + 40,
-                    () -> icon(menu.oreBlocks() ? "ore_miner/drops_block" : "ore_miner/drops_raw"),
+                    () -> IconButton.Icon.item(menu.oreBlocks() ? Items.IRON_ORE : Items.RAW_IRON),
                     () -> withDesc("gui.comminutioncraft.ore_miner.drops." + (menu.oreBlocks() ? "block" : "raw")),
                     () -> true,
                     () -> clickButton(OreMinerBlockEntity.BUTTON_DROPS)));
             addRenderableWidget(new IconButton(leftPos + 92, topPos + 40,
-                    () -> icon(menu.blacklist() ? "item_pipe/blacklist" : "item_pipe/whitelist"),
+                    () -> IconButton.Icon.sprite(menu.blacklist() ? "item_pipe/blacklist" : "item_pipe/whitelist"),
                     () -> circuitHint(withDesc("gui.comminutioncraft.ore_miner." + (menu.blacklist() ? "blacklist" : "whitelist"))),
                     menu::hasCircuit,
                     () -> clickButton(OreMinerBlockEntity.BUTTON_LIST)));

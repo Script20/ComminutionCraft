@@ -58,8 +58,8 @@ public class FluidPipeScreen extends AbstractContainerScreen<FluidPipeMenu> {
         return block == ModBlocks.MAGNETIC_CONDUIT.get() ? ICY : BLUE;
     }
 
-    private static Identifier icon(String name) {
-        return ComminutionCraft.id("item_pipe/" + name);
+    private static IconButton.Icon icon(String name) {
+        return IconButton.Icon.sprite("item_pipe/" + name);
     }
 
     private static Component sideName(Direction side) {
