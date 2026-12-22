@@ -70,8 +70,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.REACTOR_CASING.get(), "Reactor Casing");
         add(ModBlocks.REACTOR_GLASS.get(), "Reactor Glass");
         add(ModBlocks.REACTOR_PORT.get(), "Reactor Port");
-        add("message.comminutioncraft.wrench.reactor_port_input", "Reactor Port: Input (takes pellets and plasma)");
-        add("message.comminutioncraft.wrench.reactor_port_output", "Reactor Port: Output (gives FE and tritium)");
+        add("message.comminutioncraft.wrench.reactor_port_input", "Reactor Port: Input");
+        add("message.comminutioncraft.wrench.reactor_port_output", "Reactor Port: Output");
         add("tooltip.comminutioncraft.reactor_port", "Input: takes pellets and plasma · Output: gives FE and tritium");
         add(ModBlocks.REACTOR_CONTROLLER.get(), "Fusion Reactor Controller");
         add(ModBlocks.FUSION_CABLE.get(), "Fusion Cable");
