@@ -60,6 +60,8 @@ public final class MachineConfig {
     public static final ConfigInt ANTIMATTER_WASHER_PROCESS_TIME;
     public static final ConfigInt ANTIMATTER_WASHER_ENERGY_PER_TICK;
     public static final ConfigInt ANTIMATTER_WASHER_WATER_PER_OPERATION;
+    public static final ConfigInt ANTIMATTER_ELECTROLYSER_HYDROGEN_PER_TICK;
+    public static final ConfigInt ANTIMATTER_ELECTROLYSER_TANK_CAPACITY;
     public static final ConfigInt ANTIMATTER_PURIFIER_PROCESS_TIME;
     public static final ConfigInt ANTIMATTER_PURIFIER_ENERGY_PER_TICK;
     public static final ConfigInt ANTIMATTER_PURIFIER_OXYGEN_PER_OPERATION;
@@ -130,7 +132,7 @@ public final class MachineConfig {
     public static final ConfigInt[] ORE_MINER_MAX_ENERGY_INPUT = new ConfigInt[5];
     public static final ConfigInt FLUID_MACHINES_TANK_CAPACITY;
     public static final ConfigInt FLUID_MACHINES_MAX_FLUID_OUTPUT;
-    public static final ConfigDouble ATMOSPHERIC_WATER_GENERATOR_WATER_PER_OPEN_FACE;
+    public static final ConfigInt ATMOSPHERIC_WATER_GENERATOR_WATER_PER_SOURCE;
     public static final ConfigDouble ATMOSPHERIC_WATER_GENERATOR_FILTER_MULTIPLIER;
     public static final ConfigInt ATMOSPHERIC_WATER_GENERATOR_WATER_PER_FILTER_WEAR;
     public static final ConfigInt ATMOSPHERIC_WATER_GENERATOR_WATER_CAPACITY;
@@ -299,11 +301,11 @@ public final class MachineConfig {
         FLUID_MACHINES_MAX_FLUID_OUTPUT = integer(builder, "fluid_machines", "maxFluidOutput", "Max fluid output", "Max mB per tick pushed out of each output face", 500);
         builder.pop();
         section(builder, "atmospheric_water_generator", "Atmospheric Water Generator");
-        ATMOSPHERIC_WATER_GENERATOR_WATER_PER_OPEN_FACE = decimal(builder, "atmospheric_water_generator", "waterPerOpenFace", "Water per open face", "mB per tick per open face at 100% humidity", 1.0);
+        ATMOSPHERIC_WATER_GENERATOR_WATER_PER_SOURCE = integer(builder, "atmospheric_water_generator", "waterPerSource", "Water per source", "mB per tick for each water source block beside it (left and right), in plains; humidity scales it", 128);
         ATMOSPHERIC_WATER_GENERATOR_FILTER_MULTIPLIER = decimal(builder, "atmospheric_water_generator", "filterMultiplier", "Filter multiplier", "Output multiplier with an Air Filter in", 2.0);
-        ATMOSPHERIC_WATER_GENERATOR_WATER_PER_FILTER_WEAR = integer(builder, "atmospheric_water_generator", "waterPerFilterWear", "Water per filter wear", "mB of water per point of Air Filter wear (filter has 10,000)", 100);
+        ATMOSPHERIC_WATER_GENERATOR_WATER_PER_FILTER_WEAR = integer(builder, "atmospheric_water_generator", "waterPerFilterPoint", "Water per filter point", "mB of water per point of Air Filter wear (filter has 10,000)", 8_000);
         ATMOSPHERIC_WATER_GENERATOR_WATER_CAPACITY = integer(builder, "atmospheric_water_generator", "waterCapacity", "Water capacity", "Water tank, mB", 8_000);
-        ATMOSPHERIC_WATER_GENERATOR_MAX_WATER_OUTPUT = integer(builder, "atmospheric_water_generator", "maxWaterOutput", "Max water output", "Max mB per tick pushed out of Output faces", 500);
+        ATMOSPHERIC_WATER_GENERATOR_MAX_WATER_OUTPUT = integer(builder, "atmospheric_water_generator", "outputRate", "Output rate", "Max mB per tick pushed out of Output faces", 2_000);
         ATMOSPHERIC_WATER_GENERATOR_HUMIDITY_BASE = decimal(builder, "atmospheric_water_generator", "humidityBase", "Humidity base", "Humidity = base + downfall factor x biome downfall", 0.05);
         ATMOSPHERIC_WATER_GENERATOR_HUMIDITY_PER_DOWNFALL = decimal(builder, "atmospheric_water_generator", "humidityPerDownfall", "Humidity per downfall", "Humidity = base + downfall factor x biome downfall", 1.5);
         ATMOSPHERIC_WATER_GENERATOR_HUMIDITY_WATER_BIOME_MULTIPLIER = decimal(builder, "atmospheric_water_generator", "humidityWaterBiomeMultiplier", "Humidity water biome multiplier", "Humidity multiplier in rivers, oceans and beaches", 1.5);
@@ -373,7 +375,7 @@ public final class MachineConfig {
         EVENT_HORIZON_MAX_ENERGY_OUTPUT = integer(builder, "event_horizon_reactor", "maxEnergyOutput", "Max energy output", "Max FE per tick pushed out of each Output port", 512_000);
         EVENT_HORIZON_ANTIMATTER_CAPACITY = integer(builder, "event_horizon_reactor", "antimatterCapacity", "Antimatter capacity", "Antimatter tank, mB", 2_000);
         builder.pop();
-        section(builder, "antimatter_machines", "Antimatter Granulator, Smelter, Washer, Purifier and the Froth Flotation Cell");
+        section(builder, "antimatter_machines", "Antimatter Granulator, Smelter, Washer, Purifier, Electrolyser and the Froth Flotation Cell");
         ANTIMATTER_MACHINES_ENERGY_CAPACITY = integer(builder, "antimatter_machines", "energyCapacity", "Energy capacity", "FE buffer", 200_000);
         ANTIMATTER_MACHINES_MAX_ENERGY_INPUT = integer(builder, "antimatter_machines", "maxEnergyInput", "Max energy input", "Max FE per insert", 5_000);
         builder.pop();
@@ -389,6 +391,10 @@ public final class MachineConfig {
         ANTIMATTER_WASHER_PROCESS_TIME = integer(builder, "antimatter_washer", "processTime", "Process time", "Ticks per operation", 30);
         ANTIMATTER_WASHER_ENERGY_PER_TICK = integer(builder, "antimatter_washer", "energyPerTick", "Energy per tick", "FE used per tick while working", 250);
         ANTIMATTER_WASHER_WATER_PER_OPERATION = integer(builder, "antimatter_washer", "waterPerOperation", "Water per operation", "mB of water per operation", 125);
+        builder.pop();
+        section(builder, "antimatter_electrolyser", "Antimatter Electrolyser");
+        ANTIMATTER_ELECTROLYSER_HYDROGEN_PER_TICK = integer(builder, "antimatter_electrolyser", "hydrogenPerTick", "Hydrogen per tick", "Max mB of hydrogen made per tick (water and FE per mB: see Electrolyser)", 40);
+        ANTIMATTER_ELECTROLYSER_TANK_CAPACITY = integer(builder, "antimatter_electrolyser", "tankCapacity", "Tank capacity", "Each tank, mB", 32_000);
         builder.pop();
         section(builder, "antimatter_purifier", "Antimatter Purifier");
         ANTIMATTER_PURIFIER_PROCESS_TIME = integer(builder, "antimatter_purifier", "processTime", "Process time", "Ticks per operation", 30);

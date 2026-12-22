@@ -58,6 +58,7 @@ public final class ModCreativeTabs {
                         // Machines
                         output.accept(ModItems.ATMOSPHERIC_WATER_GENERATOR.get());
                         output.accept(ModItems.ELECTROLYSER.get());
+                        output.accept(ModItems.ANTIMATTER_ELECTROLYSER.get());
                         // Power
                         output.accept(ModItems.ELECTRIC_GENERATOR.get());
                         output.accept(ModItems.PLASMA_GENERATOR.get());

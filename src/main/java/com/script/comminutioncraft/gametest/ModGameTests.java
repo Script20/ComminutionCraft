@@ -41,6 +41,7 @@ import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.EventHorizonReactorBlockEntity;
 import com.script.comminutioncraft.common.machine.Factories;
 import com.script.comminutioncraft.common.machine.FluidMachineBlockEntity;
+import com.script.comminutioncraft.common.machine.FluidMachineMenu;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FuelMachineBlockEntity;
@@ -200,8 +201,9 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("wrench_acts_before_machine_gui", () -> ModGameTests::wrenchActsBeforeMachineGui);
         TEST_FUNCTIONS.register("soaryn_chest_takes_inventory", () -> ModGameTests::soarynChestTakesInventory);
         TEST_FUNCTIONS.register("config_changes_apply", () -> ModGameTests::configChangesApply);
-        TEST_FUNCTIONS.register("water_generator_breathes", () -> ModGameTests::waterGeneratorBreathes);
-        TEST_FUNCTIONS.register("walled_in_generator_makes_nothing", () -> ModGameTests::walledInGeneratorMakesNothing);
+        TEST_FUNCTIONS.register("water_generator_uses_sources", () -> ModGameTests::waterGeneratorUsesSources);
+        TEST_FUNCTIONS.register("water_generator_needs_sources", () -> ModGameTests::waterGeneratorNeedsSources);
+        TEST_FUNCTIONS.register("antimatter_electrolyser_is_four_times", () -> ModGameTests::antimatterElectrolyserIsFourTimes);
         TEST_FUNCTIONS.register("filter_doubles_water", () -> ModGameTests::filterDoublesWater);
         TEST_FUNCTIONS.register("pipe_carries_water_to_tank", () -> ModGameTests::pipeCarriesWaterToTank);
         TEST_FUNCTIONS.register("humidity_follows_biome", () -> ModGameTests::humidityFollowsBiome);
@@ -707,53 +709,100 @@ public final class ModGameTests {
     }
 
     /**
-     * On the floor with nothing else around, 5 faces breathe: with a filter that's 5 x humidity x 2 mB/t of water
-     * (whatever the test world's biome is), and the filter wears 1 per 100 mB made.
+     * Water on its left and right makes 256 mB/t in plains, scaled by the biome's humidity and doubled by a filter
+     * (owner, 2026-12-22). The filter wears with the water made and the source blocks stay.
      */
-    private static void waterGeneratorBreathes(GameTestHelper helper) {
+    private static void waterGeneratorUsesSources(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 2);
         AtmosphericWaterGeneratorBlockEntity generator = placeWaterGenerator(helper, pos, true);
+        placeContainedWater(helper, pos.east());
+        placeContainedWater(helper, pos.west());
         float humidity = AtmosphericWaterGeneratorBlockEntity.humidity(helper.getLevel(), helper.absolutePos(pos));
-        helper.assertTrue(humidity > 0, "The test world should have some humidity");
+        float perTick = AtmosphericWaterGeneratorBlockEntity.waterPerTick(2, humidity, true);
+        helper.assertTrue(perTick > 0, "The test world should have some humidity");
+        generator.getTank().drain(generator.getTank().getAmount());
 
-        helper.runAfterDelay(40, () -> {
-            helper.assertTrue(generator.getIntake() == 5, "On the floor in open air the intake should be 5/6, but is " + generator.getIntake());
-            int made = generator.getTank().getAmount();
-            float expected = 5 * humidity * 2 * 40;
-            helper.assertTrue(Math.abs(made - expected) <= 5 * humidity * 2 * 3 + 1,
-                    "Expected about " + expected + " mB of water after 40 ticks, got " + made);
+        helper.runAfterDelay(6, () -> {
+            int first = generator.getTank().getAmount();
+            generator.getTank().drain(first);
+            helper.runAfterDelay(6, () -> {
+                int made = first + generator.getTank().getAmount();
+                helper.assertTrue(generator.getSources() == 2, "It should see 2 water sources, but sees " + generator.getSources());
+                helper.assertTrue(Math.abs(made - perTick * 12) <= perTick * 2,
+                        "Expected about " + perTick * 12 + " mB of water after 12 ticks, got " + made);
+                helper.assertTrue(helper.getLevel().getFluidState(helper.absolutePos(pos.east())).isSource(), "The source block was used up");
+                generator.getTank().drain(generator.getTank().getAmount());
+            });
+        });
+        // Long enough for the filter to wear at least once
+        int wearTicks = (int) (AtmosphericWaterGeneratorBlockEntity.MB_PER_FILTER_WEAR.get() / perTick) + 3;
+        helper.onEachTick(() -> generator.getTank().drain(helper.getTick() > 13 ? generator.getTank().getAmount() : 0));
+        helper.runAfterDelay(13 + wearTicks, () -> {
             int wear = generator.getItem(AtmosphericWaterGeneratorBlockEntity.SLOT_FILTER).getDamageValue();
-            helper.assertTrue(wear == made / AtmosphericWaterGeneratorBlockEntity.MB_PER_FILTER_WEAR.get(),
-                    "The filter should wear 1 per 100 mB (" + made + " mB), but wore " + wear);
+            helper.assertTrue(wear >= 1 && wear <= 3, "The filter should have worn 1 to 3, but wore " + wear);
             helper.succeed();
         });
     }
 
-    /** Stone on every side: no intake, no water, even with a filter. */
-    private static void walledInGeneratorMakesNothing(GameTestHelper helper) {
+    /** No water beside it: nothing, even with water in front. One side only: half. */
+    private static void waterGeneratorNeedsSources(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 2);
         AtmosphericWaterGeneratorBlockEntity generator = placeWaterGenerator(helper, pos, true);
-        for (Direction direction : Direction.values()) {
-            if (direction != Direction.DOWN) {
-                helper.setBlock(pos.relative(direction), Blocks.STONE);
-            }
-        }
-        helper.runAfterDelay(30, () -> {
-            helper.assertTrue(generator.getIntake() == 0, "A walled-in generator should have no intake, but has " + generator.getIntake());
-            helper.assertTrue(generator.getTank().getAmount() == 0, "A walled-in generator made " + generator.getTank().getAmount() + " mB");
-            helper.succeed();
+        placeContainedWater(helper, pos.north());
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(generator.getSources() == 0, "Water in front shouldn't count, but it sees " + generator.getSources());
+            helper.assertTrue(generator.getTank().getAmount() == 0, "Without water beside it, it made " + generator.getTank().getAmount() + " mB");
+            placeContainedWater(helper, pos.east());
+            helper.runAfterDelay(5, () -> {
+                float humidity = generator.getHumidity();
+                helper.assertTrue(generator.getSources() == 1, "It should see 1 water source, but sees " + generator.getSources());
+                float half = AtmosphericWaterGeneratorBlockEntity.waterPerTick(2, humidity, true) / 2;
+                helper.assertTrue(Math.abs(generator.getRate() - half) < 0.01F, "One source should make half (" + half + "), makes " + generator.getRate());
+                helper.succeed();
+            });
         });
     }
 
-    /** Two water generators in the same open air: the one with a filter makes twice as much. */
+    /** Two water generators with a water source each: the one with a filter makes twice as much. */
     private static void filterDoublesWater(GameTestHelper helper) {
         AtmosphericWaterGeneratorBlockEntity filtered = placeWaterGenerator(helper, new BlockPos(1, 1, 1), true);
         AtmosphericWaterGeneratorBlockEntity bare = placeWaterGenerator(helper, new BlockPos(3, 1, 3), false);
-        helper.runAfterDelay(60, () -> {
+        placeContainedWater(helper, new BlockPos(2, 1, 1));
+        placeContainedWater(helper, new BlockPos(2, 1, 3));
+        helper.runAfterDelay(10, () -> {
             int full = filtered.getTank().getAmount();
             int half = bare.getTank().getAmount();
             helper.assertTrue(full > 0 && Math.abs(half * 2 - full) <= 4,
                     "With a filter it should make twice as much: " + full + " mB vs " + half + " mB without");
+            helper.succeed();
+        });
+    }
+
+    /** The Antimatter Electrolyser makes four times the hydrogen and oxygen of an Electrolyser, in tanks four times the size. */
+    private static void antimatterElectrolyserIsFourTimes(GameTestHelper helper) {
+        BlockPos normalPos = new BlockPos(1, 1, 2);
+        BlockPos antimatterPos = new BlockPos(3, 1, 2);
+        helper.setBlock(normalPos, ModBlocks.ELECTROLYSER.get());
+        helper.setBlock(antimatterPos, ModBlocks.ANTIMATTER_ELECTROLYSER.get());
+        ElectrolyserBlockEntity normal = helper.getBlockEntity(normalPos, ElectrolyserBlockEntity.class);
+        ElectrolyserBlockEntity antimatter = helper.getBlockEntity(antimatterPos, ElectrolyserBlockEntity.class);
+        for (ElectrolyserBlockEntity machine : List.of(normal, antimatter)) {
+            machine.setEnergy(Integer.MAX_VALUE);
+            machine.getTanks().get(ElectrolyserBlockEntity.TANK_WATER).fill(FluidResource.of(Fluids.WATER), 8_000);
+        }
+        for (int i = 0; i < ElectrolyserBlockEntity.TANK_COUNT; i++) {
+            int size = antimatter.getTanks().get(i).getCapacity();
+            helper.assertTrue(size == normal.getTanks().get(i).getCapacity() * 4, "Tank " + i + " should be 4 times the size, but holds " + size + " mB");
+        }
+        helper.runAfterDelay(20, () -> {
+            for (int tank : List.of(ElectrolyserBlockEntity.TANK_HYDROGEN, ElectrolyserBlockEntity.TANK_OXYGEN)) {
+                int one = normal.getTanks().get(tank).getAmount();
+                int four = antimatter.getTanks().get(tank).getAmount();
+                helper.assertTrue(one > 0 && four == one * 4, "Tank " + tank + " should have 4 times " + one + " mB, but has " + four);
+            }
+            var player = helper.makeMockPlayer(GameType.SURVIVAL);
+            var menu = (FluidMachineMenu) antimatter.createMenu(1, player.getInventory(), player);
+            helper.assertTrue(menu.hasByproductOutput(), "Its side config should offer By-product for the oxygen");
             helper.succeed();
         });
     }
@@ -765,6 +814,7 @@ public final class ModGameTests {
         AtmosphericWaterGeneratorBlockEntity generator = placeWaterGenerator(helper, generatorPos, true);
         // Facing north, the generator's left is east (towards the pipes).
         generator.getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT);
+        generator.getTank().fill(FluidResource.of(Fluids.WATER), 1_000);
         helper.setBlock(tankPos, ModBlocks.FLUID_TANK.get());
         placeConduit(helper, new BlockPos(1, 1, 2), ModBlocks.FLUID_PIPE.get());
         placeConduit(helper, new BlockPos(2, 1, 2), ModBlocks.FLUID_PIPE.get());
@@ -786,6 +836,8 @@ public final class ModGameTests {
         helper.assertTrue(desert > 0 && desert < 0.1F, "A desert should be nearly dry, is " + desert);
         helper.assertTrue(river > plains, "A river (" + river + ") should be wetter than plains (" + plains + ")");
         helper.assertTrue(jungle > plains, "A jungle (" + jungle + ") should be wetter than plains (" + plains + ")");
+        float plainsWater = AtmosphericWaterGeneratorBlockEntity.waterPerTick(2, plains, false);
+        helper.assertTrue(Math.abs(plainsWater - 256) < 0.1F, "Plains should make 256 mB/t, not " + plainsWater);
         helper.succeed();
     }
 
@@ -3430,6 +3482,16 @@ public final class ModGameTests {
             transaction.commit();
             return inserted;
         }
+    }
+
+    /** A water source block walled in with stone, so it can't flow (blocks already around it stay). */
+    private static void placeContainedWater(GameTestHelper helper, BlockPos pos) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (helper.getBlockState(pos.relative(direction)).isAir()) {
+                helper.setBlock(pos.relative(direction), Blocks.STONE);
+            }
+        }
+        helper.setBlock(pos, Blocks.WATER);
     }
 
     /** An Atmospheric Water Generator facing north, optionally with an Air Filter. */

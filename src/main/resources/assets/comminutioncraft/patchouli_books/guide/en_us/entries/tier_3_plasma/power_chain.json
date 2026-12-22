@@ -7,15 +7,15 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Tier 3 makes its own power from thin air:"
+      "text": "Tier 3 makes its own power from water:"
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(bold)Atmospheric Water Generator$(): water from the air.$(li)$(bold)Electrolyser$(): water into hydrogen and oxygen.$(li)$(bold)Plasma Generator$(): hydrogen into plasma.$(li)$(bold)MHD Generator$(): plasma into FE.$(br2)Pipe each one into the next."
+      "text": "$(li)$(bold)Atmospheric Water Generator$(): endless water.$(li)$(bold)Electrolyser$(): water into hydrogen and oxygen.$(li)$(bold)Plasma Generator$(): hydrogen into plasma.$(li)$(bold)MHD Generator$(): plasma into FE.$(br2)Pipe each one into the next."
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Atmospheric Water Generator$(): no FE. 1 mB/t of water per side open to the air, times the biome's humidity: deserts about 5%, plains 65%, rivers 120%, jungles 140%. An $(item)Air Filter$() doubles it and slowly wears out."
+      "text": "$(bold)Atmospheric Water Generator$(): no FE. Put a $(bold)water source block$() on its left and its right. They are never used up.$(br2)In plains that makes $(bold)256 mB/t$(), or half with only one. Humidity changes it: about 20 in a desert, 470 by a river, 550 in a jungle. An $(item)Air Filter$() doubles it and slowly wears out."
     },
     {
       "type": "patchouli:crafting",
@@ -33,7 +33,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)MHD Generator$(): plasma into $(bold)60 FE per mB$(), up to 600 FE/t, pushed out of every side.$(br2)That's about 34 FE net per mB of plasma, after the electrolyser and plasma generator take their share. Several water generators feed one chain."
+      "text": "$(bold)MHD Generator$(): plasma into $(bold)60 FE per mB$(), up to 600 FE/t, pushed out of every side.$(br2)That's about 34 FE net per mB of plasma, after the electrolyser and plasma generator take their share. One water generator feeds several chains."
     },
     {
       "type": "patchouli:crafting",

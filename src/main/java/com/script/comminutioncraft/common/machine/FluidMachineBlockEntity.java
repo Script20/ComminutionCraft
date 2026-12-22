@@ -149,9 +149,14 @@ public abstract class FluidMachineBlockEntity extends BlockEntity implements Tic
         return DATA_TANKS + tankCount * 2;
     }
 
+    /** Size of each tank, mB. Read while the machine is being constructed. */
+    protected int tankCapacity() {
+        return TANK_CAPACITY.get();
+    }
+
     /** Adds a tank (call from the constructor); {@code name} is its save key. */
     protected MachineFluidTank addTank(String name, Predicate<FluidResource> accepts, TankRole role) {
-        MachineFluidTank tank = new MachineFluidTank(TANK_CAPACITY.get(), accepts, this::setChanged);
+        MachineFluidTank tank = new MachineFluidTank(tankCapacity(), accepts, this::setChanged);
         tanks.add(tank);
         tankNames.add(name);
         tankRoles.add(role);

@@ -22,6 +22,14 @@
       "type": "patchouli:crafting",
       "recipe": "comminutioncraft:antimatter_washer",
       "recipe2": "comminutioncraft:antimatter_purifier"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Electrolyser$(): 40 mB/t of hydrogen and 20 mB/t of oxygen, four times the normal one. It costs the same per mB: 2 water and 10 FE for each mB of hydrogen.$(br2)Its tanks hold 32,000 mB each."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "comminutioncraft:antimatter_electrolyser"
     }
   ]
 }

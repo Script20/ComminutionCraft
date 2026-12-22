@@ -99,6 +99,7 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.ATMOSPHERIC_WATER_GENERATOR.get(),
                 AtmosphericWaterGeneratorBlockEntity::getFluidHandler);
         for (BlockEntityType<? extends FluidMachineBlockEntity> type : List.of(ModBlockEntities.ELECTROLYSER.get(),
+                ModBlockEntities.ANTIMATTER_ELECTROLYSER.get(),
                 ModBlockEntities.PLASMA_GENERATOR.get(), ModBlockEntities.MHD_GENERATOR.get(), ModBlockEntities.ISOTOPE_SEPARATOR.get(),
                 ModBlockEntities.TRITIUM_BREEDER.get(), ModBlockEntities.ANNIHILATION_GENERATOR.get())) {
             event.registerBlockEntity(Capabilities.Energy.BLOCK, type, (machine, side) -> machine.getEnergyHandler());

@@ -457,11 +457,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_fusion_circuit", has(ModItems.FUSION_CIRCUIT.get()))
                 .save(output, key("fusion_energy_battery"));
 
-        // Tier 5 ore machines: each is its tier-3/4 machine wrapped in reactor plating with Antimatter Circuits
+        // Tier 5 machines: each is its tier-3/4 machine wrapped in reactor plating with Antimatter Circuits
         antimatterMachine(ModItems.ANTIMATTER_GRANULATOR.get(), ModItems.PLASMA_GRANULATOR.get());
         antimatterMachine(ModItems.ANTIMATTER_SMELTER.get(), ModItems.PLASMA_SMELTER.get());
         antimatterMachine(ModItems.ANTIMATTER_WASHER.get(), ModItems.ORE_WASHER.get());
         antimatterMachine(ModItems.ANTIMATTER_PURIFIER.get(), ModItems.ORE_PURIFIER.get());
+        antimatterMachine(ModItems.ANTIMATTER_ELECTROLYSER.get(), ModItems.ELECTROLYSER.get());
         // Ore Miners: an Electric one from a diamond pickaxe, then each tier from the one below
         shaped(RecipeCategory.MISC, ModItems.ELECTRIC_ORE_MINER.get())
                 .pattern("ICI")

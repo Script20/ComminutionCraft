@@ -9,6 +9,7 @@ import com.script.comminutioncraft.common.machine.AcceleratorControllerBlock;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
 import com.script.comminutioncraft.common.machine.AcceleratorSegmentBlock;
 import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlock;
+import com.script.comminutioncraft.common.machine.AntimatterElectrolyserBlock;
 import com.script.comminutioncraft.common.machine.AntimatterGranulatorBlock;
 import com.script.comminutioncraft.common.machine.AntimatterPurifierBlock;
 import com.script.comminutioncraft.common.machine.AntimatterSmelterBlock;
@@ -242,6 +243,8 @@ public final class ModBlocks {
             "froth_flotation_cell", FrothFlotationCellBlock::new, ModBlocks::tier2MachineProperties);
     public static final DeferredBlock<AntimatterWasherBlock> ANTIMATTER_WASHER = BLOCKS.registerBlock(
             "antimatter_washer", AntimatterWasherBlock::new, ModBlocks::tier2MachineProperties);
+    public static final DeferredBlock<AntimatterElectrolyserBlock> ANTIMATTER_ELECTROLYSER = BLOCKS.registerBlock(
+            "antimatter_electrolyser", AntimatterElectrolyserBlock::new, ModBlocks::tier2MachineProperties);
     public static final DeferredBlock<AntimatterPurifierBlock> ANTIMATTER_PURIFIER = BLOCKS.registerBlock(
             "antimatter_purifier", AntimatterPurifierBlock::new, ModBlocks::tier2MachineProperties);
 

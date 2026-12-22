@@ -49,8 +49,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("jei.comminutioncraft.time.ore_purifier", "Ore Purifier: %s");
         add("jei.comminutioncraft.chance", "%s chance");
         add("jei.comminutioncraft.fe_per_mb", "%s FE per mB · up to %s mB/t");
-        add("jei.comminutioncraft.water_generator.line", "Water from the air, no FE");
-        add("jei.comminutioncraft.water_generator.note", "1 mB/t per open face x the biome's humidity; x2 with an Air Filter");
+        add("jei.comminutioncraft.water_generator.sources", "Needs water on both sides");
+        add("jei.comminutioncraft.water_generator.rate", "%s mB/t in plains, no FE");
+        add("jei.comminutioncraft.water_generator.note", "A water source block on its left and right, half as much with only one. Humid biomes make more, dry ones less; x2 with an Air Filter");
         add("jei.comminutioncraft.byproduct_face", "Leaves through By-product faces");
         add("jei.comminutioncraft.fusion_reactor", "Fusion Reactor");
         add("jei.comminutioncraft.fusion_reactor.port", "Any shell block: Input (pellets, plasma) or Output (FE, tritium)");
@@ -79,6 +80,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.ANTIMATTER_SMELTER.get(), "Antimatter Smelter");
         add(ModBlocks.FROTH_FLOTATION_CELL.get(), "Froth Flotation Cell");
         add(ModBlocks.ANTIMATTER_WASHER.get(), "Antimatter Washer");
+        add(ModBlocks.ANTIMATTER_ELECTROLYSER.get(), "Antimatter Electrolyser");
         add(ModBlocks.ANTIMATTER_PURIFIER.get(), "Antimatter Purifier");
         add("jei.comminutioncraft.flotation", "Froth Flotation");
         add("jei.comminutioncraft.time.froth_flotation_cell", "Froth Flotation Cell: %s");
@@ -227,7 +229,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.comminutioncraft.humidity", "Humidity: %s%%");
         add("gui.comminutioncraft.fluid_rate", "%s mB/t");
         add("config.jade.plugin_comminutioncraft.water_generator", "Comminution Craft water generator");
-        add("jade.comminutioncraft.water_generator", "Intake %s/6 · Humidity %s%% · %s mB/t");
+        add("jade.comminutioncraft.water_generator", "Sources %s/2 · Humidity %s%% · %s mB/t");
         add(ModBlocks.FLUID_PIPE.get(), "Fluid Pipe");
         add(ModBlocks.ITEM_PIPE.get(), "Item Pipe");
         add(ModBlocks.FUSION_ITEM_PIPE.get(), "Fusion Item Pipe");
@@ -383,7 +385,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.comminutioncraft.energy", "%s / %s FE");
         add("gui.comminutioncraft.generating", "%s FE/t");
         add("gui.comminutioncraft.battery.stored", "%s FE");
-        add("gui.comminutioncraft.intake", "Intake: %s/6");
+        add("gui.comminutioncraft.water_sources", "Sources: %s/2");
+        add("gui.comminutioncraft.water_sources.desc", "Water source blocks on its left and right");
         add("gui.comminutioncraft.plasma", "Plasma: %s / %s mB");
         add("gui.comminutioncraft.no_filter", "No filter");
         add("gui.comminutioncraft.no_filter.desc", "An Air Filter doubles how much water it makes");
