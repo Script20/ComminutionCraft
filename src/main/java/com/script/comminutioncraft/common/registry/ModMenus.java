@@ -13,7 +13,6 @@ import com.script.comminutioncraft.common.machine.EnergyBatteryMenu;
 import com.script.comminutioncraft.common.machine.EventHorizonMenu;
 import com.script.comminutioncraft.common.machine.FactoryMenu;
 import com.script.comminutioncraft.common.machine.FluidMachineMenu;
-import com.script.comminutioncraft.common.machine.FluidTankMenu;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellMenu;
 import com.script.comminutioncraft.common.machine.FuelMachineMenu;
 import com.script.comminutioncraft.common.machine.FusionReactorMenu;
@@ -25,6 +24,7 @@ import com.script.comminutioncraft.common.machine.ParticleAcceleratorMenu;
 import com.script.comminutioncraft.common.machine.PelletPressMenu;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineMenu;
+import com.script.comminutioncraft.common.machine.SideConfigMenu;
 import com.script.comminutioncraft.common.machine.SingularityProcessorMenu;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import com.script.comminutioncraft.common.machine.miner.OreMinerMenu;
@@ -150,9 +150,9 @@ public final class ModMenus {
     /** Opened with the pipe's position and the clicked side (see FluidPipeBlock.useWithoutItem). */
     public static final DeferredHolder<MenuType<?>, MenuType<FluidPipeMenu>> FLUID_PIPE =
             MENUS.register("fluid_pipe", () -> IMenuTypeExtension.create(FluidPipeMenu::client));
-    /** Fluid Tank / Containment Cell side config; opened with the block's id path. */
-    public static final DeferredHolder<MenuType<?>, MenuType<FluidTankMenu>> FLUID_TANK =
-            MENUS.register("fluid_tank", () -> IMenuTypeExtension.create(FluidTankMenu::client));
+    /** Just the side config cube (Fluid Tank, Containment Cell, Creative Energy Battery); opened with SideConfigMenu.open. */
+    public static final DeferredHolder<MenuType<?>, MenuType<SideConfigMenu>> SIDE_CONFIG =
+            MENUS.register("side_config", () -> IMenuTypeExtension.create(SideConfigMenu::client));
 
     public static final DeferredHolder<MenuType<?>, MenuType<OreMinerMenu>> ORE_MINER =
             MENUS.register("ore_miner", () -> IMenuTypeExtension.create(OreMinerMenu::client));

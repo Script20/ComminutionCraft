@@ -2,6 +2,7 @@ package com.script.comminutioncraft.gametest;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import com.mojang.authlib.GameProfile;
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.CableConnection;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
@@ -29,6 +30,7 @@ import com.script.comminutioncraft.common.machine.CircuitAssemblerBlockEntity;
 import com.script.comminutioncraft.common.machine.ContainmentCellBlockEntity;
 import com.script.comminutioncraft.common.machine.CreativeChestBlockEntity;
 import com.script.comminutioncraft.common.machine.CreativeChestMenu;
+import com.script.comminutioncraft.common.machine.CreativeEnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.CreativeFluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.CreativeFluidTankMenu;
 import com.script.comminutioncraft.common.machine.ElectricGeneratorBlockEntity;
@@ -40,7 +42,6 @@ import com.script.comminutioncraft.common.machine.EventHorizonReactorBlockEntity
 import com.script.comminutioncraft.common.machine.Factories;
 import com.script.comminutioncraft.common.machine.FluidMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
-import com.script.comminutioncraft.common.machine.FluidTankMenu;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FuelMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.FusionReactorBlockEntity;
@@ -54,11 +55,13 @@ import com.script.comminutioncraft.common.machine.PelletPressBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
+import com.script.comminutioncraft.common.machine.SideConfigMenu;
 import com.script.comminutioncraft.common.machine.SingularityProcessorBlockEntity;
 import com.script.comminutioncraft.common.machine.TickingMachine;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import com.script.comminutioncraft.common.machine.control.ControllableMenu;
 import com.script.comminutioncraft.common.machine.control.MachineControls;
+import com.script.comminutioncraft.common.machine.control.MachineSettings;
 import com.script.comminutioncraft.common.machine.control.RedstoneMode;
 import com.script.comminutioncraft.common.machine.control.RelativeSide;
 import com.script.comminutioncraft.common.machine.control.SideMode;
@@ -86,6 +89,8 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -153,6 +158,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -225,6 +231,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("ore_purifier_purifies_with_oxygen", () -> ModGameTests::orePurifierPurifiesWithOxygen);
         TEST_FUNCTIONS.register("granulator_takes_purified_ore", () -> ModGameTests::granulatorTakesPurifiedOre);
         TEST_FUNCTIONS.register("creative_battery_powers_every_side", () -> ModGameTests::creativeBatteryPowersEverySide);
+        TEST_FUNCTIONS.register("creative_battery_side_config", () -> ModGameTests::creativeBatterySideConfig);
         TEST_FUNCTIONS.register("creative_tank_fills_and_stays_full", () -> ModGameTests::creativeTankFillsAndStaysFull);
         TEST_FUNCTIONS.register("creative_chest_picks_and_fills", () -> ModGameTests::creativeChestPicksAndFills);
         TEST_FUNCTIONS.register("item_pipe_extracts_with_redstone", () -> ModGameTests::itemPipeExtractsWithRedstone);
@@ -2271,6 +2278,58 @@ public final class ModGameTests {
     }
 
     /**
+     * Right-clicking a Creative Energy Battery opens its side config (owner, 2026-12-22). A face switches between Output
+     * and None only; a None face connects to nothing and powers nothing, the others carry on. The item keeps the settings.
+     */
+    private static void creativeBatterySideConfig(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.setBlock(pos, ModBlocks.CREATIVE_ENERGY_BATTERY.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        CreativeEnergyBatteryBlockEntity creative = helper.getBlockEntity(pos, CreativeEnergyBatteryBlockEntity.class);
+        RegistryFriendlyByteBuf sent = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        // a mock server player's connection can't take the open-screen packet, so this one keeps the menu and its data
+        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "side-config-test")) {
+            @Override
+            public OptionalInt openMenu(@Nullable MenuProvider provider, @Nullable Consumer<RegistryFriendlyByteBuf> extraData) {
+                containerMenu = provider.createMenu(1, getInventory(), this);
+                extraData.accept(sent);
+                return OptionalInt.of(1);
+            }
+        };
+        BlockPos absolute = helper.absolutePos(pos);
+        player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(absolute).add(0, 0.5, 0), Direction.UP, absolute, false));
+        if (!(player.containerMenu instanceof SideConfigMenu menu)) {
+            throw helper.assertionException("Right-click should open the side config, opened " + player.containerMenu);
+        }
+        SideConfigMenu client = SideConfigMenu.client(1, player.getInventory(), sent);
+        helper.assertTrue("creative_energy_battery".equals(client.blockName()) && !client.hasInput(),
+                "The client's menu should name the battery and offer no Input");
+
+        // Facing north, the left side (as you look at the front) is east.
+        int left = MachineControls.BUTTON_FIRST_SIDE + RelativeSide.LEFT.ordinal();
+        helper.assertTrue(menu.getSideMode(RelativeSide.LEFT) == SideMode.OUTPUT, "Every face should start on Output");
+        menu.clickMenuButton(player, left);
+        helper.assertTrue(menu.getSideMode(RelativeSide.LEFT) == SideMode.NONE, "Output should switch to None, got " + menu.getSideMode(RelativeSide.LEFT));
+        menu.clickMenuButton(player, left);
+        helper.assertTrue(menu.getSideMode(RelativeSide.LEFT) == SideMode.OUTPUT, "None should switch back to Output, got " + menu.getSideMode(RelativeSide.LEFT));
+        menu.clickMenuButton(player, left);
+        helper.assertTrue(creative.getEnergyHandler(Direction.EAST) == null && creative.getEnergyHandler(Direction.WEST) != null,
+                "Only the None face should lose its FE connection");
+        MachineSettings kept = creative.collectComponents().get(ModDataComponents.MACHINE_SETTINGS.get());
+        helper.assertTrue(kept != null && kept.sides() == creative.getControls().packSides(), "The picked-up item should keep the side settings");
+
+        helper.setBlock(pos.east(), ModBlocks.ENERGY_BATTERY.get());
+        helper.setBlock(pos.west(), ModBlocks.ENERGY_BATTERY.get());
+        EnergyBatteryBlockEntity east = helper.getBlockEntity(pos.east(), EnergyBatteryBlockEntity.class);
+        EnergyBatteryBlockEntity west = helper.getBlockEntity(pos.west(), EnergyBatteryBlockEntity.class);
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(west.getEnergy() > 0, "The Output side should still charge its battery");
+            helper.assertTrue(east.getEnergy() == 0, "The None side should give nothing, gave " + east.getEnergy() + " FE");
+            helper.succeed();
+        });
+    }
+
+    /**
      * The GUI's menu button picks the fluid; the Creative Fluid Tank then fills a Fluid Tank next to it and is still
      * full afterwards. Button 0 empties it again.
      */
@@ -2561,12 +2620,12 @@ public final class ModGameTests {
         helper.setBlock(cellPos, ModBlocks.CONTAINMENT_CELL.get());
         FluidTankBlockEntity tank = helper.getBlockEntity(tankPos, FluidTankBlockEntity.class);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        FluidTankMenu menu = new FluidTankMenu(0, tank);
+        SideConfigMenu menu = new SideConfigMenu(0, tank);
         helper.assertTrue(tank.getControls().side(RelativeSide.TOP) == SideMode.INPUT, "A new tank's top should be Input");
         menu.clickMenuButton(player, MachineControls.BUTTON_FIRST_SIDE + RelativeSide.TOP.ordinal());
         helper.assertTrue(tank.getControls().side(RelativeSide.TOP) == SideMode.OUTPUT && menu.getSideMode(RelativeSide.TOP) == SideMode.OUTPUT,
                 "The side button should turn the top to Output, got " + tank.getControls().side(RelativeSide.TOP));
-        FluidTankMenu cell = new FluidTankMenu(0, helper.getBlockEntity(cellPos, FluidTankBlockEntity.class));
+        SideConfigMenu cell = new SideConfigMenu(0, helper.getBlockEntity(cellPos, FluidTankBlockEntity.class));
         helper.assertTrue("fluid_tank".equals(menu.blockName()) && "containment_cell".equals(cell.blockName()),
                 "The menus should name their blocks, got " + menu.blockName() + " / " + cell.blockName());
         helper.succeed();

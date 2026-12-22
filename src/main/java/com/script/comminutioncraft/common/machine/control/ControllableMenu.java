@@ -9,6 +9,11 @@ public interface ControllableMenu {
 
     SideMode getSideMode(RelativeSide side);
 
+    /** Whether its faces can be set to Input (not on blocks that only give, like the Creative Energy Battery). */
+    default boolean hasInput() {
+        return true;
+    }
+
     /** Whether its faces can be set to By-product (shown in the side config legend). */
     default boolean hasByproductOutput() {
         return false;

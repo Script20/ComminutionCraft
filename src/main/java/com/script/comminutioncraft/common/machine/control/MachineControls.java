@@ -2,6 +2,7 @@ package com.script.comminutioncraft.common.machine.control;
 
 import com.script.comminutioncraft.common.registry.ModDataComponents;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,23 +24,28 @@ public final class MachineControls {
     public static final int BUTTON_FIRST_SIDE = 1;
     public static final int BUTTON_CLEAR_SIDES = BUTTON_FIRST_SIDE + RelativeSide.values().length;
 
+    /** The modes a face cycles through, in order. */
+    public static final List<SideMode> STANDARD = List.of(SideMode.INPUT, SideMode.OUTPUT, SideMode.NONE);
+    public static final List<SideMode> WITH_BYPRODUCT = List.of(SideMode.INPUT, SideMode.OUTPUT, SideMode.BYPRODUCT, SideMode.NONE);
+    public static final List<SideMode> OUTPUT_ONLY = List.of(SideMode.OUTPUT, SideMode.NONE);
+
     private final EnumMap<RelativeSide, SideMode> defaults;
     private final EnumMap<RelativeSide, SideMode> sides;
     private final Runnable onChanged;
-    private final boolean byproduct;
+    private final List<SideMode> modes;
     private RedstoneMode redstone = RedstoneMode.IGNORE;
 
     /** @param onChanged called after any change (save the block entity, refresh hopper/pipe capabilities) */
     public MachineControls(Map<RelativeSide, SideMode> defaults, Runnable onChanged) {
-        this(defaults, onChanged, false);
+        this(defaults, onChanged, STANDARD);
     }
 
-    /** @param byproduct whether faces can also be set to {@link SideMode#BYPRODUCT} */
-    public MachineControls(Map<RelativeSide, SideMode> defaults, Runnable onChanged, boolean byproduct) {
+    /** @param modes what faces can be set to: {@link #STANDARD}, {@link #WITH_BYPRODUCT} or {@link #OUTPUT_ONLY} */
+    public MachineControls(Map<RelativeSide, SideMode> defaults, Runnable onChanged, List<SideMode> modes) {
         this.defaults = new EnumMap<>(defaults);
         this.sides = new EnumMap<>(defaults);
         this.onChanged = onChanged;
-        this.byproduct = byproduct;
+        this.modes = modes;
     }
 
     /** The usual layout: output at the bottom, input everywhere else. */
@@ -47,6 +53,15 @@ public final class MachineControls {
         EnumMap<RelativeSide, SideMode> map = new EnumMap<>(RelativeSide.class);
         for (RelativeSide side : RelativeSide.values()) {
             map.put(side, side == RelativeSide.BOTTOM ? SideMode.OUTPUT : SideMode.INPUT);
+        }
+        return map;
+    }
+
+    /** Every face gives, for blocks that take nothing in. */
+    public static Map<RelativeSide, SideMode> outputEverywhere() {
+        EnumMap<RelativeSide, SideMode> map = new EnumMap<>(RelativeSide.class);
+        for (RelativeSide side : RelativeSide.values()) {
+            map.put(side, SideMode.OUTPUT);
         }
         return map;
     }
@@ -83,9 +98,14 @@ public final class MachineControls {
     }
 
     public SideMode cycleSide(RelativeSide side) {
-        SideMode next = sides.get(side).next(byproduct);
+        SideMode next = modes.get((modes.indexOf(sides.get(side)) + 1) % modes.size());
         setSide(side, next);
         return next;
+    }
+
+    /** Whether faces can be set to Input at all. */
+    public boolean takesInput() {
+        return modes.contains(SideMode.INPUT);
     }
 
     public int packSides() {

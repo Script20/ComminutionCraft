@@ -180,10 +180,10 @@ public final class ModCapabilities {
                 ModBlocks.ENERGY_CABLE.get(), ModBlocks.FUSION_CABLE.get(), ModBlocks.ANTIMATTER_CABLE.get(), ModBlocks.SINGULARITY_CABLE.get());
     }
 
-    /** Creative blocks: endless FE / fluid / items out of every face. */
+    /** Creative blocks: endless FE (Output faces) / fluid / items (every face). */
     private static void creative(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.CREATIVE_ENERGY_BATTERY.get(),
-                (battery, side) -> CreativeEnergyBatteryBlockEntity.ENDLESS);
+                CreativeEnergyBatteryBlockEntity::getEnergyHandler);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.CREATIVE_FLUID_TANK.get(), CreativeFluidTankBlockEntity::getFluidHandler);
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.CREATIVE_CHEST.get(), CreativeChestBlockEntity::getItemHandler);
     }

@@ -1028,7 +1028,7 @@
   "tooltip.comminutioncraft.bit_worn": "The bit is worn out: craft the drill with a new Drill Bit",
   "tooltip.comminutioncraft.cable_rate": "Carries up to %s FE/t per network",
   "tooltip.comminutioncraft.chainsaw.role": "Cuts like an axe, and through leaves",
-  "tooltip.comminutioncraft.creative_battery": "Endless FE out of every face",
+  "tooltip.comminutioncraft.creative_battery": "Endless FE out of its Output faces",
   "tooltip.comminutioncraft.creative_chest": "Endless items of the kind picked in its GUI, pushed into every block next to it",
   "tooltip.comminutioncraft.creative_chest_item": "Item: %s",
   "tooltip.comminutioncraft.creative_tank": "Endless fluid of the kind picked in its GUI",

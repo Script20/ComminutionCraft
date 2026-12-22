@@ -15,10 +15,11 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -27,7 +28,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Side configuration: the machine drawn as a cube with its own textures, each face tinted by its {@link SideMode}.
- * Left-click a face to cycle Input / Output / None; hold the right button and drag to turn the cube (a plain
+ * Left-click a face to cycle its modes (Input / Output / None); hold the right button and drag to turn the cube (a plain
  * right-click does nothing). Changes go to the server as menu button clicks, so the parent machine menu stays open throughout.
  * <p>
  * Each visible face of an orthographically projected cube is a parallelogram, i.e. an affine image of the square
@@ -71,7 +72,7 @@ public class SideConfigScreen extends Screen {
         }
     }
 
-    /** The machine screen to go back to; null when this is the block's whole GUI (Fluid Tank): then it closes. */
+    /** The machine screen to go back to; null when this is the block's whole GUI (BlockSideConfigScreen): then it closes. */
     private final @Nullable Screen parent;
     private final AbstractContainerMenu menu;
     private final ControllableMenu controls;
@@ -190,7 +191,7 @@ public class SideConfigScreen extends Screen {
         int light = Mth.clamp((int) (255 * (0.55 + 0.45 * face.facing())), 0, 255);
         int shade = 0xFF000000 | light << 16 | light << 8 | light;
         pushFacePose(graphics, face);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture(face.face().side()), 0, 0, 0, 0, 16, 16, 16, 16, shade);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture(face.face().side()), 0, 0, 16, 16, shade);
         graphics.pose().popMatrix();
     }
 
@@ -224,17 +225,19 @@ public class SideConfigScreen extends Screen {
         graphics.pose().popMatrix();
     }
 
-    private Identifier texture(RelativeSide side) {
+    /** From the block atlas, so animated textures show one frame at a time. */
+    private TextureAtlasSprite texture(RelativeSide side) {
         String suffix = switch (side) {
             case FRONT -> frontSuffix;
             case TOP, BOTTOM -> "_top";
             default -> "_side";
         };
-        return ComminutionCraft.id("textures/block/" + machineName + suffix + ".png");
+        return minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(ComminutionCraft.id("block/" + machineName + suffix));
     }
 
     private void drawLegend(GuiGraphicsExtractor graphics) {
         SideMode[] modes = Arrays.stream(SideMode.values())
+                .filter(mode -> mode != SideMode.INPUT || controls.hasInput())
                 .filter(mode -> mode != SideMode.BYPRODUCT || controls.hasByproductOutput())
                 .toArray(SideMode[]::new);
         int[] widths = new int[modes.length];

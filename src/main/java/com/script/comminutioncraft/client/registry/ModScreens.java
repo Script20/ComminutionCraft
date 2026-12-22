@@ -1,6 +1,7 @@
 package com.script.comminutioncraft.client.registry;
 
 import com.script.comminutioncraft.client.gui.AtmosphericWaterGeneratorScreen;
+import com.script.comminutioncraft.client.gui.BlockSideConfigScreen;
 import com.script.comminutioncraft.client.gui.CoalGranulatorScreen;
 import com.script.comminutioncraft.client.gui.CoalSmelterScreen;
 import com.script.comminutioncraft.client.gui.CreativeChestScreen;
@@ -12,7 +13,6 @@ import com.script.comminutioncraft.client.gui.EventHorizonScreen;
 import com.script.comminutioncraft.client.gui.FactoryScreen;
 import com.script.comminutioncraft.client.gui.FluidMachineScreen;
 import com.script.comminutioncraft.client.gui.FluidPipeScreen;
-import com.script.comminutioncraft.client.gui.FluidTankSideScreen;
 import com.script.comminutioncraft.client.gui.FrothFlotationCellScreen;
 import com.script.comminutioncraft.client.gui.FusionReactorScreen;
 import com.script.comminutioncraft.client.gui.ItemPipeScreen;
@@ -97,7 +97,7 @@ public final class ModScreens {
         event.register(ModMenus.FACTORY.get(), FactoryScreen::new);
         event.register(ModMenus.ITEM_PIPE.get(), ItemPipeScreen::new);
         event.register(ModMenus.FLUID_PIPE.get(), FluidPipeScreen::new);
-        event.register(ModMenus.FLUID_TANK.get(), FluidTankSideScreen::new);
+        event.register(ModMenus.SIDE_CONFIG.get(), BlockSideConfigScreen::new);
         event.register(ModMenus.CREATIVE_FLUID_TANK.get(), CreativeFluidTankScreen::new);
         event.register(ModMenus.CREATIVE_CHEST.get(), CreativeChestScreen::new);
     }

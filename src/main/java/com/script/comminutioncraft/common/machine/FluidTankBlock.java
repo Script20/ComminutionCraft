@@ -3,11 +3,9 @@ package com.script.comminutioncraft.common.machine;
 import com.script.comminutioncraft.common.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -47,9 +45,8 @@ public class FluidTankBlock extends MachineBlock {
         if (!(level.getBlockEntity(pos) instanceof FluidTankBlockEntity tank) || tank instanceof MenuProvider) {
             return super.useWithoutItem(state, level, pos, player, hit);
         }
-        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(new SimpleMenuProvider((id, inventory, p) -> new FluidTankMenu(id, tank), getName()),
-                    buffer -> buffer.writeUtf(FluidTankMenu.blockName(tank)));
+        if (!level.isClientSide()) {
+            SideConfigMenu.open(player, tank);
         }
         return InteractionResult.SUCCESS;
     }
