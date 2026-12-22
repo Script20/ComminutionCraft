@@ -70,6 +70,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:translucent",
   "textures": {
     "cable": "comminutioncraft:block/item_pipe",
     "particle": "comminutioncraft:block/item_pipe"

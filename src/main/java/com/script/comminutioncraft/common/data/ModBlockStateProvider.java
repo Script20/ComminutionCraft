@@ -74,7 +74,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ModelFile glass = models().cubeAll(name(ModBlocks.REACTOR_GLASS.get()), texture(ModBlocks.REACTOR_GLASS.get(), "")).renderType("cutout");
         simpleBlock(ModBlocks.REACTOR_GLASS.get(), glass);
         simpleBlockItem(ModBlocks.REACTOR_GLASS.get(), glass);
-        furnace(ModBlocks.REACTOR_CONTROLLER.get());
+        controller(ModBlocks.REACTOR_CONTROLLER.get(), texture(ModBlocks.REACTOR_CASING.get(), "_on"), texture(ModBlocks.REACTOR_CASING.get(), "_on"));
         conduit(ModBlocks.FUSION_CABLE.get());
         energyBattery(ModBlocks.FUSION_ENERGY_BATTERY.get());
 
@@ -83,7 +83,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
         conduit(ModBlocks.MAGNETIC_CONDUIT.get());
         litColumn(ModBlocks.ACCELERATOR_SEGMENT.get());
         acceleratorPort(ModBlocks.ACCELERATOR_PORT.get());
-        furnace(ModBlocks.ACCELERATOR_CONTROLLER.get());
+        controller(ModBlocks.ACCELERATOR_CONTROLLER.get(), texture(ModBlocks.ACCELERATOR_SEGMENT.get(), "_side_on"),
+                texture(ModBlocks.ACCELERATOR_SEGMENT.get(), "_top_on"));
         furnace(ModBlocks.ANTIMATTER_GRANULATOR.get());
         furnace(ModBlocks.ANTIMATTER_SMELTER.get());
         furnace(ModBlocks.FROTH_FLOTATION_CELL.get());
@@ -96,7 +97,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
         // Tier 6: the frame lights up while the black hole lives; ports like the accelerator's
         litCube(ModBlocks.CONTAINMENT_FRAME.get());
-        furnace(ModBlocks.HORIZON_CONTROLLER.get());
+        controller(ModBlocks.HORIZON_CONTROLLER.get(), texture(ModBlocks.CONTAINMENT_FRAME.get(), "_on"), texture(ModBlocks.CONTAINMENT_FRAME.get(), "_on"));
         acceleratorPort(ModBlocks.HORIZON_PORT.get());
         furnace(ModBlocks.SINGULARITY_PROCESSOR.get());
         conduit(ModBlocks.SINGULARITY_CABLE.get());
@@ -142,16 +143,18 @@ public class ModBlockStateProvider extends BlockStateProvider {
         String name = name(pipe);
         ResourceLocation texture = texture(pipe, "");
         ResourceLocation plateTexture = texture(ModBlocks.ITEM_PIPE.get(), "_plate");
-        ModelFile core = conduitModel(name + "_core", texture)
+        // 1.21.1 draws a model solid unless told otherwise; the Item Pipe's glass is see-through, the Fusion Item Pipe has none
+        String renderType = pipe == ModBlocks.ITEM_PIPE.get() ? "translucent" : "solid";
+        ModelFile core = conduitModel(name + "_core", texture).renderType(renderType)
                 .element().from(4, 4, 4).to(12, 12, 12)
                 .allFaces((dir, face) -> face.texture("#cable").uvs(0, 0, 8, 8)).end();
-        ModelFile stuffedCore = conduitModel(name + "_core_stuffed", texture(pipe, "_stuffed")).texture("particle", texture)
+        ModelFile stuffedCore = conduitModel(name + "_core_stuffed", texture(pipe, "_stuffed")).renderType(renderType).texture("particle", texture)
                 .element().from(4, 4, 4).to(12, 12, 12)
                 .allFaces((dir, face) -> face.texture("#cable").uvs(0, 0, 8, 8)).end();
-        ModelFile arm = pipeRun(name + "_arm", texture, 0, 8, 0, 8);
-        ModelFile armFar = pipeRun(name + "_arm_far", texture, 8, 16, 8, 16);
-        ModelFile stub = pipeRun(name + "_stub", texture, 0, 4, 0, 4);
-        ModelFile stubFar = pipeRun(name + "_stub_far", texture, 12, 16, 12, 16);
+        ModelFile arm = pipeRun(name + "_arm", texture, renderType, 0, 8, 0, 8);
+        ModelFile armFar = pipeRun(name + "_arm_far", texture, renderType, 8, 16, 8, 16);
+        ModelFile stub = pipeRun(name + "_stub", texture, renderType, 0, 4, 0, 4);
+        ModelFile stubFar = pipeRun(name + "_stub_far", texture, renderType, 12, 16, 12, 16);
         ModelFile plate = models().getBuilder(name + "_plate").texture("plate", plateTexture).texture("particle", texture)
                 .element().from(3, 3, 0).to(13, 13, 1)
                 .face(Direction.NORTH).texture("#plate").uvs(0, 0, 10, 10).cullface(Direction.NORTH).end()
@@ -162,7 +165,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .face(Direction.DOWN).texture("#plate").uvs(0, 0, 10, 1).end()
                 .end();
         ModelFile inventory = models().withExistingParent(name + "_inventory", mcLoc("block/block"))
-                .texture("cable", texture).texture("particle", texture)
+                .texture("cable", texture).texture("particle", texture).renderType(renderType)
                 .element().from(0, 5, 5).to(16, 11, 11)
                 .face(Direction.NORTH).texture("#cable").uvs(0, 8, 16, 14).end()
                 .face(Direction.SOUTH).texture("#cable").uvs(0, 8, 16, 14).end()
@@ -200,8 +203,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
     }
 
     /** A 6x6 piece of tube from z0 to z1 (no end faces), its sides showing texture columns u0..u1 of the strip. */
-    private ModelFile pipeRun(String name, ResourceLocation texture, int z0, int z1, int u0, int u1) {
-        return conduitModel(name, texture)
+    private ModelFile pipeRun(String name, ResourceLocation texture, String renderType, int z0, int z1, int u0, int u1) {
+        return conduitModel(name, texture).renderType(renderType)
                 .element().from(5, 5, z0).to(11, 11, z1)
                 .face(Direction.EAST).texture("#cable").uvs(u0, 8, u1, 14).end()
                 .face(Direction.WEST).texture("#cable").uvs(u0, 8, u1, 14).end()
@@ -402,6 +405,22 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ModelFile off = models().orientable(name, texture(block, "_side"), texture(block, "_front"), texture(block, "_top"));
         ModelFile on = models().orientable(name + "_on", texture(block, "_side"), texture(block, "_front_on"), texture(block, "_top"));
         horizontalBlock(block, state -> state.getValue(MachineBlock.LIT) ? on : off);
+        simpleBlockItem(block, off);
+    }
+
+    /**
+     * A multiblock's controller: a furnace-style front in a block of its casing. Top and bottom don't turn with the front
+     * (uvlock), and while LIT the other faces show the casing's lit textures, so it matches the casing beside it.
+     */
+    private void controller(Block block, ResourceLocation sideOn, ResourceLocation topOn) {
+        String name = name(block);
+        ModelFile off = models().orientable(name, texture(block, "_side"), texture(block, "_front"), texture(block, "_top"));
+        ModelFile on = models().orientable(name + "_on", sideOn, texture(block, "_front_on"), topOn);
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(MachineBlock.LIT) ? on : off)
+                .rotationY(((int) state.getValue(MachineBlock.FACING).toYRot() + 180) % 360)
+                .uvLock(true)
+                .build());
         simpleBlockItem(block, off);
     }
 
