@@ -10,6 +10,7 @@ import com.script.comminutioncraft.common.machine.upgrade.UpgradeSlot;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
 import com.script.comminutioncraft.common.registry.ModFluids;
 import com.script.comminutioncraft.common.registry.ModItems;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
@@ -40,7 +41,8 @@ import net.minecraft.world.level.material.Fluids;
  * <p>
  * Tabs on the right edge: redstone mode (cycles Ignore / High / Low), side configuration (opens
  * {@link SideConfigScreen}) and, on machines that take them, Upgrades: a panel beside the GUI with the four upgrade
- * slots (Speed, Energy, Gas, Liquid), how many of each and what they do (design/previews/upgrades.png).
+ * slots (Speed, Energy, Gas, Liquid), how many of each and what they do (design/previews/upgrades.png). The same machines
+ * have an Energy tab on the left edge: a panel with the FE used per tick and stored (design/previews/energy_tab.png).
  */
 public abstract class MachineScreen<M extends AbstractContainerMenu & ControllableMenu> extends AbstractContainerScreen<M> {
     protected static final int TEX_SIZE = 256;
@@ -92,6 +94,11 @@ public abstract class MachineScreen<M extends AbstractContainerMenu & Controllab
     private static final int PANEL_X = 176 - 2 + MachineTab.SIZE + 2;
     private static final int PANEL_Y = 6;
     private static final int PANEL_W = 118;
+    // The Energy panel, left of its tab
+    private static final int ENERGY_TAB_X = 2 - SideTab.SIZE;
+    private static final int ENERGY_PANEL_W = 96;
+    private static final int ENERGY_PANEL_H = 64;
+    private static final int ENERGY_PANEL_X = ENERGY_TAB_X - 2 - ENERGY_PANEL_W;
     private static final int PANEL_OUTLINE = 0xFF101114;
     private static final int PANEL_TOP = 0xFF3C4049;
     private static final int PANEL_BOTTOM = 0xFF2A2D34;
@@ -99,6 +106,9 @@ public abstract class MachineScreen<M extends AbstractContainerMenu & Controllab
     private static final int SLOT_DARK = 0xFF101114;
     private static final int SLOT_FILL = 0xFF1C1E23;
     private static final int SLOT_LIGHT = 0xFF545964;
+
+    /** Whether the Energy panel is open (it stays open between machines until closed, like the Upgrades panel). */
+    private static boolean energyPanelOpen;
 
     protected final Identifier texture;
     protected final Tier tier;
@@ -142,6 +152,8 @@ public abstract class MachineScreen<M extends AbstractContainerMenu & Controllab
                     () -> Component.translatable("gui.comminutioncraft.upgrades"),
                     tier.seamOn,
                     () -> UpgradeSlot.panelOpen = !UpgradeSlot.panelOpen));
+            addRenderableWidget(new EnergyTab(leftPos + ENERGY_TAB_X, topPos + PANEL_Y, () -> energyPanelOpen, tier.seamOn,
+                    () -> energyPanelOpen = !energyPanelOpen));
         }
     }
 
@@ -151,6 +163,10 @@ public abstract class MachineScreen<M extends AbstractContainerMenu & Controllab
 
     private boolean panelShown() {
         return hasUpgrades() && UpgradeSlot.panelOpen;
+    }
+
+    private boolean energyPanelShown() {
+        return hasUpgrades() && energyPanelOpen;
     }
 
     /** Whether the panel shows this upgrade's slot (one the machine takes, or one left over in it). */
@@ -184,10 +200,14 @@ public abstract class MachineScreen<M extends AbstractContainerMenu & Controllab
         return Component.translatable("gui.comminutioncraft.upgrade." + type.id(), Math.round(MachineUpgrades.savingFor(n) * 100));
     }
 
-    /** Clicks on the open panel belong to the GUI (otherwise a carried item would be thrown out). */
+    /** Clicks on an open panel belong to the GUI (otherwise a carried item would be thrown out). */
     @Override
     protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
         if (panelShown() && mx >= xo + PANEL_X && mx < xo + PANEL_X + PANEL_W && my >= yo + PANEL_Y && my < yo + PANEL_Y + panelHeight()) {
+            return false;
+        }
+        if (energyPanelShown() && mx >= xo + ENERGY_PANEL_X && mx < xo + ENERGY_PANEL_X + ENERGY_PANEL_W
+                && my >= yo + PANEL_Y && my < yo + PANEL_Y + ENERGY_PANEL_H) {
             return false;
         }
         return super.hasClickedOutside(mx, my, xo, yo);
@@ -239,11 +259,21 @@ public abstract class MachineScreen<M extends AbstractContainerMenu & Controllab
         super.removed();
     }
 
-    /** Screen areas outside the GUI that belong to it (the tabs), so JEI doesn't draw over them. */
+    /** Screen areas outside the GUI that belong to it (the tabs and open panels), so JEI doesn't draw over them. */
     public List<Rect2i> getExtraAreas() {
         int tabs = hasUpgrades() ? 3 : 2;
         Rect2i tabArea = new Rect2i(leftPos + imageWidth - 2, topPos + 6, MachineTab.SIZE, MachineTab.SIZE * tabs + TAB_GAP * (tabs - 1));
-        return panelShown() ? List.of(tabArea, new Rect2i(leftPos + PANEL_X, topPos + PANEL_Y, PANEL_W, panelHeight())) : List.of(tabArea);
+        List<Rect2i> areas = new ArrayList<>(List.of(tabArea));
+        if (panelShown()) {
+            areas.add(new Rect2i(leftPos + PANEL_X, topPos + PANEL_Y, PANEL_W, panelHeight()));
+        }
+        if (hasUpgrades()) {
+            areas.add(new Rect2i(leftPos + ENERGY_TAB_X, topPos + PANEL_Y, SideTab.SIZE, SideTab.SIZE));
+        }
+        if (energyPanelShown()) {
+            areas.add(new Rect2i(leftPos + ENERGY_PANEL_X, topPos + PANEL_Y, ENERGY_PANEL_W, ENERGY_PANEL_H));
+        }
+        return areas;
     }
 
     @Override
@@ -253,18 +283,23 @@ public abstract class MachineScreen<M extends AbstractContainerMenu & Controllab
         if (panelShown()) {
             drawUpgradePanel(graphics);
         }
+        if (energyPanelShown()) {
+            drawPanelBody(graphics, leftPos + ENERGY_PANEL_X, topPos + PANEL_Y, ENERGY_PANEL_W, ENERGY_PANEL_H);
+        }
     }
 
-    /** The Upgrades panel's body, the four slot frames, and a faded icon in each empty slot. */
-    private void drawUpgradePanel(GuiGraphicsExtractor graphics) {
-        int x0 = leftPos + PANEL_X;
-        int y0 = topPos + PANEL_Y;
-        int x1 = x0 + PANEL_W;
-        int y1 = y0 + panelHeight();
+    private static void drawPanelBody(GuiGraphicsExtractor graphics, int x0, int y0, int width, int height) {
+        int x1 = x0 + width;
+        int y1 = y0 + height;
         graphics.fill(x0, y0 + 1, x1, y1 - 1, PANEL_OUTLINE);
         graphics.fill(x0 + 1, y0, x1 - 1, y1, PANEL_OUTLINE);
         graphics.fillGradient(x0 + 1, y0 + 1, x1 - 1, y1 - 1, PANEL_TOP, PANEL_BOTTOM);
         graphics.fill(x0 + 2, y0 + 1, x1 - 2, y0 + 2, PANEL_HIGHLIGHT);
+    }
+
+    /** The Upgrades panel's body, the four slot frames, and a faded icon in each empty slot. */
+    private void drawUpgradePanel(GuiGraphicsExtractor graphics) {
+        drawPanelBody(graphics, leftPos + PANEL_X, topPos + PANEL_Y, PANEL_W, panelHeight());
         for (UpgradeType type : UpgradeType.values()) {
             if (!upgradeShown(type)) {
                 continue;
@@ -380,6 +415,16 @@ public abstract class MachineScreen<M extends AbstractContainerMenu & Controllab
         graphics.fill(grooveX, grooveY + 1, imageWidth - 8, grooveY + 2, GROOVE_LIGHT);
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL_COLOR, false);
 
+        if (energyPanelShown()) {
+            int x = ENERGY_PANEL_X + 6;
+            graphics.text(font, Component.translatable("gui.comminutioncraft.energy_tab"), x, PANEL_Y + 5, TITLE_COLOR, false);
+            graphics.text(font, Component.translatable("gui.comminutioncraft.energy_tab.usage"), x, PANEL_Y + 18, LABEL_COLOR, false);
+            graphics.text(font, Component.translatable("gui.comminutioncraft.energy_tab.usage.value", formatFe(menu.getEnergyUsage())),
+                    x + 6, PANEL_Y + 28, TITLE_COLOR, false);
+            graphics.text(font, Component.translatable("gui.comminutioncraft.energy_tab.stored"), x, PANEL_Y + 40, LABEL_COLOR, false);
+            graphics.text(font, Component.translatable("gui.comminutioncraft.energy_tab.stored.value", formatFe(menu.getEnergy())),
+                    x + 6, PANEL_Y + 50, TITLE_COLOR, false);
+        }
         if (panelShown()) {
             graphics.text(font, Component.translatable("gui.comminutioncraft.upgrades"), PANEL_X + 6, PANEL_Y + 4, TITLE_COLOR, false);
             for (UpgradeType type : UpgradeType.values()) {

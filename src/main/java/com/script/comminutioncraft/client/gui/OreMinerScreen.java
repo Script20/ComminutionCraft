@@ -83,7 +83,7 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        drawEnergyBar(graphics, menu.energy(), menu.energyCapacity());
+        drawEnergyBar(graphics, menu.getEnergy(), menu.energyCapacity());
         if (menu.tier().hasOptions()) {
             slotFrame(graphics, leftPos + OreMinerMenu.CIRCUIT_X, topPos + OreMinerMenu.CIRCUIT_Y);
             for (int i = 0; i < OreMinerBlockEntity.FILTER_SLOTS; i++) {
@@ -134,7 +134,7 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
     @Override
     protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         super.extractTooltip(graphics, mouseX, mouseY);
-        energyTooltip(graphics, mouseX, mouseY, menu.energy(), menu.energyCapacity());
+        energyTooltip(graphics, mouseX, mouseY, menu.getEnergy(), menu.energyCapacity());
         Item circuit = menu.tier().circuit();
         if (circuit != null && !menu.hasCircuit() && isHovering(OreMinerMenu.CIRCUIT_X, OreMinerMenu.CIRCUIT_Y, 16, 16, mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(Component.translatable("gui.comminutioncraft.ore_miner.circuit",

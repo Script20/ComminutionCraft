@@ -77,6 +77,10 @@ public class SideTab extends AbstractButton {
         } else if (active && isHoveredOrFocused()) {
             graphics.fill(x + 1, y + 3, x + 2, y1 - 3, (seamColor & 0x00FFFFFF) | 0x80000000);
         }
+        drawIcon(graphics, x, y);
+    }
+
+    protected void drawIcon(GuiGraphicsExtractor graphics, int x, int y) {
         ItemStack stack = icon.get();
         if (!stack.isEmpty()) {
             graphics.item(stack, x + 4, y + 3);

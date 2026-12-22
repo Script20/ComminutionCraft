@@ -102,6 +102,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -282,6 +283,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("ore_miner_mines_allthemodium_ores", () -> ModGameTests::oreMinerMinesAllthemodiumOres);
         TEST_FUNCTIONS.register("conduits_survive_flowing_fluids", () -> ModGameTests::conduitsSurviveFlowingFluids);
         TEST_FUNCTIONS.register("energy_cables_have_block_entities", () -> ModGameTests::energyCablesHaveBlockEntities);
+        TEST_FUNCTIONS.register("energy_tab_shows_usage", () -> ModGameTests::energyTabShowsUsage);
         TEST_FUNCTIONS.register("fluid_machines_send_their_upgrades", () -> ModGameTests::fluidMachinesSendTheirUpgrades);
         TEST_FUNCTIONS.register("machine_crafting_gives_upgrades_back", () -> ModGameTests::machineCraftingGivesUpgradesBack);
         TEST_FUNCTIONS.register("fennec_fox_tames_only_when_sneaking", () -> ModGameTests::fennecFoxTamesOnlyWhenSneaking);
@@ -1287,6 +1289,7 @@ public final class ModGameTests {
             miner.handleButton(OreMinerBlockEntity.BUTTON_RUN); // Start (from chunk 0)
             miner.jumpTo(1); // its own chunk
         });
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
         helper.succeedWhen(() -> {
             helper.assertBlockPresent(Blocks.DEEPSLATE, emerald);
             helper.assertBlockPresent(Blocks.STONE, quartz);
@@ -1299,6 +1302,7 @@ public final class ModGameTests {
                 quartzes += stack.is(Items.QUARTZ) ? stack.getCount() : 0;
             }
             helper.assertTrue(emeralds == 1 && quartzes == 1, "Expected an emerald and a quartz in the outputs, got " + emeralds + " / " + quartzes);
+            assertUsage(helper, miner, player, 150); // 3,000 FE per ore over 20 ticks
             miner.getControls().setRedstone(RedstoneMode.HIGH); // stop it before it reaches the next chunk
         });
     }
@@ -3327,6 +3331,51 @@ public final class ModGameTests {
     }
 
     private ModGameTests() {}
+
+    /**
+     * The Energy tab's numbers: FE used per tick with upgrades and every working lane counted, 0 while idle, and the FE
+     * stored.
+     */
+    private static void energyTabShowsUsage(GameTestHelper helper) {
+        BlockPos fastPos = new BlockPos(0, 1, 2);
+        BlockPos factoryPos = new BlockPos(1, 1, 2);
+        BlockPos idlePos = new BlockPos(2, 1, 2);
+        BlockPos electrolyserPos = new BlockPos(3, 1, 2);
+        helper.setBlock(fastPos, ModBlocks.PLASMA_GRANULATOR.get());
+        helper.setBlock(factoryPos, ModBlocks.PLASMA_GRANULATING_FACTORY.get());
+        helper.setBlock(idlePos, ModBlocks.PLASMA_GRANULATOR.get());
+        helper.setBlock(electrolyserPos, ModBlocks.ELECTROLYSER.get());
+        ElectricMachineBlockEntity fast = helper.getBlockEntity(fastPos, ElectricMachineBlockEntity.class);
+        ElectricMachineBlockEntity factory = helper.getBlockEntity(factoryPos, ElectricMachineBlockEntity.class);
+        ElectricMachineBlockEntity idle = helper.getBlockEntity(idlePos, ElectricMachineBlockEntity.class);
+        FluidMachineBlockEntity electrolyser = helper.getBlockEntity(electrolyserPos, FluidMachineBlockEntity.class);
+        for (ElectricMachineBlockEntity machine : List.of(fast, factory, idle)) {
+            ((MachineEnergyStorage) machine.getEnergyHandler()).set(40_000);
+        }
+        fast.getUpgrades().setItem(0, new ItemStack(ModItems.SPEED_UPGRADE.get(), 4)); // 3x speed at 2x FE per operation
+        fast.setItem(fast.inputSlot(0), new ItemStack(Items.RAW_IRON, 16));
+        for (int lane = 0; lane < factory.lanes(); lane++) {
+            factory.setItem(factory.inputSlot(lane), new ItemStack(Items.RAW_IRON, 16));
+        }
+        electrolyser.setEnergy(10_000);
+        electrolyser.getTanks().get(ElectrolyserBlockEntity.TANK_WATER).fill(FluidResource.of(Fluids.WATER), 1_000);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        helper.runAfterDelay(5, () -> {
+            int perTick = MachineConfig.PLASMA_GRANULATOR_ENERGY_PER_TICK.get();
+            assertUsage(helper, fast, player, 6 * perTick);
+            assertUsage(helper, factory, player, factory.lanes() * perTick);
+            assertUsage(helper, idle, player, 0);
+            assertUsage(helper, electrolyser, player, ElectrolyserBlockEntity.MAX_HYDROGEN_PER_TICK.get() * ElectrolyserBlockEntity.ENERGY_PER_HYDROGEN.get());
+            helper.assertTrue(((ControllableMenu) idle.createMenu(0, player.getInventory(), player)).getEnergy() == 40_000,
+                    "The idle granulator's tab should say 40,000 FE stored");
+            helper.succeed();
+        });
+    }
+
+    private static void assertUsage(GameTestHelper helper, MenuProvider machine, Player player, int expected) {
+        int usage = ((ControllableMenu) machine.createMenu(0, player.getInventory(), player)).getEnergyUsage();
+        helper.assertTrue(usage == expected, machine.getDisplayName().getString() + " shows " + usage + " FE/t instead of " + expected);
+    }
 
     /**
      * The fluid machines send which upgrades they take to the GUI (owner, 2026-12-01: the Isotope Separator's panel said

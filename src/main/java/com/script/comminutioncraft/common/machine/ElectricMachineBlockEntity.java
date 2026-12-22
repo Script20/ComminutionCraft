@@ -76,7 +76,9 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
     public static final int DATA_SIDES = 7;
     /** Which upgrades the machine takes (bit per UpgradeType), for the Upgrades panel. */
     public static final int DATA_UPGRADES = 8;
-    public static final int DATA_COUNT = 9;
+    public static final int DATA_USAGE_LOW = 9;
+    public static final int DATA_USAGE_HIGH = 10;
+    public static final int DATA_COUNT = 11;
 
     public static final ConfigInt ENERGY_CAPACITY = MachineConfig.ELECTRIC_MACHINES_ENERGY_CAPACITY;
     public static final ConfigInt MAX_ENERGY_INPUT = MachineConfig.ELECTRIC_MACHINES_MAX_ENERGY_INPUT;
@@ -208,6 +210,8 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
             case DATA_REDSTONE -> controls.redstone().ordinal();
             case DATA_SIDES -> controls.packSides();
             case DATA_UPGRADES -> upgrades.allowedMask();
+            case DATA_USAGE_LOW -> EnergySync.low(energy.getUsage());
+            case DATA_USAGE_HIGH -> EnergySync.high(energy.getUsage());
             default -> 0;
         };
     }
@@ -307,6 +311,7 @@ public abstract class ElectricMachineBlockEntity extends BaseContainerBlockEntit
 
     @Override
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
+        energy.startTick();
         // Switched off by redstone: the work pauses (progress kept); it still accepts power and pushes finished items out.
         boolean changed = false;
         if (controls.canRun(level, pos)) {

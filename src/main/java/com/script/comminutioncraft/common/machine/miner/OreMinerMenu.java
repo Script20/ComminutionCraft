@@ -137,8 +137,14 @@ public class OreMinerMenu extends AbstractContainerMenu implements ControllableM
         return isCircuit(getSlot(CIRCUIT_SLOT).getItem());
     }
 
-    public int energy() {
+    @Override
+    public int getEnergy() {
         return EnergySync.join(data.get(OreMinerBlockEntity.DATA_ENERGY_LOW), data.get(OreMinerBlockEntity.DATA_ENERGY_HIGH));
+    }
+
+    @Override
+    public int getEnergyUsage() {
+        return EnergySync.join(data.get(OreMinerBlockEntity.DATA_USAGE_LOW), data.get(OreMinerBlockEntity.DATA_USAGE_HIGH));
     }
 
     public int energyCapacity() {
