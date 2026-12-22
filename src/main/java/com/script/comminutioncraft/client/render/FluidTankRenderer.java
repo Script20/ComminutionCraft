@@ -2,8 +2,11 @@ package com.script.comminutioncraft.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.script.comminutioncraft.ComminutionCraft;
+import com.script.comminutioncraft.common.machine.CreativeFluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.MachineBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -49,6 +52,8 @@ public class FluidTankRenderer implements BlockEntityRenderer<FluidTankBlockEnti
         /** The tank block's own side / end textures (Fluid Tank or Creative Fluid Tank) for the inner walls. */
         @Nullable SpriteId side;
         @Nullable SpriteId end;
+        /** How far the inner walls are turned, like the block model: only the Creative Fluid Tank's model turns. */
+        float turn;
         @Nullable TextureAtlasSprite sprite;
         int color;
         float fill;
@@ -67,6 +72,7 @@ public class FluidTankRenderer implements BlockEntityRenderer<FluidTankBlockEnti
         String block = BuiltInRegistries.BLOCK.getKey(tank.getBlockState().getBlock()).getPath();
         state.side = new SpriteId(TextureAtlas.LOCATION_BLOCKS, ComminutionCraft.id("block/" + block + "_side"));
         state.end = new SpriteId(TextureAtlas.LOCATION_BLOCKS, ComminutionCraft.id("block/" + block + "_top"));
+        state.turn = tank instanceof CreativeFluidTankBlockEntity ? 180 - tank.getBlockState().getValue(MachineBlock.FACING).toYRot() : 0;
         FluidStack stack = tank.getTank().getStack();
         if (stack.isEmpty() || !(tank.getLevel() instanceof BlockAndTintGetter level)) {
             state.sprite = null;
@@ -92,7 +98,9 @@ public class FluidTankRenderer implements BlockEntityRenderer<FluidTankBlockEnti
         TextureAtlasSprite fluid = state.sprite;
         int light = state.lightCoords;
         collector.submitCustomGeometry(poseStack, Sheets.translucentBlockSheet(), (pose, buffer) -> {
-            box(new Face(buffer, pose, end, 0xFFFFFFFF, light), new Face(buffer, pose, side, 0xFFFFFFFF, light),
+            PoseStack.Pose walls = pose.copy();
+            walls.rotateAround(Axis.YP.rotationDegrees(state.turn), 0.5F, 0.5F, 0.5F);
+            box(new Face(buffer, walls, end, 0xFFFFFFFF, light), new Face(buffer, walls, side, 0xFFFFFFFF, light),
                     WALL, WALL, 1 - WALL, 1 - WALL, 0, true);
             if (fluid != null && state.fill > 0) {
                 float top = WINDOW_BOTTOM + WINDOW_HEIGHT * state.fill;
