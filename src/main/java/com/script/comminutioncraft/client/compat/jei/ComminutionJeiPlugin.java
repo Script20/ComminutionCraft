@@ -15,9 +15,11 @@ import com.script.comminutioncraft.client.gui.PlasmaMachineScreen;
 import com.script.comminutioncraft.common.cable.FluidPipeMenu;
 import com.script.comminutioncraft.common.data.ProcessedMetal;
 import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.AntimatterElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.AntimatterGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.AntimatterPurifierBlockEntity;
 import com.script.comminutioncraft.common.machine.AntimatterWasherBlockEntity;
+import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.CircuitAssemblerBlockEntity;
 import com.script.comminutioncraft.common.machine.CoalGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.ElectricGranulatorBlockEntity;
@@ -271,20 +273,26 @@ public class ComminutionJeiPlugin implements IModPlugin {
         return new FluidMachinePage(pageType(name), machine, new FluidConversionCategory.Conversion(in, List.of(), List.of(perMb, rate), true));
     }
 
+    private static FluidMachinePage electrolyserPage(String name, ItemLike machine, int hydrogenPerTick) {
+        return page(name, machine,
+                List.of(new FluidConversionCategory.Amount(Fluids.WATER, ElectrolyserBlockEntity.WATER_PER_HYDROGEN.get() * 2)),
+                List.of(new FluidConversionCategory.Amount(ModFluids.HYDROGEN.get(), 2),
+                        new FluidConversionCategory.Amount(ModFluids.OXYGEN.get(), 1, Component.translatable("jei.comminutioncraft.byproduct_face"))),
+                Component.translatable("jei.comminutioncraft.fe_per_mb", ElectrolyserBlockEntity.ENERGY_PER_HYDROGEN.get(), hydrogenPerTick));
+    }
+
     private static List<FluidMachinePage> fluidMachinePages() {
-        int half = ElectrolyserBlockEntity.WATER_PER_HYDROGEN.get();
+        int plainsWater = AtmosphericWaterGeneratorBlockEntity.WATER_PER_SOURCE.get() * 2;
         return List.of(
-                page("atmospheric_water_generator", ModItems.ATMOSPHERIC_WATER_GENERATOR.get(), List.of(),
-                        List.of(new FluidConversionCategory.Amount(Fluids.WATER, 1,
-                                Component.translatable("jei.comminutioncraft.water_generator.note"))),
-                        Component.translatable("jei.comminutioncraft.water_generator.line")),
-                page("electrolyser", ModItems.ELECTROLYSER.get(),
-                        List.of(new FluidConversionCategory.Amount(Fluids.WATER, half * 2)),
-                        List.of(new FluidConversionCategory.Amount(ModFluids.HYDROGEN.get(), 2),
-                                new FluidConversionCategory.Amount(ModFluids.OXYGEN.get(), 1,
-                                        Component.translatable("jei.comminutioncraft.byproduct_face"))),
-                        Component.translatable("jei.comminutioncraft.fe_per_mb", ElectrolyserBlockEntity.ENERGY_PER_HYDROGEN.get(),
-                                ElectrolyserBlockEntity.MAX_HYDROGEN_PER_TICK.get())),
+                new FluidMachinePage(pageType("atmospheric_water_generator"), ModItems.ATMOSPHERIC_WATER_GENERATOR.get(),
+                        new FluidConversionCategory.Conversion(List.of(),
+                                List.of(new FluidConversionCategory.Amount(Fluids.WATER, plainsWater,
+                                        Component.translatable("jei.comminutioncraft.water_generator.note"))),
+                                List.of(Component.translatable("jei.comminutioncraft.water_generator.sources"),
+                                        Component.translatable("jei.comminutioncraft.water_generator.rate", plainsWater)), false)),
+                electrolyserPage("electrolyser", ModItems.ELECTROLYSER.get(), ElectrolyserBlockEntity.MAX_HYDROGEN_PER_TICK.get()),
+                electrolyserPage("antimatter_electrolyser", ModItems.ANTIMATTER_ELECTROLYSER.get(),
+                        AntimatterElectrolyserBlockEntity.HYDROGEN_PER_TICK.get()),
                 page("plasma_generator", ModItems.PLASMA_GENERATOR.get(),
                         List.of(new FluidConversionCategory.Amount(ModFluids.HYDROGEN.get(), 1)),
                         List.of(new FluidConversionCategory.Amount(ModFluids.PLASMA.get(), 1)),
@@ -512,7 +520,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
             }
         });
 
-        // The Circuit Assembler's screen (the only one with a plasma gauge).
+        // The Assembler's screen (the only one with a plasma gauge).
         registration.addGuiContainerHandler(PlasmaMachineScreen.class, new IGuiContainerHandler<>() {
             @Override
             public List<IGuiClickableArea> getGuiClickableAreas(PlasmaMachineScreen screen, double mouseX, double mouseY) {

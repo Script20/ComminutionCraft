@@ -94,7 +94,7 @@ public class FluidMachineMenu extends InventoryMenu implements ControllableMenu 
 
     @Override
     public boolean hasByproductOutput() {
-        return getType() == ModMenus.ELECTROLYSER.get();
+        return getType() == ModMenus.ELECTROLYSER.get() || getType() == ModMenus.ANTIMATTER_ELECTROLYSER.get();
     }
 
     @Override

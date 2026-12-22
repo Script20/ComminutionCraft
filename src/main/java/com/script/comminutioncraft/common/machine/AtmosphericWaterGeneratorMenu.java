@@ -18,7 +18,7 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** Atmospheric Water Generator GUI: Air Filter slot, water gauge on the right, intake and humidity readout (no FE). */
+/** Atmospheric Water Generator GUI: Air Filter slot, water gauge on the right, sources and humidity readout (no FE). */
 public class AtmosphericWaterGeneratorMenu extends InventoryMenu implements ControllableMenu {
     private static final int INV_START = AtmosphericWaterGeneratorBlockEntity.SLOT_COUNT;
     private static final int INV_END = INV_START + 27;
@@ -115,18 +115,18 @@ public class AtmosphericWaterGeneratorMenu extends InventoryMenu implements Cont
         return data.get(AtmosphericWaterGeneratorBlockEntity.DATA_WATER_CAPACITY);
     }
 
-    /** Humidity in percent (100 = 1 mB/t per open face). */
+    /** Humidity in percent. */
     public int getHumidity() {
         return data.get(AtmosphericWaterGeneratorBlockEntity.DATA_HUMIDITY);
     }
 
-    public int getIntake() {
-        return data.get(AtmosphericWaterGeneratorBlockEntity.DATA_INTAKE);
+    public int getSources() {
+        return data.get(AtmosphericWaterGeneratorBlockEntity.DATA_SOURCES);
     }
 
-    /** mB made per tick, x 10. */
-    public int getRateTenths() {
-        return data.get(AtmosphericWaterGeneratorBlockEntity.DATA_RATE_TENTHS);
+    /** mB made per tick, rounded. */
+    public int getRate() {
+        return data.get(AtmosphericWaterGeneratorBlockEntity.DATA_RATE);
     }
 
     public boolean hasFilter() {

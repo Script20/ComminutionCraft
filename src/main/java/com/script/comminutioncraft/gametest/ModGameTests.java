@@ -42,6 +42,7 @@ import com.script.comminutioncraft.common.machine.EnergyBatteryBlockEntity;
 import com.script.comminutioncraft.common.machine.EventHorizonReactorBlockEntity;
 import com.script.comminutioncraft.common.machine.Factories;
 import com.script.comminutioncraft.common.machine.FluidMachineBlockEntity;
+import com.script.comminutioncraft.common.machine.FluidMachineMenu;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FrothFlotationCellBlockEntity;
 import com.script.comminutioncraft.common.machine.FuelMachineBlockEntity;
@@ -58,9 +59,11 @@ import com.script.comminutioncraft.common.machine.PlasmaMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
 import com.script.comminutioncraft.common.machine.SideConfigMenu;
 import com.script.comminutioncraft.common.machine.SingularityProcessorBlockEntity;
+import com.script.comminutioncraft.common.machine.TickingMachine;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import com.script.comminutioncraft.common.machine.control.ControllableMenu;
 import com.script.comminutioncraft.common.machine.control.MachineControls;
+import com.script.comminutioncraft.common.machine.control.MachineSettings;
 import com.script.comminutioncraft.common.machine.control.RedstoneMode;
 import com.script.comminutioncraft.common.machine.control.RelativeSide;
 import com.script.comminutioncraft.common.machine.control.SideMode;
@@ -72,6 +75,7 @@ import com.script.comminutioncraft.common.pipe.ItemPipeBlockEntity;
 import com.script.comminutioncraft.common.pipe.ItemPipeMenu;
 import com.script.comminutioncraft.common.pipe.PipeSide;
 import com.script.comminutioncraft.common.recipe.DrillBitRecipe;
+import com.script.comminutioncraft.common.recipe.ItemProcessingRecipe;
 import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.registry.ModBlocks;
@@ -80,18 +84,23 @@ import com.script.comminutioncraft.common.registry.ModDataMaps;
 import com.script.comminutioncraft.common.registry.ModEntities;
 import com.script.comminutioncraft.common.registry.ModFluids;
 import com.script.comminutioncraft.common.registry.ModItems;
+import com.script.comminutioncraft.common.registry.ModRecipes;
 import com.script.comminutioncraft.common.storage.SoarynChestBlockEntity;
 import io.netty.buffer.Unpooled;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.OptionalInt;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -100,6 +109,7 @@ import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -119,6 +129,7 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
@@ -152,6 +163,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Server-side checks. Run with {@code gradlew runGameTestServer} (or {@code /test runall} in a dev client). Every test
@@ -728,56 +740,104 @@ public final class ModGameTests {
     }
 
     /**
-     * On the floor with nothing else around, 5 faces breathe: with a filter that's 5 x humidity x 2 mB/t of water
-     * (whatever the test world's biome is), and the filter wears 1 per 100 mB made.
+     * Water on its left and right makes 256 mB/t in plains, scaled by the biome's humidity and doubled by a filter
+     * (owner, 2026-12-22). The filter wears with the water made and the source blocks stay.
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
-    public static void waterGeneratorBreathes(GameTestHelper helper) {
+    public static void waterGeneratorUsesSources(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         AtmosphericWaterGeneratorBlockEntity generator = placeWaterGenerator(helper, pos, true);
+        placeContainedWater(helper, pos.east());
+        placeContainedWater(helper, pos.west());
         float humidity = AtmosphericWaterGeneratorBlockEntity.humidity(helper.getLevel(), helper.absolutePos(pos));
-        helper.assertTrue(humidity > 0, "The test world should have some humidity");
+        float perTick = AtmosphericWaterGeneratorBlockEntity.waterPerTick(2, humidity, true);
+        helper.assertTrue(perTick > 0, "The test world should have some humidity");
+        generator.getTank().drain(generator.getTank().getAmount());
 
-        helper.runAfterDelay(40, () -> {
-            helper.assertTrue(generator.getIntake() == 5, "On the floor in open air the intake should be 5/6, but is " + generator.getIntake());
-            int made = generator.getTank().getAmount();
-            float expected = 5 * humidity * 2 * 40;
-            helper.assertTrue(Math.abs(made - expected) <= 5 * humidity * 2 * 3 + 1,
-                    "Expected about " + expected + " mB of water after 40 ticks, got " + made);
+        helper.runAfterDelay(6, () -> {
+            int first = generator.getTank().getAmount();
+            generator.getTank().drain(first);
+            helper.runAfterDelay(6, () -> {
+                int made = first + generator.getTank().getAmount();
+                helper.assertTrue(generator.getSources() == 2, "It should see 2 water sources, but sees " + generator.getSources());
+                helper.assertTrue(Math.abs(made - perTick * 12) <= perTick * 2,
+                        "Expected about " + perTick * 12 + " mB of water after 12 ticks, got " + made);
+                helper.assertTrue(helper.getLevel().getFluidState(helper.absolutePos(pos.east())).isSource(), "The source block was used up");
+                generator.getTank().drain(generator.getTank().getAmount());
+            });
+        });
+        // Long enough for the filter to wear at least once
+        int wearTicks = (int) (AtmosphericWaterGeneratorBlockEntity.MB_PER_FILTER_WEAR.get() / perTick) + 3;
+        helper.onEachTick(() -> generator.getTank().drain(helper.getTick() > 13 ? generator.getTank().getAmount() : 0));
+        helper.runAfterDelay(13 + wearTicks, () -> {
             int wear = generator.getItem(AtmosphericWaterGeneratorBlockEntity.SLOT_FILTER).getDamageValue();
-            helper.assertTrue(wear == made / AtmosphericWaterGeneratorBlockEntity.MB_PER_FILTER_WEAR.get(),
-                    "The filter should wear 1 per 100 mB (" + made + " mB), but wore " + wear);
+            helper.assertTrue(wear >= 1 && wear <= 3, "The filter should have worn 1 to 3, but wore " + wear);
             helper.succeed();
         });
     }
 
-    /** Stone on every side: no intake, no water, even with a filter. */
+    /** No water beside it: nothing, even with water in front. One side only: half. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
-    public static void walledInGeneratorMakesNothing(GameTestHelper helper) {
+    public static void waterGeneratorNeedsSources(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
         AtmosphericWaterGeneratorBlockEntity generator = placeWaterGenerator(helper, pos, true);
-        for (Direction direction : Direction.values()) {
-            if (direction != Direction.DOWN) {
-                helper.setBlock(pos.relative(direction), Blocks.STONE);
-            }
-        }
-        helper.runAfterDelay(30, () -> {
-            helper.assertTrue(generator.getIntake() == 0, "A walled-in generator should have no intake, but has " + generator.getIntake());
-            helper.assertTrue(generator.getTank().getAmount() == 0, "A walled-in generator made " + generator.getTank().getAmount() + " mB");
-            helper.succeed();
+        placeContainedWater(helper, pos.north());
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(generator.getSources() == 0, "Water in front shouldn't count, but it sees " + generator.getSources());
+            helper.assertTrue(generator.getTank().getAmount() == 0, "Without water beside it, it made " + generator.getTank().getAmount() + " mB");
+            placeContainedWater(helper, pos.east());
+            helper.runAfterDelay(5, () -> {
+                float humidity = generator.getHumidity();
+                helper.assertTrue(generator.getSources() == 1, "It should see 1 water source, but sees " + generator.getSources());
+                float half = AtmosphericWaterGeneratorBlockEntity.waterPerTick(2, humidity, true) / 2;
+                helper.assertTrue(Math.abs(generator.getRate() - half) < 0.01F, "One source should make half (" + half + "), makes " + generator.getRate());
+                helper.succeed();
+            });
         });
     }
 
-    /** Two water generators in the same open air: the one with a filter makes twice as much. */
+    /** Two water generators with a water source each: the one with a filter makes twice as much. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void filterDoublesWater(GameTestHelper helper) {
         AtmosphericWaterGeneratorBlockEntity filtered = placeWaterGenerator(helper, new BlockPos(1, 2, 1), true);
         AtmosphericWaterGeneratorBlockEntity bare = placeWaterGenerator(helper, new BlockPos(3, 2, 3), false);
-        helper.runAfterDelay(60, () -> {
+        placeContainedWater(helper, new BlockPos(2, 2, 1));
+        placeContainedWater(helper, new BlockPos(2, 2, 3));
+        helper.runAfterDelay(10, () -> {
             int full = filtered.getTank().getAmount();
             int half = bare.getTank().getAmount();
             helper.assertTrue(full > 0 && Math.abs(half * 2 - full) <= 4,
                     "With a filter it should make twice as much: " + full + " mB vs " + half + " mB without");
+            helper.succeed();
+        });
+    }
+
+    /** The Antimatter Electrolyser makes four times the hydrogen and oxygen of an Electrolyser, in tanks four times the size. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void antimatterElectrolyserIsFourTimes(GameTestHelper helper) {
+        BlockPos normalPos = new BlockPos(1, 2, 2);
+        BlockPos antimatterPos = new BlockPos(3, 2, 2);
+        helper.setBlock(normalPos, ModBlocks.ELECTROLYSER.get());
+        helper.setBlock(antimatterPos, ModBlocks.ANTIMATTER_ELECTROLYSER.get());
+        ElectrolyserBlockEntity normal = be(helper, normalPos, ElectrolyserBlockEntity.class);
+        ElectrolyserBlockEntity antimatter = be(helper, antimatterPos, ElectrolyserBlockEntity.class);
+        for (ElectrolyserBlockEntity machine : List.of(normal, antimatter)) {
+            machine.setEnergy(Integer.MAX_VALUE);
+            machine.getTanks().get(ElectrolyserBlockEntity.TANK_WATER).fill(Fluids.WATER, 8_000);
+        }
+        for (int i = 0; i < ElectrolyserBlockEntity.TANK_COUNT; i++) {
+            int size = antimatter.getTanks().get(i).getCapacity();
+            helper.assertTrue(size == normal.getTanks().get(i).getCapacity() * 4, "Tank " + i + " should be 4 times the size, but holds " + size + " mB");
+        }
+        helper.runAfterDelay(20, () -> {
+            for (int tank : List.of(ElectrolyserBlockEntity.TANK_HYDROGEN, ElectrolyserBlockEntity.TANK_OXYGEN)) {
+                int one = normal.getTanks().get(tank).getAmount();
+                int four = antimatter.getTanks().get(tank).getAmount();
+                helper.assertTrue(one > 0 && four == one * 4, "Tank " + tank + " should have 4 times " + one + " mB, but has " + four);
+            }
+            var player = helper.makeMockPlayer(GameType.SURVIVAL);
+            var menu = (FluidMachineMenu) antimatter.createMenu(1, player.getInventory(), player);
+            helper.assertTrue(menu.hasByproductOutput(), "Its side config should offer By-product for the oxygen");
             helper.succeed();
         });
     }
@@ -790,6 +850,7 @@ public final class ModGameTests {
         AtmosphericWaterGeneratorBlockEntity generator = placeWaterGenerator(helper, generatorPos, true);
         // Facing north, the generator's left is east (towards the pipes).
         generator.getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT);
+        generator.getTank().fill(Fluids.WATER, 1_000);
         helper.setBlock(tankPos, ModBlocks.FLUID_TANK.get());
         placeConduit(helper, new BlockPos(1, 2, 2), ModBlocks.FLUID_PIPE.get());
         placeConduit(helper, new BlockPos(2, 2, 2), ModBlocks.FLUID_PIPE.get());
@@ -812,6 +873,8 @@ public final class ModGameTests {
         helper.assertTrue(desert > 0 && desert < 0.1F, "A desert should be nearly dry, is " + desert);
         helper.assertTrue(river > plains, "A river (" + river + ") should be wetter than plains (" + plains + ")");
         helper.assertTrue(jungle > plains, "A jungle (" + jungle + ") should be wetter than plains (" + plains + ")");
+        float plainsWater = AtmosphericWaterGeneratorBlockEntity.waterPerTick(2, plains, false);
+        helper.assertTrue(Math.abs(plainsWater - 256) < 0.1F, "Plains should make 256 mB/t, not " + plainsWater);
         helper.succeed();
     }
 
@@ -1175,7 +1238,7 @@ public final class ModGameTests {
         });
     }
 
-    /** The Circuit Assembler forges an iron block into 2 Reactor Plating and a Plasma Circuit into a Fusion Circuit. */
+    /** The Assembler forges an iron block into 2 Reactor Plating and a Plasma Circuit into a Fusion Circuit. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void assemblerForgesReactorParts(GameTestHelper helper) {
         BlockPos platingPos = new BlockPos(1, 2, 2);
@@ -1481,7 +1544,7 @@ public final class ModGameTests {
     }
 
     /**
-     * A Fusion Circuit + 10 mB antimatter -> Antimatter Circuit in the Circuit Assembler. With 15 mB and two Fusion
+     * A Fusion Circuit + 10 mB antimatter -> Antimatter Circuit in the Assembler. With 15 mB and two Fusion
      * Circuits, it makes one and waits (5 mB isn't enough for the second); an Electronic Circuit still needs no antimatter.
      */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
@@ -1525,6 +1588,86 @@ public final class ModGameTests {
             helper.assertTrue(cell.getItem(ElectricMachineBlockEntity.SLOT_INPUT).getCount() == 1, "The third raw iron should still be waiting");
             helper.succeed();
         });
+    }
+
+    /** Every machine step that takes raw ore takes a block of it too, for nine times the result and nine operations. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void rawBlocksGiveNineTimesAsMuch(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<RecipeType<? extends ItemProcessingRecipe>> steps = List.of(ModRecipes.GRANULATING_TYPE.get(), ModRecipes.WASHING_TYPE.get(),
+                ModRecipes.FLOTATION_TYPE.get(), ModRecipes.SINGULARITY_TYPE.get());
+        Map<Item, Item> blocks = Map.of(Items.RAW_IRON, Items.RAW_IRON_BLOCK, Items.RAW_COPPER, Items.RAW_COPPER_BLOCK,
+                Items.RAW_GOLD, Items.RAW_GOLD_BLOCK);
+        for (RecipeType<? extends ItemProcessingRecipe> step : steps) {
+            blocks.forEach((raw, block) -> {
+                ItemProcessingRecipe one = machineRecipe(level, step, raw);
+                ItemProcessingRecipe nine = machineRecipe(level, step, block);
+                helper.assertTrue(one != null && nine != null, step + " should take " + raw + " and " + block);
+                ItemStack fromRaw = one.getResult();
+                ItemStack fromBlock = nine.getResult();
+                helper.assertTrue(ItemStack.isSameItemSameComponents(fromRaw, fromBlock) && fromBlock.getCount() == 9 * fromRaw.getCount(),
+                        step + ": " + block + " should give 9 x " + fromRaw + ", gives " + fromBlock);
+                helper.assertTrue(one.getOperations() == 1 && nine.getOperations() == 9, step + ": " + block + " should take 9 operations");
+            });
+        }
+        helper.succeed();
+    }
+
+    private static @Nullable ItemProcessingRecipe machineRecipe(ServerLevel level, RecipeType<? extends ItemProcessingRecipe> type, Item input) {
+        return level.getRecipeManager().getRecipeFor(type, new SingleRecipeInput(new ItemStack(input)), level)
+                .map(RecipeHolder::value).orElse(null);
+    }
+
+    /**
+     * A block of raw iron takes nine raw irons' worth of work and gives nothing before the end: 9 x the time in the Coal
+     * Granulator (18 granulated), and 9 x the time, FE and fluids in the Froth Flotation Cell (36 concentrate).
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void rawBlockCostsNineOperations(GameTestHelper helper) {
+        BlockPos granulatorPos = new BlockPos(0, 2, 0);
+        BlockPos cellPos = new BlockPos(3, 2, 3);
+        helper.setBlock(granulatorPos, ModBlocks.COAL_GRANULATOR.get());
+        helper.setBlock(cellPos, ModBlocks.FROTH_FLOTATION_CELL.get());
+
+        var granulator = be(helper, granulatorPos, FuelMachineBlockEntity.class);
+        granulator.setItem(FuelMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON_BLOCK));
+        granulator.setItem(FuelMachineBlockEntity.SLOT_FUEL, new ItemStack(Items.COAL));
+        int ticks = 9 * granulator.getTotalProcessTime();
+        runTicks(helper, granulatorPos, granulator, ticks / 2);
+        helper.assertTrue(Math.abs(granulator.getProgress() - granulator.getTotalProcessTime() / 2) <= 1,
+                "Half way the arrow should be half full, is at " + granulator.getProgress() + " of " + granulator.getTotalProcessTime());
+        runTicks(helper, granulatorPos, granulator, ticks - ticks / 2 - 1);
+        helper.assertTrue(granulator.getItem(FuelMachineBlockEntity.SLOT_OUTPUT).isEmpty(), "The granulator should need all nine operations");
+        runTicks(helper, granulatorPos, granulator, 1);
+        ItemStack granulated = granulator.getItem(FuelMachineBlockEntity.SLOT_OUTPUT);
+        helper.assertTrue(granulated.is(ModItems.GRANULATED_IRON.get()) && granulated.getCount() == 18, "Expected 18 Granulated Iron, got " + granulated);
+        helper.assertTrue(granulator.getItem(FuelMachineBlockEntity.SLOT_INPUT).isEmpty(), "The raw iron block should be used up");
+
+        var cell = be(helper, cellPos, FrothFlotationCellBlockEntity.class);
+        MachineEnergyStorage energy = (MachineEnergyStorage) cell.getEnergyHandler();
+        cell.getWater().fill(Fluids.WATER, 9 * FrothFlotationCellBlockEntity.WATER_PER_OPERATION.get());
+        cell.getOxygen().fill(ModFluids.OXYGEN.get(), 9 * FrothFlotationCellBlockEntity.OXYGEN_PER_OPERATION.get());
+        cell.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON_BLOCK));
+        int used = 0;
+        for (int i = 0; i < 9 * cell.getTotalProcessTime(); i++) {
+            helper.assertTrue(cell.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT).isEmpty(), "The cell should need all nine operations");
+            energy.set(energy.getCapacity());
+            runTicks(helper, cellPos, cell, 1);
+            used += energy.getCapacity() - energy.getEnergy();
+        }
+        ItemStack concentrate = cell.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+        helper.assertTrue(concentrate.is(ModItems.CONCENTRATE_IRON.get()) && concentrate.getCount() == 36, "Expected 36 Iron Concentrate, got " + concentrate);
+        helper.assertTrue(cell.getWater().getAmount() == 0 && cell.getOxygen().getAmount() == 0, "The fluids for nine operations should be used up");
+        int expected = 9 * cell.getTotalProcessTime() * FrothFlotationCellBlockEntity.ENERGY_PER_TICK.get();
+        helper.assertTrue(used == expected, "Expected " + expected + " FE used, was " + used);
+        helper.succeed();
+    }
+
+    /** Runs a machine's own tick this many times right now. */
+    private static void runTicks(GameTestHelper helper, BlockPos pos, TickingMachine machine, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            machine.serverTick(helper.getLevel(), helper.absolutePos(pos), helper.getBlockState(pos));
+        }
     }
 
     /**
@@ -1781,6 +1924,59 @@ public final class ModGameTests {
         EnergyBatteryBlockEntity west = be(helper, pos.west(), EnergyBatteryBlockEntity.class);
         helper.succeedWhen(() -> helper.assertTrue(east.getEnergy() >= 10_000 && west.getEnergy() >= 10_000,
                 "Both batteries should be charging: " + east.getEnergy() + " / " + west.getEnergy() + " FE"));
+    }
+
+    /**
+     * Right-clicking a Creative Energy Battery opens its side config (owner, 2026-12-22). A face switches between Output
+     * and None only; a None face connects to nothing and powers nothing, the others carry on. The item keeps the settings.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void creativeBatterySideConfig(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.CREATIVE_ENERGY_BATTERY.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        CreativeEnergyBatteryBlockEntity creative = be(helper, pos, CreativeEnergyBatteryBlockEntity.class);
+        RegistryFriendlyByteBuf sent = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        // a mock server player's connection can't take the open-screen packet, so this one keeps the menu and its data
+        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "side-config-test")) {
+            @Override
+            public OptionalInt openMenu(@Nullable MenuProvider provider, @Nullable Consumer<RegistryFriendlyByteBuf> extraData) {
+                containerMenu = provider.createMenu(1, getInventory(), this);
+                extraData.accept(sent);
+                return OptionalInt.of(1);
+            }
+        };
+        BlockPos absolute = helper.absolutePos(pos);
+        player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(absolute).add(0, 0.5, 0), Direction.UP, absolute, false));
+        if (!(player.containerMenu instanceof SideConfigMenu menu)) {
+            throw new GameTestAssertException("Right-click should open the side config, opened " + player.containerMenu);
+        }
+        SideConfigMenu client = SideConfigMenu.client(1, player.getInventory(), sent);
+        helper.assertTrue("creative_energy_battery".equals(client.blockName()) && !client.hasInput(),
+                "The client's menu should name the battery and offer no Input");
+
+        // Facing north, the left side (as you look at the front) is east.
+        int left = MachineControls.BUTTON_FIRST_SIDE + RelativeSide.LEFT.ordinal();
+        helper.assertTrue(menu.getSideMode(RelativeSide.LEFT) == SideMode.OUTPUT, "Every face should start on Output");
+        menu.clickMenuButton(player, left);
+        helper.assertTrue(menu.getSideMode(RelativeSide.LEFT) == SideMode.NONE, "Output should switch to None, got " + menu.getSideMode(RelativeSide.LEFT));
+        menu.clickMenuButton(player, left);
+        helper.assertTrue(menu.getSideMode(RelativeSide.LEFT) == SideMode.OUTPUT, "None should switch back to Output, got " + menu.getSideMode(RelativeSide.LEFT));
+        menu.clickMenuButton(player, left);
+        helper.assertTrue(creative.getEnergyHandler(Direction.EAST) == null && creative.getEnergyHandler(Direction.WEST) != null,
+                "Only the None face should lose its FE connection");
+        MachineSettings kept = creative.collectComponents().get(ModDataComponents.MACHINE_SETTINGS.get());
+        helper.assertTrue(kept != null && kept.sides() == creative.getControls().packSides(), "The picked-up item should keep the side settings");
+
+        helper.setBlock(pos.east(), ModBlocks.ENERGY_BATTERY.get());
+        helper.setBlock(pos.west(), ModBlocks.ENERGY_BATTERY.get());
+        EnergyBatteryBlockEntity east = be(helper, pos.east(), EnergyBatteryBlockEntity.class);
+        EnergyBatteryBlockEntity west = be(helper, pos.west(), EnergyBatteryBlockEntity.class);
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(west.getEnergy() > 0, "The Output side should still charge its battery");
+            helper.assertTrue(east.getEnergy() == 0, "The None side should give nothing, gave " + east.getEnergy() + " FE");
+            helper.succeed();
+        });
     }
 
     /**
@@ -2245,6 +2441,31 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+    /** Extract sides pull from the Creative Chest: an Item Pipe into a chest, a Fusion Item Pipe into a Froth Flotation Cell. */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void creativeChestFeedsItemPipes(GameTestHelper helper) {
+        BlockPos chestPos = new BlockPos(3, 2, 1);
+        BlockPos cellPos = new BlockPos(3, 2, 3);
+        for (int z = 1; z <= 3; z += 2) {
+            BlockPos creative = new BlockPos(0, 2, z);
+            helper.setBlock(creative, ModBlocks.CREATIVE_CHEST.get());
+            be(helper, creative, CreativeChestBlockEntity.class).setItem(new ItemStack(Items.RAW_IRON));
+            for (int x = 1; x <= 2; x++) {
+                helper.setBlock(new BlockPos(x, 2, z), z == 1 ? ModBlocks.ITEM_PIPE.get() : ModBlocks.FUSION_ITEM_PIPE.get());
+            }
+            ItemPipeBlock.setMode(helper.getLevel(), helper.absolutePos(new BlockPos(1, 2, z)), Direction.WEST, ItemPipeBlock.Mode.EXTRACT);
+            helper.setBlock(new BlockPos(1, 3, z), Blocks.REDSTONE_BLOCK);
+        }
+        helper.setBlock(chestPos, Blocks.CHEST); // after the pipes: placing a block is what joins them to it here
+        helper.setBlock(cellPos, ModBlocks.FROTH_FLOTATION_CELL.get());
+        helper.succeedWhen(() -> {
+            int inChest = be(helper, chestPos, ChestBlockEntity.class).countItem(Items.RAW_IRON);
+            int inCell = be(helper, cellPos, FrothFlotationCellBlockEntity.class).countItem(Items.RAW_IRON);
+            helper.assertTrue(inChest >= 16, "The Item Pipe should bring raw iron to the chest, has " + inChest);
+            helper.assertTrue(inCell == 64, "The Fusion Item Pipe should fill the cell's input with raw iron, has " + inCell);
+        });
+    }
+
     /**
      * The Creative Chest gives its item endlessly through its capability (a full stack per pull, however often) and takes
      * nothing in. (26.1 pulls 10,000 at once in a transaction; an IItemHandler slot gives a stack at a time.)
@@ -2402,6 +2623,7 @@ public final class ModGameTests {
             miner.handleButton(OreMinerBlockEntity.BUTTON_RUN); // Start (from chunk 0)
             miner.jumpTo(1); // its own chunk
         });
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
         helper.succeedWhen(() -> {
             helper.assertBlockPresent(Blocks.DEEPSLATE, emerald);
             helper.assertBlockPresent(Blocks.STONE, quartz);
@@ -2414,6 +2636,7 @@ public final class ModGameTests {
                 quartzes += stack.is(Items.QUARTZ) ? stack.getCount() : 0;
             }
             helper.assertTrue(emeralds == 1 && quartzes == 1, "Expected an emerald and a quartz in the outputs, got " + emeralds + " / " + quartzes);
+            assertUsage(helper, miner, player, 150); // 3,000 FE per ore over 20 ticks
             miner.getControls().setRedstone(RedstoneMode.HIGH); // stop it before it reaches the next chunk
         });
     }
@@ -3242,6 +3465,16 @@ public final class ModGameTests {
         return be(helper, controllerPos, FusionReactorBlockEntity.class);
     }
 
+    /** A water source block walled in with stone, so it can't flow (blocks already around it stay). */
+    private static void placeContainedWater(GameTestHelper helper, BlockPos pos) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (helper.getBlockState(pos.relative(direction)).isAir()) {
+                helper.setBlock(pos.relative(direction), Blocks.STONE);
+            }
+        }
+        helper.setBlock(pos, Blocks.WATER);
+    }
+
     /** An Atmospheric Water Generator facing north, optionally with an Air Filter. */
     private static AtmosphericWaterGeneratorBlockEntity placeWaterGenerator(GameTestHelper helper, BlockPos pos, boolean filter) {
         helper.setBlock(pos, ModBlocks.ATMOSPHERIC_WATER_GENERATOR.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
@@ -3321,6 +3554,52 @@ public final class ModGameTests {
     }
 
     private ModGameTests() {}
+
+    /**
+     * The Energy tab's numbers: FE used per tick with upgrades and every working lane counted, 0 while idle, and the FE
+     * stored.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void energyTabShowsUsage(GameTestHelper helper) {
+        BlockPos fastPos = new BlockPos(0, 2, 2);
+        BlockPos factoryPos = new BlockPos(1, 2, 2);
+        BlockPos idlePos = new BlockPos(2, 2, 2);
+        BlockPos electrolyserPos = new BlockPos(3, 2, 2);
+        helper.setBlock(fastPos, ModBlocks.PLASMA_GRANULATOR.get());
+        helper.setBlock(factoryPos, ModBlocks.PLASMA_GRANULATING_FACTORY.get());
+        helper.setBlock(idlePos, ModBlocks.PLASMA_GRANULATOR.get());
+        helper.setBlock(electrolyserPos, ModBlocks.ELECTROLYSER.get());
+        ElectricMachineBlockEntity fast = be(helper, fastPos, ElectricMachineBlockEntity.class);
+        ElectricMachineBlockEntity factory = be(helper, factoryPos, ElectricMachineBlockEntity.class);
+        ElectricMachineBlockEntity idle = be(helper, idlePos, ElectricMachineBlockEntity.class);
+        FluidMachineBlockEntity electrolyser = be(helper, electrolyserPos, FluidMachineBlockEntity.class);
+        for (ElectricMachineBlockEntity machine : List.of(fast, factory, idle)) {
+            ((MachineEnergyStorage) machine.getEnergyHandler()).set(40_000);
+        }
+        fast.getUpgrades().setItem(0, new ItemStack(ModItems.SPEED_UPGRADE.get(), 4)); // 3x speed at 2x FE per operation
+        fast.setItem(fast.inputSlot(0), new ItemStack(Items.RAW_IRON, 16));
+        for (int lane = 0; lane < factory.lanes(); lane++) {
+            factory.setItem(factory.inputSlot(lane), new ItemStack(Items.RAW_IRON, 16));
+        }
+        electrolyser.setEnergy(10_000);
+        electrolyser.getTanks().get(ElectrolyserBlockEntity.TANK_WATER).fill(Fluids.WATER, 1_000);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        helper.runAfterDelay(5, () -> {
+            int perTick = MachineConfig.PLASMA_GRANULATOR_ENERGY_PER_TICK.get();
+            assertUsage(helper, fast, player, 6 * perTick);
+            assertUsage(helper, factory, player, factory.lanes() * perTick);
+            assertUsage(helper, idle, player, 0);
+            assertUsage(helper, electrolyser, player, ElectrolyserBlockEntity.MAX_HYDROGEN_PER_TICK.get() * ElectrolyserBlockEntity.ENERGY_PER_HYDROGEN.get());
+            helper.assertTrue(((ControllableMenu) idle.createMenu(0, player.getInventory(), player)).getEnergy() == 40_000,
+                    "The idle granulator's tab should say 40,000 FE stored");
+            helper.succeed();
+        });
+    }
+
+    private static void assertUsage(GameTestHelper helper, MenuProvider machine, Player player, int expected) {
+        int usage = ((ControllableMenu) machine.createMenu(0, player.getInventory(), player)).getEnergyUsage();
+        helper.assertTrue(usage == expected, machine.getDisplayName().getString() + " shows " + usage + " FE/t instead of " + expected);
+    }
 
     /**
      * The fluid machines send which upgrades they take to the GUI (owner, 2026-12-01: the Isotope Separator's panel said

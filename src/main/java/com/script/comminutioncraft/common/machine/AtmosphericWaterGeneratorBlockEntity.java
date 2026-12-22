@@ -11,6 +11,7 @@ import com.script.comminutioncraft.common.registry.ModBlockEntities;
 import com.script.comminutioncraft.common.registry.ModDataComponents;
 import com.script.comminutioncraft.common.registry.ModItems;
 import com.script.comminutioncraft.common.util.Transfer;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -44,8 +45,8 @@ import org.jetbrains.annotations.Nullable;
  * (water -> Electrolyser -> hydrogen -> Plasma Generator -> plasma -> MHD Generator -> FE), and a water supply for the
  * Ore Washer.
  * <p>
- * It breathes: every face touching an air block is an intake making {@link #WATER_PER_INTAKE} mB/t at 100% humidity
- * (fully walled in = nothing). Humidity comes from the biome (see {@link #humidity}): almost nothing in a desert,
+ * It needs a water source block on its left and right (owner, 2026-12-22): each makes {@link #WATER_PER_SOURCE} mB/t in
+ * plains and is never used up. The biome's humidity (see {@link #humidity}) scales that: almost nothing in a desert,
  * more by a river, none where water evaporates (the Nether). An Air Filter doubles the output and wears 1 point
  * per {@link #MB_PER_FILTER_WEAR} mB. Water goes out of the faces set to Output.
  */
@@ -56,13 +57,15 @@ public class AtmosphericWaterGeneratorBlockEntity extends BaseContainerBlockEnti
     private static final int[] SLOTS_FILTER = {SLOT_FILTER};
     private static final int[] SLOTS_NONE = {};
 
-    public static final ConfigDouble WATER_PER_INTAKE = MachineConfig.ATMOSPHERIC_WATER_GENERATOR_WATER_PER_OPEN_FACE;
+    public static final ConfigInt WATER_PER_SOURCE = MachineConfig.ATMOSPHERIC_WATER_GENERATOR_WATER_PER_SOURCE;
     public static final ConfigDouble HUMIDITY_MAX = MachineConfig.ATMOSPHERIC_WATER_GENERATOR_HUMIDITY_MAX;
     public static final ConfigDouble HUMIDITY_WATER_BIOME = MachineConfig.ATMOSPHERIC_WATER_GENERATOR_HUMIDITY_WATER_BIOME_MULTIPLIER;
     public static final ConfigDouble HUMIDITY_PER_DOWNFALL = MachineConfig.ATMOSPHERIC_WATER_GENERATOR_HUMIDITY_PER_DOWNFALL;
     public static final ConfigDouble HUMIDITY_BASE = MachineConfig.ATMOSPHERIC_WATER_GENERATOR_HUMIDITY_BASE;
     public static final ConfigDouble FILTER_MULTIPLIER = MachineConfig.ATMOSPHERIC_WATER_GENERATOR_FILTER_MULTIPLIER;
     public static final int FILTER_DURABILITY = 10_000;
+    /** Plains' rainfall: the output numbers are for plains, other biomes are measured against it. */
+    private static final float PLAINS_DOWNFALL = 0.4F;
     public static final ConfigInt MB_PER_FILTER_WEAR = MachineConfig.ATMOSPHERIC_WATER_GENERATOR_WATER_PER_FILTER_WEAR;
     public static final ConfigInt WATER_CAPACITY = MachineConfig.ATMOSPHERIC_WATER_GENERATOR_WATER_CAPACITY;
     /** Max mB pushed out per tick, across all output faces. */
@@ -72,9 +75,9 @@ public class AtmosphericWaterGeneratorBlockEntity extends BaseContainerBlockEnti
     // ContainerData indices, synced to the open GUI
     public static final int DATA_WATER = 0;
     public static final int DATA_WATER_CAPACITY = 1;
-    public static final int DATA_INTAKE = 2;
-    /** mB per tick x 10 (it makes fractions of a mB per tick in dry biomes). */
-    public static final int DATA_RATE_TENTHS = 3;
+    public static final int DATA_SOURCES = 2;
+    /** mB per tick, rounded. */
+    public static final int DATA_RATE = 3;
     public static final int DATA_HUMIDITY = 4;
     public static final int DATA_REDSTONE = 5;
     public static final int DATA_SIDES = 6;
@@ -84,7 +87,7 @@ public class AtmosphericWaterGeneratorBlockEntity extends BaseContainerBlockEnti
     private final MachineFluidTank tank = new MachineFluidTank(WATER_CAPACITY.get(),
             resource -> resource.is(NeoForgeMod.WATER_TYPE.value()), this::setChanged);
     private final MachineControls controls = new MachineControls(MachineControls.outputBelow(), this::onControlsChanged);
-    private int intake;
+    private int sources;
     private float humidity;
     /** mB made per tick right now (for the GUI and Jade). */
     private float rate;
@@ -99,8 +102,8 @@ public class AtmosphericWaterGeneratorBlockEntity extends BaseContainerBlockEnti
             return switch (index) {
                 case DATA_WATER -> tank.getAmount();
                 case DATA_WATER_CAPACITY -> tank.getCapacity();
-                case DATA_INTAKE -> intake;
-                case DATA_RATE_TENTHS -> Math.round(rate * 10);
+                case DATA_SOURCES -> sources;
+                case DATA_RATE -> Math.round(rate);
                 case DATA_HUMIDITY -> Math.round(humidity * 100);
                 case DATA_REDSTONE -> controls.redstone().ordinal();
                 case DATA_SIDES -> controls.packSides();
@@ -133,8 +136,9 @@ public class AtmosphericWaterGeneratorBlockEntity extends BaseContainerBlockEnti
         return tank;
     }
 
-    public int getIntake() {
-        return intake;
+    /** Water source blocks beside it (0-2). */
+    public int getSources() {
+        return sources;
     }
 
     public float getHumidity() {
@@ -171,15 +175,22 @@ public class AtmosphericWaterGeneratorBlockEntity extends BaseContainerBlockEnti
         return Math.min(humidity, HUMIDITY_MAX.getFloat());
     }
 
-    /** Faces touching an air block. */
-    static int countIntakes(ServerLevel level, BlockPos pos) {
-        int open = 0;
-        for (Direction direction : Direction.values()) {
-            if (level.getBlockState(pos.relative(direction)).isAir()) {
-                open++;
+    /** mB/t made here with a filter or without, given the water source blocks beside it. */
+    public static float waterPerTick(int sources, float humidity, boolean filtered) {
+        float plains = Math.max(0.01F, HUMIDITY_BASE.getFloat() + HUMIDITY_PER_DOWNFALL.getFloat() * PLAINS_DOWNFALL);
+        return sources * WATER_PER_SOURCE.get() * humidity / plains * (filtered ? FILTER_MULTIPLIER.getFloat() : 1);
+    }
+
+    /** Water source blocks on the left and right of the front. */
+    private static int countSources(ServerLevel level, BlockPos pos, BlockState state) {
+        Direction left = state.getValue(MachineBlock.FACING).getClockWise();
+        int sources = 0;
+        for (Direction side : List.of(left, left.getOpposite())) {
+            if (level.getFluidState(pos.relative(side)).isSourceOfType(Fluids.WATER)) {
+                sources++;
             }
         }
-        return open;
+        return sources;
     }
 
     // ---- Ticking ----
@@ -196,12 +207,12 @@ public class AtmosphericWaterGeneratorBlockEntity extends BaseContainerBlockEnti
 
     @Override
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
-        intake = countIntakes(level, pos);
+        sources = countSources(level, pos, state);
         humidity = humidity(level, pos);
         rate = 0;
         // Switched off by redstone: makes no water, but the water in its tank still goes out.
         if (controls.canRun(level, pos)) {
-            breathe(level);
+            makeWater(level);
         } else {
             litCooldown = 0;
         }
@@ -217,10 +228,10 @@ public class AtmosphericWaterGeneratorBlockEntity extends BaseContainerBlockEnti
         }
     }
 
-    /** One tick of drawing water from the air (and wearing the filter). */
-    private void breathe(ServerLevel level) {
+    /** One tick of making water (and wearing the filter). */
+    private void makeWater(ServerLevel level) {
         boolean filtered = hasFilter();
-        float perTick = intake * WATER_PER_INTAKE.getFloat() * humidity * (filtered ? FILTER_MULTIPLIER.getFloat() : 1);
+        float perTick = waterPerTick(sources, humidity, filtered);
         if (perTick > 0 && tank.getSpace() > 0) {
             rate = perTick;
             partial += perTick;

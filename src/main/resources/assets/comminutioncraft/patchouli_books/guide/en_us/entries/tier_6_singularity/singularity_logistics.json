@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(bold)Singularity Circuit$(): an Antimatter Circuit and 50 mB of antimatter in the Circuit Assembler.$(br2)$(bold)Singularity Cable$(): 512,000 FE/t per network, exactly one reactor's output."
+      "text": "$(bold)Singularity Circuit$(): an Antimatter Circuit and 50 mB of antimatter in the Assembler.$(br2)$(bold)Singularity Cable$(): 512,000 FE/t per network, exactly one reactor's output."
     },
     {
       "type": "patchouli:text",

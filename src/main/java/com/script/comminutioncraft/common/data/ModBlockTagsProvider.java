@@ -105,6 +105,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.ANTIMATTER_SMELTER.get())
                 .add(ModBlocks.FROTH_FLOTATION_CELL.get())
                 .add(ModBlocks.ANTIMATTER_WASHER.get())
+                .add(ModBlocks.ANTIMATTER_ELECTROLYSER.get())
                 .add(ModBlocks.ANTIMATTER_PURIFIER.get())
                 .add(ModBlocks.ANNIHILATION_GENERATOR.get())
                 .add(ModBlocks.ANTIMATTER_CABLE.get())

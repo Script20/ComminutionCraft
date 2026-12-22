@@ -12,7 +12,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * Tier 3's fluids: Plasma (the Circuit Assembler uses it, the MHD Generator burns it for FE), Hydrogen (what plasma is
+ * Tier 3's fluids: Plasma (the Assembler uses it, the MHD Generator burns it for FE), Hydrogen (what plasma is
  * made from) and Oxygen (the Electrolyser's by-product, kept for later tiers); tier 4's Deuterium (spun out of water)
  * and Tritium (bred from deuterium), the fusion fuel. They only live in tanks, pipes and
  * machines (no bucket, no world block), so their properties don't set a bucket or block. Textures come from the

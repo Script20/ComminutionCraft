@@ -330,7 +330,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
         // ---- Tier 4 ----
 
-        // The "plasma-forged parts": the Circuit Assembler forges plating and fusion circuits with plasma.
+        // The "plasma-forged parts": the Assembler forges plating and fusion circuits with plasma.
         output.accept(key("assembling/reactor_plating"),
                 new AssemblingRecipe(Ingredient.of(ProcessedMetal.commonItemTag("storage_blocks/iron")), new ItemStack(ModItems.REACTOR_PLATING.get(), 2)),
                 null);
@@ -534,7 +534,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_antimatter_circuit", has(ModItems.ANTIMATTER_CIRCUIT.get()))
                 .save(output, key("antimatter_energy_battery"));
 
-        // The 4x step and the ore machines: each is its tier-3/4 machine wrapped in reactor plating with Antimatter Circuits
+        // The 4x step and the machines: each is its tier-3/4 machine wrapped in reactor plating with Antimatter Circuits
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.FROTH_FLOTATION_CELL.get())
                 .pattern("PAP")
                 .pattern("GWG")
@@ -549,6 +549,7 @@ public class ModRecipeProvider extends RecipeProvider {
         antimatterMachine(output, ModItems.ANTIMATTER_SMELTER.get(), ModItems.PLASMA_SMELTER.get());
         antimatterMachine(output, ModItems.ANTIMATTER_WASHER.get(), ModItems.ORE_WASHER.get());
         antimatterMachine(output, ModItems.ANTIMATTER_PURIFIER.get(), ModItems.ORE_PURIFIER.get());
+        antimatterMachine(output, ModItems.ANTIMATTER_ELECTROLYSER.get(), ModItems.ELECTROLYSER.get());
 
         // Item Pipe (owner): iron top and bottom, glass either side of an Electronic Circuit
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ITEM_PIPE.get(), 8)
@@ -706,7 +707,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_plasma_generator", has(ModItems.PLASMA_GENERATOR.get()))
                 .save(output, key("circuit_assembler"));
 
-        // The Circuit Assembler makes Plasma Circuits, so it can't need one itself.
+        // The Assembler makes Plasma Circuits, so it can't need one itself.
         output.accept(key("assembling/plasma_circuit"),
                 new AssemblingRecipe(Ingredient.of(ModItems.ELECTRONIC_CIRCUIT.get()), new ItemStack(ModItems.PLASMA_CIRCUIT.get())),
                 null);

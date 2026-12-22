@@ -130,6 +130,10 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<OreWasherMenu>> ANTIMATTER_WASHER =
             MENUS.register("antimatter_washer", () -> new MenuType<>(OreWasherMenu::clientAntimatter, FeatureFlags.VANILLA_SET));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidMachineMenu>> ANTIMATTER_ELECTROLYSER = MENUS.register("antimatter_electrolyser",
+            () -> new MenuType<>((id, inventory) -> FluidMachineMenu.client(ModMenus.ANTIMATTER_ELECTROLYSER.get(), id, inventory,
+                    ElectrolyserBlockEntity.TANK_COUNT), FeatureFlags.VANILLA_SET));
+
     public static final DeferredHolder<MenuType<?>, MenuType<OrePurifierMenu>> ANTIMATTER_PURIFIER =
             MENUS.register("antimatter_purifier", () -> new MenuType<>(OrePurifierMenu::clientAntimatter, FeatureFlags.VANILLA_SET));
 

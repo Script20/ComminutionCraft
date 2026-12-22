@@ -5,6 +5,7 @@ import com.script.comminutioncraft.common.cable.EnergyCableBlockEntity;
 import com.script.comminutioncraft.common.cable.FluidPipeBlockEntity;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlockEntity;
 import com.script.comminutioncraft.common.machine.AnnihilationGeneratorBlockEntity;
+import com.script.comminutioncraft.common.machine.AntimatterElectrolyserBlockEntity;
 import com.script.comminutioncraft.common.machine.AntimatterGranulatorBlockEntity;
 import com.script.comminutioncraft.common.machine.AntimatterPurifierBlockEntity;
 import com.script.comminutioncraft.common.machine.AntimatterSmelterBlockEntity;
@@ -184,6 +185,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntimatterWasherBlockEntity>> ANTIMATTER_WASHER =
             BLOCK_ENTITY_TYPES.register("antimatter_washer",
                     () -> BlockEntityType.Builder.of(AntimatterWasherBlockEntity::new, ModBlocks.ANTIMATTER_WASHER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntimatterElectrolyserBlockEntity>> ANTIMATTER_ELECTROLYSER =
+            BLOCK_ENTITY_TYPES.register("antimatter_electrolyser",
+                    () -> BlockEntityType.Builder.of(AntimatterElectrolyserBlockEntity::new, ModBlocks.ANTIMATTER_ELECTROLYSER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntimatterPurifierBlockEntity>> ANTIMATTER_PURIFIER =
             BLOCK_ENTITY_TYPES.register("antimatter_purifier",

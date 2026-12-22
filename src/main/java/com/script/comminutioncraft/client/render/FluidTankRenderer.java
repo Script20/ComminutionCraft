@@ -2,7 +2,10 @@ package com.script.comminutioncraft.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import com.script.comminutioncraft.common.machine.CreativeFluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
+import com.script.comminutioncraft.common.machine.MachineBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -36,7 +39,12 @@ public class FluidTankRenderer implements BlockEntityRenderer<FluidTankBlockEnti
         ResourceLocation block = BuiltInRegistries.BLOCK.getKey(tank.getBlockState().getBlock());
         VertexConsumer buffer = buffers.getBuffer(Sheets.translucentCullBlockSheet());
         PoseStack.Pose pose = poseStack.last();
-        drawWalls(buffer, pose, block, light);
+        // Only the Creative Fluid Tank's block model turns, so only its inner walls turn with it.
+        float turn = tank instanceof CreativeFluidTankBlockEntity ? 180 - tank.getBlockState().getValue(MachineBlock.FACING).toYRot() : 0;
+        poseStack.pushPose();
+        poseStack.rotateAround(Axis.YP.rotationDegrees(turn), 0.5F, 0.5F, 0.5F);
+        drawWalls(buffer, poseStack.last(), block, light);
+        poseStack.popPose();
 
         FluidStack stack = tank.getTank().getStack();
         if (stack.isEmpty() || tank.getLevel() == null) {

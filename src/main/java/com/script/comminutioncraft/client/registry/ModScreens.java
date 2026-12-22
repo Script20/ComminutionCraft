@@ -84,6 +84,7 @@ public final class ModScreens {
                 (menu, inventory, title) -> OreWasherScreen.antimatter((OreWasherMenu) menu, inventory, title));
         event.<ElectricMachineMenu, OrePurifierScreen>register(ModMenus.ANTIMATTER_PURIFIER.get(),
                 (menu, inventory, title) -> OrePurifierScreen.antimatter((OrePurifierMenu) menu, inventory, title));
+        event.register(ModMenus.ANTIMATTER_ELECTROLYSER.get(), FluidMachineScreen::antimatterElectrolyser);
         event.register(ModMenus.ANTIMATTER_ENERGY_BATTERY.get(), EnergyBatteryScreen::antimatter);
 
         // Tier 6 - Singularity

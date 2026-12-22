@@ -13,6 +13,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -47,6 +48,16 @@ public class ElectrolyserBlockEntity extends FluidMachineBlockEntity {
         super(ModBlockEntities.ELECTROLYSER.get(), pos, state, ENERGY_CAPACITY.get(), MAX_ENERGY_INPUT.get(), 0, true);
     }
 
+    /** For the antimatter version, with its own type and energy numbers. */
+    protected ElectrolyserBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int energyCapacity, int maxEnergyInput) {
+        super(type, pos, state, energyCapacity, maxEnergyInput, 0, true);
+    }
+
+    /** Most mB of hydrogen made per tick, before Speed upgrades. */
+    protected int hydrogenPerTick() {
+        return MAX_HYDROGEN_PER_TICK.get();
+    }
+
     @Override
     protected Collection<Fluid> consumedFluids() {
         return List.of(Fluids.WATER);
@@ -55,7 +66,7 @@ public class ElectrolyserBlockEntity extends FluidMachineBlockEntity {
     @Override
     protected int work(ServerLevel level) {
         int make = convert(water, Fluids.WATER, WATER_PER_HYDROGEN.get(),
-                hydrogen, ModFluids.HYDROGEN.get(), MAX_HYDROGEN_PER_TICK.get(), ENERGY_PER_HYDROGEN.get());
+                hydrogen, ModFluids.HYDROGEN.get(), hydrogenPerTick(), ENERGY_PER_HYDROGEN.get());
         oxygenHalves += make;
         int madeOxygen = oxygenHalves / 2;
         oxygenHalves %= 2;

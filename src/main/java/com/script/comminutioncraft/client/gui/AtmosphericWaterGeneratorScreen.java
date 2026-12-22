@@ -2,23 +2,23 @@ package com.script.comminutioncraft.client.gui;
 
 import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.machine.AtmosphericWaterGeneratorMenu;
-import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * GUI for the Atmospheric Water Generator: water gauge (right), the Air Filter slot, and an air -> water strip whose
- * three intake dots light up with the open faces (one dot per two faces) and whose water dot lights while it's
- * making water. Intake, humidity and rate are written above. Sheet layout: see tools/gui_dark_chassis.py.
+ * GUI for the Atmospheric Water Generator: water gauge (right), the Air Filter slot, and a strip whose two dots
+ * light up for the water source blocks on its left and right and whose last dot lights while it's making water.
+ * Sources, humidity and rate are written above. Sheet layout: see tools/gui_dark_chassis.py.
  */
 public class AtmosphericWaterGeneratorScreen extends MachineScreen<AtmosphericWaterGeneratorMenu> {
     private static final ResourceLocation TEXTURE = ComminutionCraft.id("textures/gui/container/atmospheric_water_generator.png");
     private static final int LABEL_COLOR = 0xFF9EA4B0;
     private static final int WARNING_COLOR = 0xFFFFB04A;
-    private static final int AIR_COLOR = 0xFFC4DAEC;
     private static final int WATER_COLOR = 0xFF5696E4;
+    private static final int SOURCES_Y = 20;
+    private static final int RATE_RIGHT = 150;
 
     public AtmosphericWaterGeneratorScreen(AtmosphericWaterGeneratorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, TEXTURE, Tier.PLASMA);
@@ -26,20 +26,17 @@ public class AtmosphericWaterGeneratorScreen extends MachineScreen<AtmosphericWa
 
     @Override
     protected boolean isActive() {
-        return menu.getRateTenths() > 0;
+        return menu.getRate() > 0;
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTick, mouseX, mouseY);
         drawGauge(graphics, PLASMA_X, WATER_FLUID, menu.getWater(), menu.getWaterCapacity());
-        int litDots = Math.round(menu.getIntake() / 2.0F);
-        for (int i = 0; i < 3; i++) {
-            if (i < litDots) {
-                graphics.fill(leftPos + 67 + i * 8, topPos + 31, leftPos + 69 + i * 8, topPos + 33, AIR_COLOR);
-            }
+        for (int i = 0; i < menu.getSources(); i++) {
+            graphics.fill(leftPos + 75 + i * 8, topPos + 31, leftPos + 77 + i * 8, topPos + 33, WATER_COLOR);
         }
-        if (menu.getRateTenths() > 0) {
+        if (menu.getRate() > 0) {
             graphics.fill(leftPos + 103, topPos + 31, leftPos + 105, topPos + 33, WATER_COLOR);
         }
     }
@@ -47,10 +44,11 @@ public class AtmosphericWaterGeneratorScreen extends MachineScreen<AtmosphericWa
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
-        graphics.drawString(font, Component.translatable("gui.comminutioncraft.intake", menu.getIntake()), 30, 20, LABEL_COLOR, false);
+        graphics.drawString(font, Component.translatable("gui.comminutioncraft.water_sources", menu.getSources()), 30, SOURCES_Y,
+                menu.getSources() == 0 ? WARNING_COLOR : LABEL_COLOR, false);
         graphics.drawString(font, Component.translatable("gui.comminutioncraft.humidity", menu.getHumidity()), 30, 40, LABEL_COLOR, false);
-        graphics.drawString(font, Component.translatable("gui.comminutioncraft.fluid_rate",
-                String.format(Locale.ROOT, "%.1f", menu.getRateTenths() / 10.0F)), 110, 20, LABEL_COLOR, false);
+        Component rate = Component.translatable("gui.comminutioncraft.fluid_rate", formatFe(menu.getRate()));
+        graphics.drawString(font, rate, RATE_RIGHT - font.width(rate), SOURCES_Y, LABEL_COLOR, false);
         if (!menu.hasFilter()) {
             graphics.drawString(font, Component.translatable("gui.comminutioncraft.no_filter"), 102, 57, WARNING_COLOR, false);
         }
@@ -60,6 +58,9 @@ public class AtmosphericWaterGeneratorScreen extends MachineScreen<AtmosphericWa
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderTooltip(graphics, mouseX, mouseY);
         gaugeTooltip(graphics, mouseX, mouseY, PLASMA_X, "gui.comminutioncraft.water", menu.getWater(), menu.getWaterCapacity());
+        if (isHovering(30, SOURCES_Y, 65, 9, mouseX, mouseY)) {
+            graphics.renderTooltip(font, Component.translatable("gui.comminutioncraft.water_sources.desc"), mouseX, mouseY);
+        }
         if (!menu.hasFilter() && isHovering(79, 52, 18, 18, mouseX, mouseY)) {
             graphics.renderTooltip(font, Component.translatable("gui.comminutioncraft.no_filter.desc"), mouseX, mouseY);
         }

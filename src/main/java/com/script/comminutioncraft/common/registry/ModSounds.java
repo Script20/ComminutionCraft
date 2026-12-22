@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, ComminutionCraft.MODID);
 
-    /** Every machine with a working loop; the name is the block id, except for the multiblocks (see {@link #ALIASES}). */
+    /** Every machine with a working loop; the name is the block id, except for those in {@link #ALIASES}. */
     public static final List<String> MACHINES = List.of(
             "coal_granulator", "coal_smelter",
             "electric_generator", "electric_granulator", "electric_smelter",
@@ -33,8 +33,9 @@ public final class ModSounds {
             "annihilation_generator", "antimatter_granulator", "antimatter_purifier", "antimatter_smelter",
             "antimatter_washer", "froth_flotation_cell", "particle_accelerator",
             "singularity_processor");
-    /** Controller block id -> its multiblock's sound name. */
+    /** Block id -> the sound name it shares (a controller: its multiblock's). */
     private static final Map<String, String> ALIASES = Map.of(
+            "antimatter_electrolyser", "electrolyser",
             "reactor_controller", "fusion_reactor",
             "accelerator_controller", "particle_accelerator");
 

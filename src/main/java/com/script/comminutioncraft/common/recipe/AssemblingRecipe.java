@@ -12,7 +12,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 
 /**
- * Circuit Assembler: one item in (e.g. an Electronic Circuit), a stack out; the plasma and FE come from the machine.
+ * Assembler: one item in (e.g. an Electronic Circuit), a stack out; the plasma and FE come from the machine.
  * An optional {@code "antimatter": mB} makes the recipe also use that much antimatter from the assembler's antimatter
  * tank (the Antimatter Circuit).
  */

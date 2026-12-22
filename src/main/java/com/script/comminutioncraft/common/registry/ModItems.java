@@ -89,9 +89,9 @@ public final class ModItems {
 
     // Crafting components
     public static final DeferredItem<Item> ELECTRONIC_CIRCUIT = ITEMS.registerSimpleItem("electronic_circuit");
-    /** Tier-3 recipes use it; the Circuit Assembler makes it from an Electronic Circuit and plasma. */
+    /** Tier-3 recipes use it; the Assembler makes it from an Electronic Circuit and plasma. */
     public static final DeferredItem<Item> PLASMA_CIRCUIT = ITEMS.registerSimpleItem("plasma_circuit");
-    // Tier 4: the "plasma-forged parts" (Circuit Assembler) and the reactor's fuel (Pellet Press)
+    // Tier 4: the "plasma-forged parts" (Assembler) and the reactor's fuel (Pellet Press)
     public static final DeferredItem<Item> FUSION_CIRCUIT = ITEMS.registerSimpleItem("fusion_circuit");
     public static final DeferredItem<Item> ANTIMATTER_CIRCUIT = ITEMS.registerSimpleItem("antimatter_circuit");
     public static final DeferredItem<Item> SINGULARITY_CIRCUIT = ITEMS.registerSimpleItem("singularity_circuit");
@@ -219,6 +219,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ANTIMATTER_SMELTER = ITEMS.registerSimpleBlockItem("antimatter_smelter", ModBlocks.ANTIMATTER_SMELTER);
     public static final DeferredItem<BlockItem> FROTH_FLOTATION_CELL = ITEMS.registerSimpleBlockItem("froth_flotation_cell", ModBlocks.FROTH_FLOTATION_CELL);
     public static final DeferredItem<BlockItem> ANTIMATTER_WASHER = ITEMS.registerSimpleBlockItem("antimatter_washer", ModBlocks.ANTIMATTER_WASHER);
+    public static final DeferredItem<BlockItem> ANTIMATTER_ELECTROLYSER = ITEMS.registerSimpleBlockItem("antimatter_electrolyser", ModBlocks.ANTIMATTER_ELECTROLYSER);
     public static final DeferredItem<BlockItem> ANTIMATTER_PURIFIER = ITEMS.registerSimpleBlockItem("antimatter_purifier", ModBlocks.ANTIMATTER_PURIFIER);
     public static final DeferredItem<BlockItem> ANNIHILATION_GENERATOR = ITEMS.registerSimpleBlockItem("annihilation_generator", ModBlocks.ANNIHILATION_GENERATOR);
     public static final DeferredItem<BlockItem> ANTIMATTER_CABLE = ITEMS.registerSimpleBlockItem("antimatter_cable", ModBlocks.ANTIMATTER_CABLE);

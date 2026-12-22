@@ -88,6 +88,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         furnace(ModBlocks.ANTIMATTER_SMELTER.get());
         furnace(ModBlocks.FROTH_FLOTATION_CELL.get());
         furnace(ModBlocks.ANTIMATTER_WASHER.get());
+        furnace(ModBlocks.ANTIMATTER_ELECTROLYSER.get());
         furnace(ModBlocks.ANTIMATTER_PURIFIER.get());
         furnace(ModBlocks.ANNIHILATION_GENERATOR.get());
         conduit(ModBlocks.ANTIMATTER_CABLE.get());

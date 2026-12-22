@@ -56,7 +56,7 @@ public final class ModRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MachineShapelessRecipe>> MACHINE_SHAPELESS_SERIALIZER =
             RECIPE_SERIALIZERS.register("machine_shapeless", () -> serializer(MachineShapelessRecipe.MAP_CODEC, MachineShapelessRecipe.STREAM_CODEC));
 
-    /** "comminutioncraft:assembling" — Circuit Assembler. */
+    /** "comminutioncraft:assembling" — Assembler. */
     public static final DeferredHolder<RecipeType<?>, RecipeType<AssemblingRecipe>> ASSEMBLING_TYPE =
             RECIPE_TYPES.register("assembling", () -> RecipeType.simple(ComminutionCraft.id("assembling")));
 

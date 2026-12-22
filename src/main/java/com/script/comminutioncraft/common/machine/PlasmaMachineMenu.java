@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 
-/** Menu for tier-3 machines that use plasma (the Circuit Assembler): the electric machine's layout plus a plasma gauge. */
+/** Menu for tier-3 machines that use plasma (the Assembler): the electric machine's layout plus a plasma gauge. */
 public class PlasmaMachineMenu extends ElectricMachineMenu {
     private final ContainerData data;
 
@@ -32,7 +32,7 @@ public class PlasmaMachineMenu extends ElectricMachineMenu {
         return data.get(PlasmaMachineBlockEntity.DATA_PLASMA_CAPACITY);
     }
 
-    /** The Circuit Assembler's antimatter tank (only it uses this menu). */
+    /** The Assembler's antimatter tank (only it uses this menu). */
     public int getAntimatter() {
         return data.getCount() > CircuitAssemblerBlockEntity.DATA_ANTIMATTER ? data.get(CircuitAssemblerBlockEntity.DATA_ANTIMATTER) : 0;
     }

@@ -20,7 +20,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A tier-3 processing machine that also uses plasma (the Circuit Assembler): the electric machine plus a plasma tank.
+ * A tier-3 processing machine that also uses plasma (the Assembler): the electric machine plus a plasma tank.
  * Each operation needs {@link #getPlasmaPerOperation()} mB of plasma on top of its FE; without either it pauses
  * (progress kept). Plasma comes in through Input faces (pipes, tanks, a Plasma Generator's Output face), like items do.
  * The other tier-3 machines run on FE alone.

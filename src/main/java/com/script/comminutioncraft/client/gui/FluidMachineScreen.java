@@ -38,11 +38,19 @@ public class FluidMachineScreen extends MachineScreen<FluidMachineMenu> {
 
     /** Water (in) -> hydrogen + oxygen (out). */
     public static FluidMachineScreen electrolyser(FluidMachineMenu menu, Inventory inventory, Component title) {
+        return electrolyser(menu, inventory, title, Tier.PLASMA);
+    }
+
+    public static FluidMachineScreen antimatterElectrolyser(FluidMachineMenu menu, Inventory inventory, Component title) {
+        return electrolyser(menu, inventory, title, Tier.ANTIMATTER);
+    }
+
+    private static FluidMachineScreen electrolyser(FluidMachineMenu menu, Inventory inventory, Component title, Tier tier) {
         return new FluidMachineScreen(menu, inventory, title, ComminutionCraft.id("textures/gui/container/electrolyser.png"),
                 List.of(new Gauge(0, 50, WATER_FLUID, "gui.comminutioncraft.water"),
                         new Gauge(1, 131, HYDROGEN_FLUID, "gui.comminutioncraft.hydrogen"),
                         new Gauge(2, PLASMA_X, OXYGEN_FLUID, "gui.comminutioncraft.oxygen")),
-                "gui.comminutioncraft.fluid_rate");
+                "gui.comminutioncraft.fluid_rate", tier);
     }
 
     /** Hydrogen (in) -> plasma (out). */

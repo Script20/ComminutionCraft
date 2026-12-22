@@ -16,7 +16,7 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.StreamServerDataProvider;
 import snownee.jade.api.config.IPluginConfig;
 
-/** Jade view for the Atmospheric Water Generator: "Intake 4/6 · Humidity 65% · 2.6 mB/t", and a note without an Air Filter (the water bar is Jade's own). */
+/** Jade view for the Atmospheric Water Generator: "Sources 2/2 · Humidity 65% · 256 mB/t", and a note without an Air Filter (the water bar is Jade's own). */
 public class WaterGeneratorProvider implements StreamServerDataProvider<BlockAccessor, WaterGeneratorProvider.Data> {
     public static final WaterGeneratorProvider INSTANCE = new WaterGeneratorProvider();
     public static final ResourceLocation UID = ComminutionCraft.id("water_generator");
@@ -31,7 +31,7 @@ public class WaterGeneratorProvider implements StreamServerDataProvider<BlockAcc
         if (!(accessor.getBlockEntity() instanceof AtmosphericWaterGeneratorBlockEntity generator)) {
             return null;
         }
-        return new Data(generator.getIntake(), Math.round(generator.getHumidity() * 100), Math.round(generator.getRate() * 10),
+        return new Data(generator.getSources(), Math.round(generator.getHumidity() * 100), Math.round(generator.getRate()),
                 generator.hasFilter());
     }
 
@@ -45,10 +45,10 @@ public class WaterGeneratorProvider implements StreamServerDataProvider<BlockAcc
         return UID;
     }
 
-    /** Humidity in percent, rate in tenths of a mB per tick. */
-    public record Data(int intake, int humidity, int rate, boolean filter) {
+    /** Humidity in percent, rate in mB per tick. */
+    public record Data(int sources, int humidity, int rate, boolean filter) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Data> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Data::intake,
+                ByteBufCodecs.VAR_INT, Data::sources,
                 ByteBufCodecs.VAR_INT, Data::humidity,
                 ByteBufCodecs.VAR_INT, Data::rate,
                 ByteBufCodecs.BOOL, Data::filter,
@@ -64,8 +64,8 @@ public class WaterGeneratorProvider implements StreamServerDataProvider<BlockAcc
             if (data == null) {
                 return;
             }
-            tooltip.add(Component.translatable("jade.comminutioncraft.water_generator", data.intake(), data.humidity(),
-                            String.format(Locale.ROOT, "%.1f", data.rate() / 10.0F))
+            tooltip.add(Component.translatable("jade.comminutioncraft.water_generator", data.sources(), data.humidity(),
+                            String.format(Locale.ROOT, "%,d", data.rate()))
                     .withStyle(data.rate() > 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
             if (!data.filter()) {
                 tooltip.add(Component.translatable("jade.comminutioncraft.no_filter").withStyle(ChatFormatting.GOLD));
