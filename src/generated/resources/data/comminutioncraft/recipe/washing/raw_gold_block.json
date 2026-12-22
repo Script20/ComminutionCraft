@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/raw_gold"
+      }
+    }
+  ],
+  "type": "comminutioncraft:washing",
+  "ingredient": "#c:storage_blocks/raw_gold",
+  "operations": 9,
+  "result": {
+    "count": 27,
+    "id": "comminutioncraft:washed_gold"
+  }
+}

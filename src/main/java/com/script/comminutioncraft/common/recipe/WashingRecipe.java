@@ -15,7 +15,11 @@ public class WashingRecipe extends ItemProcessingRecipe {
     public static final StreamCodec<RegistryFriendlyByteBuf, WashingRecipe> STREAM_CODEC = streamCodec(CODEC);
 
     public WashingRecipe(Ingredient ingredient, ItemStackTemplate result) {
-        super(ingredient, result);
+        this(ingredient, result, 1);
+    }
+
+    public WashingRecipe(Ingredient ingredient, ItemStackTemplate result, int operations) {
+        super(ingredient, result, operations);
     }
 
     @Override

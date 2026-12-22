@@ -60,6 +60,11 @@ public record ProcessedMetal(String name, DeferredItem<Item> granulated, Deferre
         return commonItemTag("raw_materials/" + name);
     }
 
+    /** c:storage_blocks/raw_<metal> - blocks of raw ore, which count as nine raw ores. */
+    public TagKey<Item> rawBlockTag() {
+        return commonItemTag("storage_blocks/raw_" + name);
+    }
+
     /** c:ores/<metal> — ore blocks, which the Ore Washer also takes. */
     public TagKey<Item> oreTag() {
         return commonItemTag("ores/" + name);

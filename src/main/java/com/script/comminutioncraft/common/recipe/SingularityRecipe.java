@@ -37,7 +37,8 @@ public class SingularityRecipe extends ItemProcessingRecipe {
     public static final MapCodec<SingularityRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Ingredient.CODEC.fieldOf("ingredient").forGetter(SingularityRecipe::getIngredient),
             TagResult.CODEC.fieldOf("result").forGetter(SingularityRecipe::getTagResult),
-            Byproduct.CODEC.listOf().optionalFieldOf("byproducts", List.of()).forGetter(SingularityRecipe::getByproducts)
+            Byproduct.CODEC.listOf().optionalFieldOf("byproducts", List.of()).forGetter(SingularityRecipe::getByproducts),
+            operationsField()
     ).apply(instance, SingularityRecipe::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, SingularityRecipe> STREAM_CODEC = streamCodec(CODEC);
 
@@ -45,7 +46,11 @@ public class SingularityRecipe extends ItemProcessingRecipe {
     private final List<Byproduct> byproducts;
 
     public SingularityRecipe(Ingredient ingredient, TagResult result, List<Byproduct> byproducts) {
-        super(ingredient, TagResult.PLACEHOLDER);
+        this(ingredient, result, byproducts, 1);
+    }
+
+    public SingularityRecipe(Ingredient ingredient, TagResult result, List<Byproduct> byproducts, int operations) {
+        super(ingredient, TagResult.PLACEHOLDER, operations);
         this.tagResult = result;
         this.byproducts = List.copyOf(byproducts);
     }
@@ -56,6 +61,11 @@ public class SingularityRecipe extends ItemProcessingRecipe {
 
     public List<Byproduct> getByproducts() {
         return byproducts;
+    }
+
+    /** The chance (0-1) of getting this by-product at least once from one item: it's rolled once per operation. */
+    public float chancePerItem(Byproduct byproduct) {
+        return getOperations() == 1 ? byproduct.chance() : (float) (1 - Math.pow(1 - byproduct.chance(), getOperations()));
     }
 
     @Override

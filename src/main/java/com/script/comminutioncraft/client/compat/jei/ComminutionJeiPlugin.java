@@ -180,9 +180,9 @@ public class ComminutionJeiPlugin implements IModPlugin {
                                 SingularityProcessorBlockEntity.REACTOR_RANGE.get())),
                         recipe -> recipe.getByproducts().stream().map(b -> (Component) Component.translatable(
                                 "jei.comminutioncraft.singularity.byproduct", b.item().create().getHoverName(),
-                                ProcessingCategory.percent(b.chance()))).toList(),
+                                ProcessingCategory.percent(recipe.chancePerItem(b)))).toList(),
                         new ProcessingCategory.SecondOutput<SingularityRecipe>(recipe -> recipe.getByproducts().stream()
-                                .map(b -> new ProcessingCategory.Chance(b.item(), b.chance())).toList())),
+                                .map(b -> new ProcessingCategory.Chance(b.item(), recipe.chancePerItem(b))).toList())),
                 new FusionReactorCategory(gui),
                 new ParticleAcceleratorCategory(gui),
                 new EventHorizonCategory(gui));

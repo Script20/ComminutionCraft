@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:raw_materials/silver"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/silver"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/raw_silver"
+      }
+    }
+  ],
+  "type": "comminutioncraft:granulating",
+  "ingredient": "#c:storage_blocks/raw_silver",
+  "operations": 9,
+  "result": {
+    "count": 18,
+    "id": "comminutioncraft:granulated_silver"
+  }
+}

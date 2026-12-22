@@ -55,6 +55,7 @@ import com.script.comminutioncraft.common.machine.PlasmaGeneratorBlockEntity;
 import com.script.comminutioncraft.common.machine.PlasmaMachineBlockEntity;
 import com.script.comminutioncraft.common.machine.ReactorPortBlockEntity;
 import com.script.comminutioncraft.common.machine.SingularityProcessorBlockEntity;
+import com.script.comminutioncraft.common.machine.TickingMachine;
 import com.script.comminutioncraft.common.machine.TritiumBreederBlockEntity;
 import com.script.comminutioncraft.common.machine.control.ControllableMenu;
 import com.script.comminutioncraft.common.machine.control.MachineControls;
@@ -69,6 +70,7 @@ import com.script.comminutioncraft.common.pipe.ItemPipeBlockEntity;
 import com.script.comminutioncraft.common.pipe.ItemPipeMenu;
 import com.script.comminutioncraft.common.pipe.PipeSide;
 import com.script.comminutioncraft.common.recipe.DrillBitRecipe;
+import com.script.comminutioncraft.common.recipe.ItemProcessingRecipe;
 import com.script.comminutioncraft.common.recipe.TagResult;
 import com.script.comminutioncraft.common.recipe.TagSmeltingRecipe;
 import com.script.comminutioncraft.common.registry.ModBlocks;
@@ -77,11 +79,13 @@ import com.script.comminutioncraft.common.registry.ModDataMaps;
 import com.script.comminutioncraft.common.registry.ModEntities;
 import com.script.comminutioncraft.common.registry.ModFluids;
 import com.script.comminutioncraft.common.registry.ModItems;
+import com.script.comminutioncraft.common.registry.ModRecipes;
 import com.script.comminutioncraft.common.storage.SoarynChestBlockEntity;
 import io.netty.buffer.Unpooled;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -99,6 +103,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
@@ -121,6 +126,8 @@ import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
@@ -153,6 +160,7 @@ import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Server-side checks for the tier-2 power system. Run with {@code gradlew runGameTestServer}
@@ -238,6 +246,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("wrench_picks_up_any_mod_block", () -> ModGameTests::wrenchPicksUpAnyModBlock);
         TEST_FUNCTIONS.register("energy_cable_straight_or_node", () -> ModGameTests::energyCableStraightOrNode);
         TEST_FUNCTIONS.register("creative_chest_endless_takes_nothing", () -> ModGameTests::creativeChestEndless);
+        TEST_FUNCTIONS.register("creative_chest_feeds_item_pipes", () -> ModGameTests::creativeChestFeedsItemPipes);
         TEST_FUNCTIONS.register("accelerator_ring_forms_and_unforms", () -> ModGameTests::acceleratorRingFormsAndUnforms);
         TEST_FUNCTIONS.register("accelerator_makes_antimatter", () -> ModGameTests::acceleratorMakesAntimatter);
         TEST_FUNCTIONS.register("wrench_switches_multiblock_ports", () -> ModGameTests::wrenchSwitchesMultiblockPorts);
@@ -246,6 +255,8 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("annihilation_generator_charges_battery", () -> ModGameTests::annihilationGeneratorChargesBattery);
         TEST_FUNCTIONS.register("assembler_makes_antimatter_circuit", () -> ModGameTests::assemblerMakesAntimatterCircuit);
         TEST_FUNCTIONS.register("flotation_cell_makes_concentrate", () -> ModGameTests::flotationCellMakesConcentrate);
+        TEST_FUNCTIONS.register("raw_blocks_give_nine_times_as_much", () -> ModGameTests::rawBlocksGiveNineTimesAsMuch);
+        TEST_FUNCTIONS.register("raw_block_costs_nine_operations", () -> ModGameTests::rawBlockCostsNineOperations);
         TEST_FUNCTIONS.register("horizon_reactor_eats_items_for_fe", () -> ModGameTests::horizonReactorEatsItemsForFe);
         TEST_FUNCTIONS.register("horizon_field_kills_even_creative", () -> ModGameTests::horizonFieldKillsEvenCreative);
         TEST_FUNCTIONS.register("horizon_processor_needs_black_hole", () -> ModGameTests::horizonProcessorNeedsBlackHole);
@@ -2765,6 +2776,30 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+    /** Extract sides pull from the Creative Chest: an Item Pipe into a chest, a Fusion Item Pipe into a Froth Flotation Cell. */
+    private static void creativeChestFeedsItemPipes(GameTestHelper helper) {
+        BlockPos chestPos = new BlockPos(3, 1, 1);
+        BlockPos cellPos = new BlockPos(3, 1, 3);
+        for (int z = 1; z <= 3; z += 2) {
+            BlockPos creative = new BlockPos(0, 1, z);
+            helper.setBlock(creative, ModBlocks.CREATIVE_CHEST.get());
+            helper.getBlockEntity(creative, CreativeChestBlockEntity.class).setItem(ItemResource.of(Items.RAW_IRON));
+            for (int x = 1; x <= 2; x++) {
+                helper.setBlock(new BlockPos(x, 1, z), z == 1 ? ModBlocks.ITEM_PIPE.get() : ModBlocks.FUSION_ITEM_PIPE.get());
+            }
+            ItemPipeBlock.setMode(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, z)), Direction.WEST, ItemPipeBlock.Mode.EXTRACT);
+            helper.setBlock(new BlockPos(1, 2, z), Blocks.REDSTONE_BLOCK);
+        }
+        helper.setBlock(chestPos, Blocks.CHEST); // after the pipes: placing a block is what joins them to it here
+        helper.setBlock(cellPos, ModBlocks.FROTH_FLOTATION_CELL.get());
+        helper.succeedWhen(() -> {
+            int inChest = helper.getBlockEntity(chestPos, ChestBlockEntity.class).countItem(Items.RAW_IRON);
+            int inCell = helper.getBlockEntity(cellPos, FrothFlotationCellBlockEntity.class).countItem(Items.RAW_IRON);
+            helper.assertTrue(inChest >= 16, "The Item Pipe should bring raw iron to the chest, has " + inChest);
+            helper.assertTrue(inCell == 64, "The Fusion Item Pipe should fill the cell's input with raw iron, has " + inCell);
+        });
+    }
+
     /** The Creative Chest gives any amount of its item through its capability, of nothing else, and takes nothing in. */
     private static void creativeChestEndless(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 2);
@@ -2899,6 +2934,84 @@ public final class ModGameTests {
             helper.assertTrue(cell.getItem(ElectricMachineBlockEntity.SLOT_INPUT).getCount() == 1, "The third raw iron should still be waiting");
             helper.succeed();
         });
+    }
+
+    /** Every machine step that takes raw ore takes a block of it too, for nine times the result and nine operations. */
+    private static void rawBlocksGiveNineTimesAsMuch(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<RecipeType<? extends ItemProcessingRecipe>> steps = List.of(ModRecipes.GRANULATING_TYPE.get(), ModRecipes.WASHING_TYPE.get(),
+                ModRecipes.FLOTATION_TYPE.get(), ModRecipes.SINGULARITY_TYPE.get());
+        Map<Item, Item> blocks = Map.of(Items.RAW_IRON, Items.RAW_IRON_BLOCK, Items.RAW_COPPER, Items.RAW_COPPER_BLOCK,
+                Items.RAW_GOLD, Items.RAW_GOLD_BLOCK);
+        for (RecipeType<? extends ItemProcessingRecipe> step : steps) {
+            blocks.forEach((raw, block) -> {
+                ItemProcessingRecipe one = machineRecipe(level, step, raw);
+                ItemProcessingRecipe nine = machineRecipe(level, step, block);
+                helper.assertTrue(one != null && nine != null, step + " should take " + raw + " and " + block);
+                ItemStack fromRaw = one.getResult().create();
+                ItemStack fromBlock = nine.getResult().create();
+                helper.assertTrue(ItemStack.isSameItemSameComponents(fromRaw, fromBlock) && fromBlock.getCount() == 9 * fromRaw.getCount(),
+                        step + ": " + block + " should give 9 x " + fromRaw + ", gives " + fromBlock);
+                helper.assertTrue(one.getOperations() == 1 && nine.getOperations() == 9, step + ": " + block + " should take 9 operations");
+            });
+        }
+        helper.succeed();
+    }
+
+    private static @Nullable ItemProcessingRecipe machineRecipe(ServerLevel level, RecipeType<? extends ItemProcessingRecipe> type, Item input) {
+        return level.recipeAccess().getRecipeFor(type, new SingleRecipeInput(new ItemStack(input)), level)
+                .map(RecipeHolder::value).orElse(null);
+    }
+
+    /**
+     * A block of raw iron takes nine raw irons' worth of work and gives nothing before the end: 9 x the time in the Coal
+     * Granulator (18 granulated), and 9 x the time, FE and fluids in the Froth Flotation Cell (36 concentrate).
+     */
+    private static void rawBlockCostsNineOperations(GameTestHelper helper) {
+        BlockPos granulatorPos = new BlockPos(0, 1, 0);
+        BlockPos cellPos = new BlockPos(3, 1, 3);
+        helper.setBlock(granulatorPos, ModBlocks.COAL_GRANULATOR.get());
+        helper.setBlock(cellPos, ModBlocks.FROTH_FLOTATION_CELL.get());
+
+        var granulator = helper.getBlockEntity(granulatorPos, FuelMachineBlockEntity.class);
+        granulator.setItem(FuelMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON_BLOCK));
+        granulator.setItem(FuelMachineBlockEntity.SLOT_FUEL, new ItemStack(Items.COAL));
+        int ticks = 9 * granulator.getTotalProcessTime();
+        runTicks(helper, granulatorPos, granulator, ticks / 2);
+        helper.assertTrue(Math.abs(granulator.getProgress() - granulator.getTotalProcessTime() / 2) <= 1,
+                "Half way the arrow should be half full, is at " + granulator.getProgress() + " of " + granulator.getTotalProcessTime());
+        runTicks(helper, granulatorPos, granulator, ticks - ticks / 2 - 1);
+        helper.assertTrue(granulator.getItem(FuelMachineBlockEntity.SLOT_OUTPUT).isEmpty(), "The granulator should need all nine operations");
+        runTicks(helper, granulatorPos, granulator, 1);
+        ItemStack granulated = granulator.getItem(FuelMachineBlockEntity.SLOT_OUTPUT);
+        helper.assertTrue(granulated.is(ModItems.GRANULATED_IRON.get()) && granulated.getCount() == 18, "Expected 18 Granulated Iron, got " + granulated);
+        helper.assertTrue(granulator.getItem(FuelMachineBlockEntity.SLOT_INPUT).isEmpty(), "The raw iron block should be used up");
+
+        var cell = helper.getBlockEntity(cellPos, FrothFlotationCellBlockEntity.class);
+        MachineEnergyStorage energy = (MachineEnergyStorage) cell.getEnergyHandler();
+        cell.getWater().fill(FluidResource.of(Fluids.WATER), 9 * FrothFlotationCellBlockEntity.WATER_PER_OPERATION.get());
+        cell.getOxygen().fill(FluidResource.of(ModFluids.OXYGEN.get()), 9 * FrothFlotationCellBlockEntity.OXYGEN_PER_OPERATION.get());
+        cell.setItem(ElectricMachineBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_IRON_BLOCK));
+        int used = 0;
+        for (int i = 0; i < 9 * cell.getTotalProcessTime(); i++) {
+            helper.assertTrue(cell.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT).isEmpty(), "The cell should need all nine operations");
+            energy.set(energy.getCapacity());
+            runTicks(helper, cellPos, cell, 1);
+            used += energy.getCapacity() - energy.getEnergy();
+        }
+        ItemStack concentrate = cell.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
+        helper.assertTrue(concentrate.is(ModItems.CONCENTRATE_IRON.get()) && concentrate.getCount() == 36, "Expected 36 Iron Concentrate, got " + concentrate);
+        helper.assertTrue(cell.getWater().getAmount() == 0 && cell.getOxygen().getAmount() == 0, "The fluids for nine operations should be used up");
+        int expected = 9 * cell.getTotalProcessTime() * FrothFlotationCellBlockEntity.ENERGY_PER_TICK.get();
+        helper.assertTrue(used == expected, "Expected " + expected + " FE used, was " + used);
+        helper.succeed();
+    }
+
+    /** Runs a machine's own tick this many times right now. */
+    private static void runTicks(GameTestHelper helper, BlockPos pos, TickingMachine machine, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            machine.serverTick(helper.getLevel(), helper.absolutePos(pos), helper.getBlockState(pos));
+        }
     }
 
     /**

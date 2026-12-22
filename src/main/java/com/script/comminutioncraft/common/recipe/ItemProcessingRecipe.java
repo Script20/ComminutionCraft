@@ -1,11 +1,12 @@
 package com.script.comminutioncraft.common.recipe;
 
+import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.BiFunction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -21,21 +22,34 @@ import net.minecraft.world.level.Level;
  * <pre>
  * { "type": "comminutioncraft:...", "ingredient": "#c:raw_materials/iron", "result": { "id": "...", "count": 2 } }
  * </pre>
- * Time, FE and fluids come from the machine, not the recipe, so every recipe runs at the same flat rate per machine.
+ * Time, FE and fluids come from the machine, not the recipe, so every recipe runs at the same flat rate per machine. An
+ * optional {@code "operations"} (default 1) makes one item count as that many: a block of raw ore is 9, so it takes the
+ * time, FE and fluids of nine raw ores.
  */
 public abstract class ItemProcessingRecipe implements Recipe<SingleRecipeInput> {
     private final Ingredient ingredient;
     private final ItemStackTemplate result;
+    private final int operations;
 
     protected ItemProcessingRecipe(Ingredient ingredient, ItemStackTemplate result) {
-        this.ingredient = ingredient;
-        this.result = result;
+        this(ingredient, result, 1);
     }
 
-    protected static <R extends ItemProcessingRecipe> MapCodec<R> codec(BiFunction<Ingredient, ItemStackTemplate, R> factory) {
+    protected ItemProcessingRecipe(Ingredient ingredient, ItemStackTemplate result, int operations) {
+        this.ingredient = ingredient;
+        this.result = result;
+        this.operations = operations;
+    }
+
+    protected static <R extends ItemProcessingRecipe> RecordCodecBuilder<R, Integer> operationsField() {
+        return ExtraCodecs.POSITIVE_INT.optionalFieldOf("operations", 1).forGetter(ItemProcessingRecipe::getOperations);
+    }
+
+    protected static <R extends ItemProcessingRecipe> MapCodec<R> codec(Function3<Ingredient, ItemStackTemplate, Integer, R> factory) {
         return RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.fieldOf("ingredient").forGetter(ItemProcessingRecipe::getIngredient),
-                ItemStackTemplate.CODEC.fieldOf("result").forGetter(ItemProcessingRecipe::getResult)
+                ItemStackTemplate.CODEC.fieldOf("result").forGetter(ItemProcessingRecipe::getResult),
+                operationsField()
         ).apply(instance, factory));
     }
 
@@ -49,6 +63,16 @@ public abstract class ItemProcessingRecipe implements Recipe<SingleRecipeInput> 
 
     public ItemStackTemplate getResult() {
         return result;
+    }
+
+    /** How many normal operations one item takes (time, FE and fluids). */
+    public int getOperations() {
+        return operations;
+    }
+
+    /** {@link #getOperations()} of any recipe a machine runs (a smelting recipe is always one). */
+    public static int operationsOf(Recipe<?> recipe) {
+        return recipe instanceof ItemProcessingRecipe processing ? processing.getOperations() : 1;
     }
 
     @Override

@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/raw_copper"
+      }
+    }
+  ],
+  "type": "comminutioncraft:washing",
+  "ingredient": "#c:storage_blocks/raw_copper",
+  "operations": 9,
+  "result": {
+    "count": 27,
+    "id": "comminutioncraft:washed_copper"
+  }
+}

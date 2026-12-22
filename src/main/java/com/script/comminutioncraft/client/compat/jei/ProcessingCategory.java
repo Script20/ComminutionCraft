@@ -26,7 +26,8 @@ import net.minecraft.world.level.ItemLike;
 
 /**
  * One item in -> a stack out (granulating, assembling, washing, ...). Times and costs come from the machines, so every
- * recipe in a category shows the same line: each machine's time, plus any extra cost (plasma, water) in the tooltip.
+ * recipe in a category shows the same line: each machine's time, plus any extra cost (plasma, water) in the tooltip
+ * (all times the recipe's operations: 9 for a block of raw ore).
  * A category can also show a {@link SecondOutput} that only comes some of the time (the Ore Purifier's by-product),
  * and the fluids each operation uses ({@link #withFluids}) as fluid input slots under the item input.
  */
@@ -100,12 +101,9 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
     }
 
     private List<FluidCost> fluidsFor(R recipe) {
-        List<FluidCost> own = recipeFluids.apply(recipe);
-        if (own.isEmpty()) {
-            return fluids;
-        }
         List<FluidCost> all = new ArrayList<>(fluids);
-        all.addAll(own);
+        all.addAll(recipeFluids.apply(recipe));
+        all.replaceAll(cost -> new FluidCost(cost.fluid(), cost.amount() * recipe.getOperations()));
         return all;
     }
 
@@ -157,15 +155,16 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<R> recipe, IFocusGroup focuses) {
-        builder.addAnimatedRecipeArrowWidget(stations.getFirst().ticks()).setPosition(26, 5);
+        int operations = recipe.value().getOperations();
+        builder.addAnimatedRecipeArrowWidget(stations.getFirst().ticks() * operations).setPosition(26, 5);
         List<Component> tooltip = new ArrayList<>();
         for (Station station : stations) {
-            tooltip.add(Component.translatable(station.timeKey(), seconds(station.ticks())));
+            tooltip.add(Component.translatable(station.timeKey(), seconds(station.ticks() * operations)));
         }
         tooltip.addAll(notes);
         tooltip.addAll(recipeNotes.apply(recipe.value()));
         List<FluidCost> fluids = fluidsFor(recipe.value());
-        String times = stations.stream().map(station -> seconds(station.ticks())).collect(Collectors.joining(" · "));
+        String times = stations.stream().map(station -> seconds(station.ticks() * operations)).collect(Collectors.joining(" · "));
         int textX = fluids.size() * 18;  // beside the fluid slots, if there are any
         builder.addText(Component.literal(times), WIDTH - textX, 10)
                 .setPosition(textX, fluids.isEmpty() ? 28 : FLUID_Y + 4)

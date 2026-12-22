@@ -3,6 +3,7 @@ package com.script.comminutioncraft.common.machine;
 import com.script.comminutioncraft.common.machine.control.ControllableMachine;
 import com.script.comminutioncraft.common.machine.control.MachineControls;
 import com.script.comminutioncraft.common.machine.control.SideMode;
+import com.script.comminutioncraft.common.recipe.ItemProcessingRecipe;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
@@ -59,7 +60,11 @@ public abstract class FuelMachineBlockEntity extends BaseContainerBlockEntity
     protected NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int litTimeRemaining;
     private int litTotalTime;
+    /** Ticks of work done on the current operation. */
     private int progress;
+    /** Operations finished on the current item, and how many it needs (9 for a block of raw ore, else 1). */
+    private int operationsDone;
+    private int operations = 1;
     private @Nullable Item lastInputItem;
     private final MachineExperience experience = new MachineExperience();
     private final MachineControls controls = new MachineControls(MachineControls.outputBelow(), this::onControlsChanged);
@@ -70,7 +75,7 @@ public abstract class FuelMachineBlockEntity extends BaseContainerBlockEntity
             return switch (index) {
                 case DATA_LIT_TIME -> litTimeRemaining;
                 case DATA_LIT_DURATION -> litTotalTime;
-                case DATA_PROGRESS -> progress;
+                case DATA_PROGRESS -> getProgress();
                 case DATA_PROGRESS_TOTAL -> getProcessTime();
                 case DATA_REDSTONE -> controls.redstone().ordinal();
                 case DATA_SIDES -> controls.packSides();
@@ -121,9 +126,12 @@ public abstract class FuelMachineBlockEntity extends BaseContainerBlockEntity
         return litTimeRemaining > 0;
     }
 
-    /** Ticks of work done on the current item (for tooltips like Jade). */
+    /**
+     * How far the current item is, out of {@link #getTotalProcessTime()} (the GUI and tooltips like Jade): an item that
+     * takes several operations fills the arrow once, slower.
+     */
     public int getProgress() {
-        return progress;
+        return (operationsDone * getProcessTime() + progress) / operations;
     }
 
     /** Ticks one item takes (for tooltips like Jade). */
@@ -178,6 +186,7 @@ public abstract class FuelMachineBlockEntity extends BaseContainerBlockEntity
         if (inputItem != lastInputItem) {
             lastInputItem = inputItem;
             progress = 0;
+            operationsDone = 0;
         }
 
         boolean hasInput = !input.isEmpty();
@@ -187,6 +196,8 @@ public abstract class FuelMachineBlockEntity extends BaseContainerBlockEntity
             RecipeHolder<? extends Recipe<SingleRecipeInput>> recipe = hasInput ? findRecipe(level, input).orElse(null) : null;
             ItemStack result = recipe != null ? recipe.value().assemble(new SingleRecipeInput(input)) : ItemStack.EMPTY;
             boolean canProcess = !result.isEmpty() && MachineSlots.canFit(items, SLOT_OUTPUT, result, getMaxStackSize());
+
+            operations = recipe != null ? ItemProcessingRecipe.operationsOf(recipe.value()) : 1;
 
             // Light a new piece of fuel only when there's work to do.
             if (!isLit() && canProcess) {
@@ -203,13 +214,17 @@ public abstract class FuelMachineBlockEntity extends BaseContainerBlockEntity
                 progress++;
                 if (progress >= getProcessTime()) {
                     progress = 0;
-                    MachineSlots.addTo(items, SLOT_OUTPUT, result);
-                    input.shrink(1);
-                    experience.recordRecipe(recipe);
+                    if (++operationsDone >= operations) {
+                        operationsDone = 0;
+                        MachineSlots.addTo(items, SLOT_OUTPUT, result);
+                        input.shrink(1);
+                        experience.recordRecipe(recipe);
+                    }
                     changed = true;
                 }
             } else {
                 progress = 0;
+                operationsDone = 0;
             }
         } else if (progress > 0) {
             // Out of fuel: progress drains back down, like a vanilla furnace.
@@ -270,6 +285,7 @@ public abstract class FuelMachineBlockEntity extends BaseContainerBlockEntity
         litTimeRemaining = input.getIntOr("lit_time_remaining", 0);
         litTotalTime = input.getIntOr("lit_total_time", 0);
         progress = input.getIntOr("progress", 0);
+        operationsDone = input.getIntOr("operations_done", 0);
         lastInputItem = items.get(SLOT_INPUT).isEmpty() ? null : items.get(SLOT_INPUT).getItem();
         experience.load(input);
         controls.load(input);
@@ -282,6 +298,7 @@ public abstract class FuelMachineBlockEntity extends BaseContainerBlockEntity
         output.putInt("lit_time_remaining", litTimeRemaining);
         output.putInt("lit_total_time", litTotalTime);
         output.putInt("progress", progress);
+        output.putInt("operations_done", operationsDone);
         experience.save(output);
         controls.save(output);
     }
