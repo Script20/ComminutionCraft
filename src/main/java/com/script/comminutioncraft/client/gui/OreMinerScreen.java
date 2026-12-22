@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Ore Miner GUI (owner-approved mock-up design/previews/ore_miner_gui.png): "Mining Chunk: 3/9" and a detail line, the
@@ -32,10 +33,6 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
                 Tier.values()[menu.tier().ordinal() + 1], 214);
     }
 
-    private static ResourceLocation icon(String name) {
-        return ComminutionCraft.id(name);
-    }
-
     private static Component withDesc(String key) {
         return Component.translatable(key).copy().append(CommonComponents.NEW_LINE)
                 .append(Component.translatable(key + ".desc").withStyle(ChatFormatting.GRAY));
@@ -45,23 +42,23 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
     protected void init() {
         super.init();
         addRenderableWidget(new IconButton(leftPos + 148, topPos + 40,
-                () -> icon(menu.running() ? "ore_miner/stop" : "ore_miner/start"),
+                () -> IconButton.Icon.sprite(menu.running() ? "ore_miner/stop" : "ore_miner/start"),
                 () -> withDesc("gui.comminutioncraft.ore_miner." + (menu.running() ? "stop" : "start")),
                 () -> true,
                 () -> clickButton(OreMinerBlockEntity.BUTTON_RUN)));
         addRenderableWidget(new IconButton(leftPos + 28, topPos + 40,
-                () -> icon(menu.fillStone() ? "ore_miner/fill_stone" : "ore_miner/fill_air"),
+                () -> menu.fillStone() ? IconButton.Icon.item(Items.STONE) : IconButton.Icon.sprite("ore_miner/fill_air"),
                 () -> withDesc("gui.comminutioncraft.ore_miner.fill." + (menu.fillStone() ? "stone" : "air")),
                 () -> true,
                 () -> clickButton(OreMinerBlockEntity.BUTTON_FILL)));
         if (menu.tier().hasOptions()) {
             addRenderableWidget(new IconButton(leftPos + 50, topPos + 40,
-                    () -> icon(menu.oreBlocks() ? "ore_miner/drops_block" : "ore_miner/drops_raw"),
+                    () -> IconButton.Icon.item(menu.oreBlocks() ? Items.IRON_ORE : Items.RAW_IRON),
                     () -> withDesc("gui.comminutioncraft.ore_miner.drops." + (menu.oreBlocks() ? "block" : "raw")),
                     () -> true,
                     () -> clickButton(OreMinerBlockEntity.BUTTON_DROPS)));
             addRenderableWidget(new IconButton(leftPos + 92, topPos + 40,
-                    () -> icon(menu.blacklist() ? "item_pipe/blacklist" : "item_pipe/whitelist"),
+                    () -> IconButton.Icon.sprite(menu.blacklist() ? "item_pipe/blacklist" : "item_pipe/whitelist"),
                     () -> circuitHint(withDesc("gui.comminutioncraft.ore_miner." + (menu.blacklist() ? "blacklist" : "whitelist"))),
                     menu::hasCircuit,
                     () -> clickButton(OreMinerBlockEntity.BUTTON_LIST)));
@@ -83,7 +80,7 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTick, mouseX, mouseY);
-        drawEnergyBar(graphics, menu.energy(), menu.energyCapacity());
+        drawEnergyBar(graphics, menu.getEnergy(), menu.energyCapacity());
         if (menu.tier().hasOptions()) {
             slotFrame(graphics, leftPos + OreMinerMenu.CIRCUIT_X, topPos + OreMinerMenu.CIRCUIT_Y);
             for (int i = 0; i < OreMinerBlockEntity.FILTER_SLOTS; i++) {
@@ -136,7 +133,7 @@ public class OreMinerScreen extends MachineScreen<OreMinerMenu> {
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderTooltip(graphics, mouseX, mouseY);
-        energyTooltip(graphics, mouseX, mouseY, menu.energy(), menu.energyCapacity());
+        energyTooltip(graphics, mouseX, mouseY, menu.getEnergy(), menu.energyCapacity());
         Item circuit = menu.tier().circuit();
         if (circuit != null && !menu.hasCircuit() && isHovering(OreMinerMenu.CIRCUIT_X, OreMinerMenu.CIRCUIT_Y, 16, 16, mouseX, mouseY)) {
             graphics.renderTooltip(font, Component.translatable("gui.comminutioncraft.ore_miner.circuit",

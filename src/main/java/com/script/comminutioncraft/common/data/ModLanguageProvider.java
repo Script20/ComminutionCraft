@@ -116,6 +116,11 @@ public class ModLanguageProvider extends LanguageProvider {
         add("tooltip.comminutioncraft.factory_kit", "Right-click a placed machine to turn it into its factory (keeps its FE, settings, upgrades and items)");
         add("tooltip.comminutioncraft.factory_kit.upgrades", "%s -> %s");
         add("tooltip.comminutioncraft.factory", "%s lanes: works on %s items at once");
+        add("gui.comminutioncraft.energy_tab", "Energy");
+        add("gui.comminutioncraft.energy_tab.usage", "Power Usage:");
+        add("gui.comminutioncraft.energy_tab.usage.value", "%s FE/t");
+        add("gui.comminutioncraft.energy_tab.stored", "Energy Stored:");
+        add("gui.comminutioncraft.energy_tab.stored.value", "%s FE");
         add("gui.comminutioncraft.upgrades", "Upgrades");
         add("gui.comminutioncraft.upgrade.count", "%s %s/%s");
         add("gui.comminutioncraft.upgrade.slot", "%s (up to %s)");

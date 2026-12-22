@@ -94,7 +94,9 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
     public static final int DATA_MINED_HIGH = 11;
     public static final int DATA_FLAGS = 12;
     public static final int DATA_WAITING = 13;
-    public static final int DATA_COUNT = 14;
+    public static final int DATA_USAGE_LOW = 14;
+    public static final int DATA_USAGE_HIGH = 15;
+    public static final int DATA_COUNT = 16;
     public static final int FLAG_FILL_STONE = 1;
     public static final int FLAG_ORE_BLOCKS = 2;
     public static final int FLAG_BLACKLIST = 4;
@@ -171,6 +173,8 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
                 case DATA_FLAGS -> (fillStone ? FLAG_FILL_STONE : 0) | (oreBlocks ? FLAG_ORE_BLOCKS : 0) | (blacklist ? FLAG_BLACKLIST : 0)
                         | (running ? FLAG_RUNNING : 0);
                 case DATA_WAITING -> waiting.ordinal();
+                case DATA_USAGE_LOW -> EnergySync.low(energy.getUsage());
+                case DATA_USAGE_HIGH -> EnergySync.high(energy.getUsage());
                 default -> 0;
             };
         }
@@ -290,6 +294,7 @@ public class OreMinerBlockEntity extends BaseContainerBlockEntity
 
     @Override
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
+        energy.startTick();
         Direction facing = state.getValue(MachineBlock.FACING);
         if (facing != startFacing) {
             restart(facing);

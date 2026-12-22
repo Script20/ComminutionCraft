@@ -194,8 +194,14 @@ public class ElectricMachineMenu extends InventoryMenu implements ControllableMe
         return data.get(ElectricMachineBlockEntity.DATA_PROGRESS) > 0;
     }
 
+    @Override
     public int getEnergy() {
         return EnergySync.join(data.get(ElectricMachineBlockEntity.DATA_ENERGY_LOW), data.get(ElectricMachineBlockEntity.DATA_ENERGY_HIGH));
+    }
+
+    @Override
+    public int getEnergyUsage() {
+        return EnergySync.join(data.get(ElectricMachineBlockEntity.DATA_USAGE_LOW), data.get(ElectricMachineBlockEntity.DATA_USAGE_HIGH));
     }
 
     public int getEnergyCapacity() {

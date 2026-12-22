@@ -19,6 +19,15 @@ public interface ControllableMenu {
         return -1;
     }
 
+    /** FE stored, and FE used last tick: the Energy tab of the machines that take upgrades. */
+    default int getEnergy() {
+        return 0;
+    }
+
+    default int getEnergyUsage() {
+        return 0;
+    }
+
     /**
      * The block id that names the machine's textures (the side config cube), or null when it's the menu's own id. Menus
      * shared by several blocks (factories, ore miners) say which one is open.

@@ -15,6 +15,9 @@ public class MachineEnergyStorage extends EnergyStorage {
 
     private final int baseCapacity;
     private final int baseMaxInsert;
+    /** FE the machine used so far this tick, and in the whole last tick. */
+    private int usedThisTick;
+    private int usage;
 
     public MachineEnergyStorage(int capacity, int maxInsert, int maxExtract, Runnable onChanged) {
         super(capacity, maxInsert, maxExtract);
@@ -101,7 +104,19 @@ public class MachineEnergyStorage extends EnergyStorage {
             return false;
         }
         set(energy - amount);
+        usedThisTick += amount;
         return true;
+    }
+
+    /** Call at the start of the machine's tick: closes the last tick's count of the FE it used. */
+    public void startTick() {
+        usage = usedThisTick;
+        usedThisTick = 0;
+    }
+
+    /** FE the machine itself used last tick (0 while idle). */
+    public int getUsage() {
+        return usage;
     }
 
     /** Adds up to {@code amount} FE, returning how much fit. */

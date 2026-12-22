@@ -71,7 +71,9 @@ public abstract class FluidMachineBlockEntity extends BlockEntity implements Tic
     public static final int DATA_RATE_HIGH = 7;
     /** Which upgrades the machine takes (bit per UpgradeType), for the Upgrades panel. */
     public static final int DATA_UPGRADES = 8;
-    public static final int DATA_TANKS = 9;
+    public static final int DATA_USAGE_LOW = 9;
+    public static final int DATA_USAGE_HIGH = 10;
+    public static final int DATA_TANKS = 11;
 
     /** What a tank is for, which decides the faces it fills or empties through. */
     public enum TankRole { INPUT, OUTPUT, BYPRODUCT }
@@ -108,6 +110,8 @@ public abstract class FluidMachineBlockEntity extends BlockEntity implements Tic
                 case DATA_RATE -> EnergySync.low(rate);
                 case DATA_RATE_HIGH -> EnergySync.high(rate);
                 case DATA_UPGRADES -> upgrades.allowedMask();
+                case DATA_USAGE_LOW -> EnergySync.low(energy.getUsage());
+                case DATA_USAGE_HIGH -> EnergySync.high(energy.getUsage());
                 default -> 0;
             };
         }
@@ -295,6 +299,7 @@ public abstract class FluidMachineBlockEntity extends BlockEntity implements Tic
 
     @Override
     public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
+        energy.startTick();
         // Switched off by redstone: no work, but what's already in the output tanks / FE buffer still goes out.
         if (controls.canRun(level, pos)) {
             rate = work(level);

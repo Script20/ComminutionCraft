@@ -135,8 +135,14 @@ public class FluidMachineMenu extends InventoryMenu implements ControllableMenu 
 
     // ---- GUI helpers ----
 
+    @Override
     public int getEnergy() {
         return EnergySync.join(data.get(FluidMachineBlockEntity.DATA_ENERGY_LOW), data.get(FluidMachineBlockEntity.DATA_ENERGY_HIGH));
+    }
+
+    @Override
+    public int getEnergyUsage() {
+        return EnergySync.join(data.get(FluidMachineBlockEntity.DATA_USAGE_LOW), data.get(FluidMachineBlockEntity.DATA_USAGE_HIGH));
     }
 
     public int getEnergyCapacity() {

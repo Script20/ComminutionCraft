@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Item Pipe GUI (owner-approved mock-up design/previews/item_pipe_gui.png): one side at a time, picked with the tabs on
- * the left (each shows the block on that side). Vanilla buttons whose icon follows the setting: Mode, Whitelist /
+ * the left (each shows the block on that side). Buttons whose icon follows the setting: Mode, Whitelist /
  * Blacklist and, on Extract sides, Closest first / Round robin (both need a circuit). Extract sides also get the
  * machines' redstone tab on the right.
  */
@@ -44,8 +44,8 @@ public class ItemPipeScreen extends AbstractContainerScreen<ItemPipeMenu> {
         inventoryLabelY = imageHeight - 94;
     }
 
-    private static ResourceLocation icon(String name) {
-        return ComminutionCraft.id("item_pipe/" + name);
+    private static IconButton.Icon icon(String name) {
+        return IconButton.Icon.sprite("item_pipe/" + name);
     }
 
     private static Component sideName(Direction side) {
