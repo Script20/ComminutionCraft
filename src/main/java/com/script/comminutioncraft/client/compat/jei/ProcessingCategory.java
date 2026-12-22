@@ -24,8 +24,9 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ItemLike;
 
 /**
- * One item in -> a stack out (granulating, assembling, washing, ...), with each machine's time on a line of its own under
- * it, then any notes. Times and costs come from the machines, times the recipe's operations (9 for a block of raw ore).
+ * One item in -> a stack out (granulating, assembling, washing, ...), with the time of each machine that can do it on a
+ * line of its own under it, then any notes. Times and costs come from the machines, times the recipe's operations (9 for
+ * a block of raw ore).
  * A category can also show a {@link SecondOutput} that only comes some of the time (the Ore Purifier's by-product),
  * and the fluids each operation uses ({@link #withFluids}) as fluid slots beside the item input. Fluid amounts and that
  * chance only show in the slots' tooltips.
@@ -63,12 +64,12 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
     /** A fluid each operation uses, and how much (mB). */
     public record FluidCost(Fluid fluid, int amount) {}
 
-    private final List<Station> stations;
     private final List<Component> notes;
     private final Function<R, List<Component>> recipeNotes;
     private final @Nullable SecondOutput<R> secondOutput;
     private List<FluidCost> fluids = List.of();
     private Function<R, List<FluidCost>> recipeFluids = recipe -> List.of();
+    private Function<R, List<Station>> recipeStations;
 
     public ProcessingCategory(IGuiHelper guiHelper, IRecipeHolderType<R> type, Component title, ItemLike icon,
                               List<Station> stations, List<Component> notes) {
@@ -76,15 +77,15 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
     }
 
     /**
-     * {@code recipeNotes} adds lines for particular recipes (e.g. "Electric or Plasma Granulator only"); {@code noteLines}
-     * is the most lines all notes take, as JEI fixes the height per category. With a {@code secondOutput}, the recipe gets
-     * a second output slot to the right.
+     * {@code recipeNotes} adds lines for particular recipes (the Singularity Processor's drops); {@code noteLines} is the
+     * most lines all notes take, as JEI fixes the height per category. With a {@code secondOutput}, the recipe gets a
+     * second output slot to the right.
      */
     public ProcessingCategory(IGuiHelper guiHelper, IRecipeHolderType<R> type, Component title, ItemLike icon,
                               List<Station> stations, List<Component> notes, Function<R, List<Component>> recipeNotes,
                               int noteLines, @Nullable SecondOutput<R> secondOutput) {
         super(type, title, guiHelper.createDrawableItemLike(icon), WIDTH, TEXT_Y + (stations.size() + noteLines) * LINE_HEIGHT);
-        this.stations = stations;
+        recipeStations = recipe -> stations;
         this.notes = notes;
         this.recipeNotes = recipeNotes;
         this.secondOutput = secondOutput;
@@ -99,6 +100,12 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
     /** Adds fluid slots that only some recipes use (the Antimatter Circuit's antimatter), after the shared ones. */
     public ProcessingCategory<R> withRecipeFluids(Function<R, List<FluidCost>> costs) {
         recipeFluids = costs;
+        return this;
+    }
+
+    /** For recipes that only some of the machines can do: lists just those. */
+    public ProcessingCategory<R> withRecipeStations(Function<R, List<Station>> stations) {
+        recipeStations = stations;
         return this;
     }
 
@@ -173,6 +180,7 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<R> recipe, IFocusGroup focuses) {
         int operations = recipe.value().getOperations();
+        List<Station> stations = recipeStations.apply(recipe.value());
         builder.addAnimatedRecipeArrowWidget(stations.getFirst().ticks() * operations).setPosition(arrowX(recipe.value()), SLOT_Y);
         List<FormattedText> lines = new ArrayList<>();
         for (Station station : stations) {

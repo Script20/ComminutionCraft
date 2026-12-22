@@ -126,17 +126,17 @@ public class ComminutionJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var gui = registration.getJeiHelpers().getGuiHelper();
+        List<ProcessingCategory.Station> granulators = List.of(
+                new ProcessingCategory.Station("jei.comminutioncraft.time.coal_granulator", CoalGranulatorBlockEntity.PROCESS_TIME.get()),
+                new ProcessingCategory.Station("jei.comminutioncraft.time.electric_granulator", ElectricGranulatorBlockEntity.PROCESS_TIME.get()),
+                new ProcessingCategory.Station("jei.comminutioncraft.time.plasma_granulator", PlasmaGranulatorBlockEntity.PROCESS_TIME.get()),
+                new ProcessingCategory.Station("jei.comminutioncraft.time.antimatter_granulator",
+                        AntimatterGranulatorBlockEntity.PROCESS_TIME.get()));
+        List<ProcessingCategory.Station> electricGranulators = granulators.subList(1, granulators.size());
         registration.addRecipeCategories(
                 new ProcessingCategory<>(gui, GRANULATING.get(), Component.translatable("jei.comminutioncraft.granulating"),
-                        ModItems.COAL_GRANULATOR.get(), List.of(
-                        new ProcessingCategory.Station("jei.comminutioncraft.time.coal_granulator", CoalGranulatorBlockEntity.PROCESS_TIME.get()),
-                        new ProcessingCategory.Station("jei.comminutioncraft.time.electric_granulator", ElectricGranulatorBlockEntity.PROCESS_TIME.get()),
-                        new ProcessingCategory.Station("jei.comminutioncraft.time.plasma_granulator", PlasmaGranulatorBlockEntity.PROCESS_TIME.get()),
-                        new ProcessingCategory.Station("jei.comminutioncraft.time.antimatter_granulator",
-                                AntimatterGranulatorBlockEntity.PROCESS_TIME.get())),
-                        List.of(), recipe -> recipe.getMinTier() >= 2
-                                ? List.of(Component.translatable("jei.comminutioncraft.electric_granulators_only"))
-                                : List.of(), 1, null),
+                        ModItems.COAL_GRANULATOR.get(), granulators, List.of())
+                        .withRecipeStations(recipe -> recipe.getMinTier() >= 2 ? electricGranulators : granulators),
                 new ProcessingCategory<>(gui, ASSEMBLING.get(), Component.translatable("jei.comminutioncraft.assembling"),
                         ModItems.CIRCUIT_ASSEMBLER.get(), List.of(
                         new ProcessingCategory.Station("jei.comminutioncraft.time.circuit_assembler", CircuitAssemblerBlockEntity.PROCESS_TIME.get())),
