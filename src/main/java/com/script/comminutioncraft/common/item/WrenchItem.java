@@ -5,7 +5,6 @@ import com.script.comminutioncraft.ComminutionCraft;
 import com.script.comminutioncraft.common.cable.ConduitBlock;
 import com.script.comminutioncraft.common.cable.FluidPipeBlock;
 import com.script.comminutioncraft.common.machine.AcceleratorPortBlock;
-import com.script.comminutioncraft.common.machine.HorizonPortBlock;
 import com.script.comminutioncraft.common.machine.control.ControllableMachine;
 import com.script.comminutioncraft.common.machine.control.RelativeSide;
 import com.script.comminutioncraft.common.machine.control.SideMode;
@@ -159,11 +158,11 @@ public class WrenchItem extends Item {
             return InteractionResult.PASS;
         }
         if (level.getBlockState(pos).getBlock() instanceof AcceleratorPortBlock) {
-            // An Accelerator / Horizon Port is Input or Output as a whole: the wrench switches it.
+            // A multiblock port is Input or Output as a whole: the wrench switches it.
             if (!level.isClientSide()) {
                 boolean output = AcceleratorPortBlock.toggle(level, pos);
                 if (context.getPlayer() != null) {
-                    String port = level.getBlockState(pos).getBlock() instanceof HorizonPortBlock ? "horizon_port" : "port";
+                    String port = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath();
                     context.getPlayer().displayClientMessage(Component.translatable(
                             "message.comminutioncraft.wrench." + port + (output ? "_output" : "_input")), true);
                 }

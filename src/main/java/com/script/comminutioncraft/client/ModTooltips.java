@@ -21,7 +21,6 @@ import com.script.comminutioncraft.common.machine.Factories;
 import com.script.comminutioncraft.common.machine.FluidTankBlock;
 import com.script.comminutioncraft.common.machine.FluidTankBlockEntity;
 import com.script.comminutioncraft.common.machine.HorizonControllerBlock;
-import com.script.comminutioncraft.common.machine.HorizonPortBlock;
 import com.script.comminutioncraft.common.machine.miner.OreMinerBlock;
 import com.script.comminutioncraft.common.machine.upgrade.UpgradeType;
 import com.script.comminutioncraft.common.pipe.ItemPipeBlock;
@@ -34,6 +33,7 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -156,14 +156,11 @@ public final class ModTooltips {
             }
         } else if (block instanceof CreativeEnergyBatteryBlock) {
             lines.add(gray("tooltip.comminutioncraft.creative_battery"));
-        } else if (block instanceof HorizonPortBlock) {
-            lines.add(gray("tooltip.comminutioncraft.horizon_port"));
-            lines.add(Component.translatable("tooltip.comminutioncraft.accelerator_port.switch").withStyle(ChatFormatting.DARK_GRAY));
         } else if (block instanceof HorizonControllerBlock) {
             lines.add(Component.translatable("tooltip.comminutioncraft.horizon_controller").withStyle(ChatFormatting.GOLD));
         } else if (block instanceof AcceleratorPortBlock) {
-            lines.add(gray("tooltip.comminutioncraft.accelerator_port"));
-            lines.add(Component.translatable("tooltip.comminutioncraft.accelerator_port.switch").withStyle(ChatFormatting.DARK_GRAY));
+            lines.add(gray("tooltip.comminutioncraft." + BuiltInRegistries.BLOCK.getKey(block).getPath()));
+            lines.add(Component.translatable("tooltip.comminutioncraft.port_switch").withStyle(ChatFormatting.DARK_GRAY));
         }
 
         Integer energy = stack.get(ModDataComponents.STORED_ENERGY.get());

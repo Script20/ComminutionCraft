@@ -67,7 +67,7 @@ public record MultiblockStructure(String id, int sizeX, int sizeY, int sizeZ, Ma
         return block.defaultBlockState().setValue(AcceleratorPortBlock.OUTPUT, output);
     }
 
-    /** 3x3x3: casing frame, glass in the face centres, a port under the core, the controller in front. */
+    /** 3x3x3: casing frame, glass in the face centres, an Input and an Output port, the controller in front. */
     private static MultiblockStructure fusionReactor() {
         Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
         for (int y = 0; y < 3; y++) {
@@ -80,8 +80,8 @@ public record MultiblockStructure(String id, int sizeX, int sizeY, int sizeZ, Ma
                     BlockState state;
                     if (x == 1 && y == 1 && z == 2) {
                         state = facingSouth(ModBlocks.REACTOR_CONTROLLER.get());
-                    } else if (x == 1 && y == 0 && z == 1) {
-                        state = ModBlocks.REACTOR_PORT.get().defaultBlockState();
+                    } else if (x != 1 && y == 0 && z == 1) {
+                        state = port(ModBlocks.REACTOR_PORT.get(), x == 0);
                     } else if (centred == 2) {
                         state = ModBlocks.REACTOR_GLASS.get().defaultBlockState();
                     } else {

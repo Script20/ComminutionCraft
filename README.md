@@ -106,7 +106,7 @@ The Circuit Assembler forges **Reactor Plating** (2 from an iron block) and the 
 **Fusion Reactor**, a 3x3x3 multiblock:
 - Reactor Casing (or a Reactor Port) on the edges and corners; Casing, Reactor Glass or a Port on the face centres;
   the **Fusion Reactor Controller** in one face centre; the middle block empty.
-- Ports take pellets and plasma and give FE and tritium.
+- A port is Input (takes pellets and plasma, green) or Output (gives FE and tritium, orange): switch it with the wrench.
 - It heats up on plasma (10 mB/t, about 1,000 mB from cold), then burns a pellet every 10 seconds for 4,000 FE/t and
   breeds 60 mB of tritium back per pellet. That isn't enough to sustain itself: top it up from the breeder.
 

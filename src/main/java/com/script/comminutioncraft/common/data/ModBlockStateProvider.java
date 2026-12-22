@@ -70,7 +70,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         // Fusion Reactor: casing and ports glow while it burns (an _on texture); the glass is cutout; the controller is
         // a furnace-style block (front = the screen)
         litCube(ModBlocks.REACTOR_CASING.get());
-        litCube(ModBlocks.REACTOR_PORT.get());
+        reactorPort(ModBlocks.REACTOR_PORT.get());
         ModelFile glass = models().cubeAll(name(ModBlocks.REACTOR_GLASS.get()), texture(ModBlocks.REACTOR_GLASS.get(), "")).renderType("cutout");
         simpleBlock(ModBlocks.REACTOR_GLASS.get(), glass);
         simpleBlockItem(ModBlocks.REACTOR_GLASS.get(), glass);
@@ -238,6 +238,21 @@ public class ModBlockStateProvider extends BlockStateProvider {
             String end = i % 2 == 1 ? "_top_on" : "_top";
             models[i] = models().cubeColumn(name + suffixes[i], texture(block, side), texture(block, end));
         }
+        portStates(block, models);
+    }
+
+    /** The Reactor Port: one texture on every face, for Input / Output ({@code _output}), each with a lit variant. */
+    private void reactorPort(Block block) {
+        ModelFile[] models = new ModelFile[4];
+        String[] suffixes = {"", "_on", "_output", "_output_on"};
+        for (int i = 0; i < 4; i++) {
+            models[i] = models().cubeAll(name(block) + suffixes[i], texture(block, suffixes[i]));
+        }
+        portStates(block, models);
+    }
+
+    /** A multiblock port's models: Input, Input lit, Output, Output lit. */
+    private void portStates(Block block, ModelFile[] models) {
         getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
                 .modelFile(models[(state.getValue(MachineBlock.LIT) ? 1 : 0) + (state.getValue(AcceleratorPortBlock.OUTPUT) ? 2 : 0)])
                 .build());

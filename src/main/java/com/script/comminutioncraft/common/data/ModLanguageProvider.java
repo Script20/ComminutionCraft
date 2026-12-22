@@ -58,7 +58,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("jei.comminutioncraft.water_generator.note", "1 mB/t per open face x the biome's humidity; x2 with an Air Filter");
         add("jei.comminutioncraft.byproduct_face", "Leaves through By-product faces");
         add("jei.comminutioncraft.fusion_reactor", "Fusion Reactor");
-        add("jei.comminutioncraft.fusion_reactor.port", "Any shell block (pellets, plasma in; FE, tritium out)");
+        add("jei.comminutioncraft.fusion_reactor.port", "Any shell block: Input (pellets, plasma) or Output (FE, tritium)");
         add("jei.comminutioncraft.multiblock.layer", "Layer");
         add("jei.comminutioncraft.multiblock.all", "All");
         add("jei.comminutioncraft.multiblock.up", "Up a layer (past the top: all)");
@@ -74,6 +74,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.REACTOR_CASING.get(), "Reactor Casing");
         add(ModBlocks.REACTOR_GLASS.get(), "Reactor Glass");
         add(ModBlocks.REACTOR_PORT.get(), "Reactor Port");
+        add("message.comminutioncraft.wrench.reactor_port_input", "Reactor Port: Input (takes pellets and plasma)");
+        add("message.comminutioncraft.wrench.reactor_port_output", "Reactor Port: Output (gives FE and tritium)");
+        add("tooltip.comminutioncraft.reactor_port", "Input: takes pellets and plasma · Output: gives FE and tritium");
         add(ModBlocks.REACTOR_CONTROLLER.get(), "Fusion Reactor Controller");
         add(ModBlocks.FUSION_CABLE.get(), "Fusion Cable");
         add(ModBlocks.FUSION_ENERGY_BATTERY.get(), "Fusion Energy Battery");
@@ -189,10 +192,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.MAGNETIC_CONDUIT.get(), "Magnetic Conduit");
         add(ModBlocks.ACCELERATOR_SEGMENT.get(), "Accelerator Segment");
         add(ModBlocks.ACCELERATOR_PORT.get(), "Accelerator Port");
-        add("message.comminutioncraft.wrench.port_input", "Accelerator Port: Input (takes FE and hydrogen)");
-        add("message.comminutioncraft.wrench.port_output", "Accelerator Port: Output (gives antimatter)");
+        add("message.comminutioncraft.wrench.accelerator_port_input", "Accelerator Port: Input (takes FE and hydrogen)");
+        add("message.comminutioncraft.wrench.accelerator_port_output", "Accelerator Port: Output (gives antimatter)");
         add("tooltip.comminutioncraft.accelerator_port", "Input: takes FE and hydrogen · Output: gives antimatter");
-        add("tooltip.comminutioncraft.accelerator_port.switch", "Switch with the wrench in Configure mode");
+        add("tooltip.comminutioncraft.port_switch", "Switch with the wrench in Configure mode");
         add(ModBlocks.ACCELERATOR_CONTROLLER.get(), "Particle Accelerator Controller");
         add("gui.comminutioncraft.antimatter", "Antimatter: %s / %s mB");
         add("gui.comminutioncraft.accelerator.not_formed", "Not formed");
