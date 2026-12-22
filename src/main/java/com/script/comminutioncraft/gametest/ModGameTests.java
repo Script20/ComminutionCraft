@@ -1475,6 +1475,48 @@ public final class ModGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void reactorPortKeepsItsCable(GameTestHelper helper) {
+        buildReactor(helper);
+        portKeepsItsCable(helper, new BlockPos(3, 2, 2), Direction.EAST, new BlockPos(1, 1, 1), ModBlocks.REACTOR_CASING.get());
+    }
+
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void acceleratorPortKeepsItsCable(GameTestHelper helper) {
+        buildAccelerator(helper);
+        portKeepsItsCable(helper, new BlockPos(0, 2, 2), Direction.UP, new BlockPos(0, 2, 0), ModBlocks.ACCELERATOR_SEGMENT.get());
+    }
+
+    @GameTest(template = BIG_FLOOR, timeoutTicks = TIMEOUT)
+    public static void horizonPortKeepsItsCable(GameTestHelper helper) {
+        buildHorizon(helper);
+        portKeepsItsCable(helper, new BlockPos(1, 2, 4), Direction.WEST, new BlockPos(1, 2, 1), ModBlocks.CONTAINMENT_FRAME.get());
+    }
+
+    /**
+     * A cable on an idle multiblock's port joins once the multiblock forms (as after loading a world), and joins again
+     * when it re-forms, although the cable was updated while it was broken.
+     */
+    private static void portKeepsItsCable(GameTestHelper helper, BlockPos port, Direction side, BlockPos part, Block partBlock) {
+        BlockPos cable = port.relative(side);
+        Direction toPort = side.getOpposite();
+        int wait = FusionReactorBlockEntity.FORM_CHECK_INTERVAL + 2;
+        placeConduit(helper, cable, ModBlocks.ENERGY_CABLE.get());
+        helper.runAfterDelay(wait, () -> {
+            assertConnection(helper, cable, toPort, CableConnection.MACHINE);
+            helper.setBlock(part, Blocks.AIR);
+            helper.runAfterDelay(wait, () -> {
+                placeConduit(helper, cable, ModBlocks.ENERGY_CABLE.get());
+                assertConnection(helper, cable, toPort, CableConnection.NONE);
+                helper.setBlock(part, partBlock);
+                helper.runAfterDelay(wait, () -> {
+                    assertConnection(helper, cable, toPort, CableConnection.MACHINE);
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
     /** An Output port only gives FE and tritium; switched to Input it only takes pellets and plasma. */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void reactorPortIsInputOrOutput(GameTestHelper helper) {

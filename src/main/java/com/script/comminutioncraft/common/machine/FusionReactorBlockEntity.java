@@ -274,7 +274,9 @@ public class FusionReactorBlockEntity extends BaseContainerBlockEntity implement
             }
             return false;
         }
-        ports.forEach(port -> port.setController(worldPosition));
+        boolean justFormed = !formed;
+        formed = true; // before linking: the ports only offer something once we're formed
+        ports.forEach(port -> port.setController(worldPosition, justFormed));
         return true;
     }
 
