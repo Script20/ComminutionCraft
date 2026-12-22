@@ -46,18 +46,15 @@ public final class Transfer {
         return max <= 0 ? 0 : FluidUtil.tryFluidTransfer(to, from, max, true).getAmount();
     }
 
-    /** Moves up to {@code max} FE; returns how much moved. */
+    /** Moves up to {@code max} FE; returns how much moved. Takes out only what really went in, so none can get lost. */
     public static int energy(IEnergyStorage from, IEnergyStorage to, int max) {
         int offered = from.extractEnergy(max, true);
         if (offered <= 0) {
             return 0;
         }
-        int accepted = to.receiveEnergy(offered, true);
-        if (accepted <= 0) {
-            return 0;
-        }
-        int taken = from.extractEnergy(accepted, false);
-        return to.receiveEnergy(taken, false);
+        int accepted = to.receiveEnergy(offered, false);
+        from.extractEnergy(accepted, false);
+        return accepted;
     }
 
     private Transfer() {}

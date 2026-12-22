@@ -1363,6 +1363,37 @@ public final class ModGameTests {
         });
     }
 
+    /**
+     * One machine that needs power sharing a cable with five full batteries gets everything the cable carries, and
+     * every FE that leaves the source arrives.
+     */
+    @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
+    public static void cableGivesFullShareToHungryMachine(GameTestHelper helper) {
+        BlockPos sourcePos = new BlockPos(0, 2, 2);
+        BlockPos hungryPos = new BlockPos(1, 2, 1);
+        helper.setBlock(sourcePos, ModBlocks.FUSION_ENERGY_BATTERY.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(hungryPos, ModBlocks.PLASMA_GRANULATOR.get());
+        for (BlockPos full : List.of(new BlockPos(1, 2, 3), new BlockPos(2, 2, 1), new BlockPos(2, 2, 3),
+                new BlockPos(3, 2, 1), new BlockPos(3, 2, 3))) {
+            helper.setBlock(full, ModBlocks.ENERGY_BATTERY.get());
+            be(helper, full, EnergyBatteryBlockEntity.class).setEnergy(EnergyBatteryBlockEntity.CAPACITY.get());
+        }
+        EnergyBatteryBlockEntity source = be(helper, sourcePos, EnergyBatteryBlockEntity.class);
+        int start = 1_000_000;
+        source.setEnergy(start);
+        source.getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT); // facing north, left is east: the cable
+        for (int x = 3; x >= 1; x--) {
+            placeConduit(helper, new BlockPos(x, 2, 2), ModBlocks.ENERGY_CABLE.get());
+        }
+        helper.runAfterDelay(20, () -> {
+            int sent = start - source.getEnergy();
+            int got = be(helper, hungryPos, ElectricMachineBlockEntity.class).getEnergyHandler().getEnergyStored();
+            helper.assertTrue(sent == got, "The battery lost " + sent + " FE but the granulator got " + got);
+            helper.assertTrue(got >= 15 * EnergyCableBlock.ENERGY_CABLE_RATE.getAsInt(), "The granulator only got " + got + " FE in 20 ticks");
+            helper.succeed();
+        });
+    }
+
     /** The wrench in Configure mode switches every multiblock's port between Input and Output (and back). */
     @GameTest(template = FLOOR, timeoutTicks = TIMEOUT)
     public static void wrenchSwitchesMultiblockPorts(GameTestHelper helper) {
