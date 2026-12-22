@@ -114,7 +114,7 @@ public class AtmosphericWaterGeneratorMenu extends AbstractContainerMenu impleme
         return data.get(AtmosphericWaterGeneratorBlockEntity.DATA_WATER_CAPACITY);
     }
 
-    /** Humidity in percent (100 = 1 mB/t per open face). */
+    /** Humidity in percent. */
     public int getHumidity() {
         return data.get(AtmosphericWaterGeneratorBlockEntity.DATA_HUMIDITY);
     }
@@ -123,7 +123,7 @@ public class AtmosphericWaterGeneratorMenu extends AbstractContainerMenu impleme
         return data.get(AtmosphericWaterGeneratorBlockEntity.DATA_SOURCES);
     }
 
-    /** mB made per tick, x 10. */
+    /** mB made per tick, rounded. */
     public int getRate() {
         return data.get(AtmosphericWaterGeneratorBlockEntity.DATA_RATE);
     }

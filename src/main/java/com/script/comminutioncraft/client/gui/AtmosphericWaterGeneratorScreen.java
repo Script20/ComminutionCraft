@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
- * GUI for the Atmospheric Water Generator: water gauge (right), the Air Filter slot, and an strip whose two dots
+ * GUI for the Atmospheric Water Generator: water gauge (right), the Air Filter slot, and a strip whose two dots
  * light up for the water source blocks on its left and right and whose last dot lights while it's making water.
  * Sources, humidity and rate are written above. Sheet layout: see tools/gui_dark_chassis.py.
  */
