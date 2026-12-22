@@ -136,7 +136,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
                                 AntimatterGranulatorBlockEntity.PROCESS_TIME.get())),
                         List.of(), recipe -> recipe.getMinTier() >= 2
                                 ? List.of(Component.translatable("jei.comminutioncraft.electric_granulators_only"))
-                                : List.of()),
+                                : List.of(), 1, null),
                 new ProcessingCategory<>(gui, ASSEMBLING.get(), Component.translatable("jei.comminutioncraft.assembling"),
                         ModItems.CIRCUIT_ASSEMBLER.get(), List.of(
                         new ProcessingCategory.Station("jei.comminutioncraft.time.circuit_assembler", CircuitAssemblerBlockEntity.PROCESS_TIME.get())),
@@ -162,7 +162,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
                         new ProcessingCategory.Station("jei.comminutioncraft.time.ore_purifier", OrePurifierBlockEntity.PROCESS_TIME.get()),
                         new ProcessingCategory.Station("jei.comminutioncraft.time.antimatter_purifier",
                                 AntimatterPurifierBlockEntity.PROCESS_TIME.get())),
-                        List.of(), recipe -> List.of(),
+                        List.of(), recipe -> List.of(), 0,
                         new ProcessingCategory.SecondOutput<>(PurifyingRecipe::getByproduct, PurifyingRecipe::getChance)).withFluids(
                         new ProcessingCategory.FluidCost(ModFluids.OXYGEN.get(), OrePurifierBlockEntity.OXYGEN_PER_OPERATION.get())),
                 new ProcessingCategory<>(gui, FLOTATION.get(), Component.translatable("jei.comminutioncraft.flotation"),
@@ -180,7 +180,7 @@ public class ComminutionJeiPlugin implements IModPlugin {
                                 SingularityProcessorBlockEntity.REACTOR_RANGE.get())),
                         recipe -> recipe.getByproducts().stream().map(b -> (Component) Component.translatable(
                                 "jei.comminutioncraft.singularity.byproduct", b.item().create().getHoverName(),
-                                ProcessingCategory.percent(recipe.chancePerItem(b)))).toList(),
+                                ProcessingCategory.percent(recipe.chancePerItem(b)))).toList(), 7,
                         new ProcessingCategory.SecondOutput<SingularityRecipe>(recipe -> recipe.getByproducts().stream()
                                 .map(b -> new ProcessingCategory.Chance(b.item(), recipe.chancePerItem(b))).toList())),
                 new FusionReactorCategory(gui),

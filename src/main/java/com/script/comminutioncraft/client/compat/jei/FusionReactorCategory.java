@@ -73,7 +73,5 @@ public class FusionReactorCategory extends MultiblockCategory<FusionReactorCateg
                 Component.translatable("jei.comminutioncraft.energy_out").withStyle(ChatFormatting.RED),
                 Component.translatable("jei.comminutioncraft.fusion_reactor.output",
                         String.format(Locale.ROOT, "%,d", FusionReactorBlockEntity.ENERGY_PER_TICK.get())).withStyle(ChatFormatting.GRAY)));
-        JeiAmounts.label(builder, PLASMA_X, IO_Y + 1, 1_000);
-        JeiAmounts.label(builder, TRITIUM_X, IO_Y + 1, FusionReactorBlockEntity.TRITIUM_PER_PELLET.get());
     }
 }

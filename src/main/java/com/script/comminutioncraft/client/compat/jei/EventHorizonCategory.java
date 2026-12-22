@@ -64,7 +64,6 @@ public class EventHorizonCategory extends MultiblockCategory<EventHorizonCategor
     @Override
     protected void addIoExtras(IRecipeExtrasBuilder builder) {
         builder.addRecipeArrowWidget().setPosition(ARROW_X, IO_Y + 1);
-        JeiAmounts.label(builder, ANTIMATTER_X, IO_Y + 1, EventHorizonReactorBlockEntity.IGNITION_ANTIMATTER.get());
         builder.addDrawableWidget(guiHelper.getSlotDrawable()).setPosition(ENERGY_X - 1, IO_Y);
         builder.addDrawableWidget(energyIcon).setPosition(ENERGY_X, IO_Y + 1);
         int perMass = EventHorizonReactorBlockEntity.ENERGY_PER_MASS.get();

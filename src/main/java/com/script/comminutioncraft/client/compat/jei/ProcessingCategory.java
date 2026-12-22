@@ -12,29 +12,36 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
-import java.util.stream.Collectors;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.placement.HorizontalAlignment;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeHolderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ItemLike;
 
 /**
- * One item in -> a stack out (granulating, assembling, washing, ...). Times and costs come from the machines, so every
- * recipe in a category shows the same line: each machine's time, plus any extra cost (plasma, water) in the tooltip
- * (all times the recipe's operations: 9 for a block of raw ore).
+ * One item in -> a stack out (granulating, assembling, washing, ...), with each machine's time on a line of its own under
+ * it, then any notes. Times and costs come from the machines, times the recipe's operations (9 for a block of raw ore).
  * A category can also show a {@link SecondOutput} that only comes some of the time (the Ore Purifier's by-product),
- * and the fluids each operation uses ({@link #withFluids}) as fluid input slots under the item input.
+ * and the fluids each operation uses ({@link #withFluids}) as fluid slots beside the item input. Fluid amounts and that
+ * chance only show in the slots' tooltips.
  */
 public class ProcessingCategory<R extends ItemProcessingRecipe> extends AbstractRecipeCategory<RecipeHolder<R>> {
-    private static final int WIDTH = 82;
-    /** Tall enough for a row of fluid slots under the item input (JEI fixes the height per category type). */
-    private static final int HEIGHT = 42;
+    private static final int WIDTH = 178;
+    private static final int SLOT_Y = 5;
+    private static final int ARROW_W = 24;
+    private static final int GAP = 6;
+    /** An output slot's background is 26 wide, 5 out from the item on every side. */
+    private static final int OUTPUT_W = 26;
+    private static final int OUTPUT_BORDER = 5;
+    private static final int TEXT_X = 2;
+    private static final int TEXT_Y = 30;
+    private static final int LINE_HEIGHT = 10;
+    private static final int TEXT_COLOR = 0xFF404040;
 
     /** A machine that runs this category's recipes: its time line's translation key and its process time. */
     public record Station(String timeKey, int ticks) {}
@@ -56,9 +63,6 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
     /** A fluid each operation uses, and how much (mB). */
     public record FluidCost(Fluid fluid, int amount) {}
 
-    private static final int SECOND_OUTPUT_X = 83;
-    private static final int FLUID_Y = 24;
-
     private final List<Station> stations;
     private final List<Component> notes;
     private final Function<R, List<Component>> recipeNotes;
@@ -68,27 +72,25 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
 
     public ProcessingCategory(IGuiHelper guiHelper, IRecipeHolderType<R> type, Component title, ItemLike icon,
                               List<Station> stations, List<Component> notes) {
-        this(guiHelper, type, title, icon, stations, notes, recipe -> List.of());
+        this(guiHelper, type, title, icon, stations, notes, recipe -> List.of(), 0, null);
     }
 
-    /** {@code recipeNotes} adds tooltip lines for particular recipes (e.g. "Electric or Plasma Granulator only"). */
-    public ProcessingCategory(IGuiHelper guiHelper, IRecipeHolderType<R> type, Component title, ItemLike icon,
-                              List<Station> stations, List<Component> notes, Function<R, List<Component>> recipeNotes) {
-        this(guiHelper, type, title, icon, stations, notes, recipeNotes, null);
-    }
-
-    /** With a {@code secondOutput}, the recipe gets a second output slot (to the right) with its chance under it. */
+    /**
+     * {@code recipeNotes} adds lines for particular recipes (e.g. "Electric or Plasma Granulator only"); {@code noteLines}
+     * is the most lines all notes take, as JEI fixes the height per category. With a {@code secondOutput}, the recipe gets
+     * a second output slot to the right.
+     */
     public ProcessingCategory(IGuiHelper guiHelper, IRecipeHolderType<R> type, Component title, ItemLike icon,
                               List<Station> stations, List<Component> notes, Function<R, List<Component>> recipeNotes,
-                              @Nullable SecondOutput<R> secondOutput) {
-        super(type, title, guiHelper.createDrawableItemLike(icon), secondOutput == null ? WIDTH : WIDTH + 22, HEIGHT);
+                              int noteLines, @Nullable SecondOutput<R> secondOutput) {
+        super(type, title, guiHelper.createDrawableItemLike(icon), WIDTH, TEXT_Y + (stations.size() + noteLines) * LINE_HEIGHT);
         this.stations = stations;
         this.notes = notes;
         this.recipeNotes = recipeNotes;
         this.secondOutput = secondOutput;
     }
 
-    /** Shows these fluids as input slots under the item input (they replace a "Uses X mB" note). */
+    /** Shows these fluids as input slots beside the item input (they replace a "Uses X mB" note). */
     public ProcessingCategory<R> withFluids(FluidCost... costs) {
         fluids = List.of(costs);
         return this;
@@ -107,80 +109,81 @@ public class ProcessingCategory<R extends ItemProcessingRecipe> extends Abstract
         return all;
     }
 
-    /** 0.2 -> "20%", 0.005 -> "0.5%", 0.0005 -> "0.05%" */
+    /** 0.2398 -> "24%", 0.0441 -> "4.4%", 0.0045 -> "0.45%" */
     public static String percent(float chance) {
-        return new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(chance * 100) + "%";
+        String pattern = chance >= 0.1F ? "0" : chance >= 0.01F ? "0.#" : "0.##";
+        return new DecimalFormat(pattern, DecimalFormatSymbols.getInstance(Locale.ROOT)).format(chance * 100) + "%";
     }
 
     private static Component chanceText(float chance) {
         return Component.translatable("jei.comminutioncraft.chance", percent(chance));
     }
 
-    /** Under the slot: the one chance, or "Rare" when the slot cycles through several. */
-    private static Component shortChanceText(List<Chance> outputs) {
-        return outputs.size() == 1 ? Component.literal(percent(outputs.getFirst().chance()))
-                : Component.translatable("jei.comminutioncraft.rare");
+    private List<Chance> secondOutputs(R recipe) {
+        return secondOutput == null ? List.of() : secondOutput.outputs().apply(recipe);
+    }
+
+    // ---- Layout: [item][fluids] -> [output][second output], centred ----
+
+    private int inputX(R recipe) {
+        int outputs = secondOutputs(recipe).isEmpty() ? 1 : 2;
+        int width = 18 + fluidsFor(recipe).size() * 18 + GAP + ARROW_W + GAP + outputs * OUTPUT_W;
+        return (WIDTH - width) / 2 + 1;
+    }
+
+    private int arrowX(R recipe) {
+        return inputX(recipe) - 1 + 18 + fluidsFor(recipe).size() * 18 + GAP;
+    }
+
+    private int outputX(R recipe) {
+        return arrowX(recipe) + ARROW_W + GAP + OUTPUT_BORDER;
     }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<R> recipe, IFocusGroup focuses) {
-        builder.addInputSlot(1, 5)
+        int inputX = inputX(recipe.value());
+        int outputX = outputX(recipe.value());
+        builder.addInputSlot(inputX, SLOT_Y)
                 .setStandardSlotBackground()
                 .add(recipe.value().getIngredient());
-        builder.addOutputSlot(61, 5)
+        builder.addOutputSlot(outputX, SLOT_Y)
                 .setOutputSlotBackground()
                 .add(recipe.value().getResult());
         List<FluidCost> fluids = fluidsFor(recipe.value());
         for (int i = 0; i < fluids.size(); i++) {
             FluidCost cost = fluids.get(i);
-            builder.addInputSlot(1 + i * 18, FLUID_Y)
+            builder.addInputSlot(inputX + (i + 1) * 18, SLOT_Y)
                     .setStandardSlotBackground()
                     .setFluidRenderer(cost.amount(), false, 16, 16)
                     .add(cost.fluid(), cost.amount());
         }
-        if (secondOutput != null) {
-            List<Chance> outputs = secondOutput.outputs().apply(recipe.value());
-            if (!outputs.isEmpty()) {
-                var slot = builder.addOutputSlot(SECOND_OUTPUT_X, 5).setOutputSlotBackground();
-                for (Chance output : outputs) {
-                    slot.add(output.stack());
-                }
-                slot.addRichTooltipCallback((view, tooltip) -> view.getDisplayedItemStack().ifPresent(shown -> outputs.stream()
-                        .filter(output -> ItemStack.isSameItemSameComponents(output.stack().create(), shown))
-                        .findFirst()
-                        .ifPresent(output -> tooltip.add(chanceText(output.chance()).copy().withStyle(ChatFormatting.GOLD)))));
+        List<Chance> outputs = secondOutputs(recipe.value());
+        if (!outputs.isEmpty()) {
+            var slot = builder.addOutputSlot(outputX + OUTPUT_W, SLOT_Y).setOutputSlotBackground();
+            for (Chance output : outputs) {
+                slot.add(output.stack());
             }
+            slot.addRichTooltipCallback((view, tooltip) -> view.getDisplayedItemStack().ifPresent(shown -> outputs.stream()
+                    .filter(output -> ItemStack.isSameItemSameComponents(output.stack().create(), shown))
+                    .findFirst()
+                    .ifPresent(output -> tooltip.add(chanceText(output.chance()).copy().withStyle(ChatFormatting.GOLD)))));
         }
     }
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<R> recipe, IFocusGroup focuses) {
         int operations = recipe.value().getOperations();
-        builder.addAnimatedRecipeArrowWidget(stations.getFirst().ticks() * operations).setPosition(26, 5);
-        List<Component> tooltip = new ArrayList<>();
+        builder.addAnimatedRecipeArrowWidget(stations.getFirst().ticks() * operations).setPosition(arrowX(recipe.value()), SLOT_Y);
+        List<FormattedText> lines = new ArrayList<>();
         for (Station station : stations) {
-            tooltip.add(Component.translatable(station.timeKey(), seconds(station.ticks() * operations)));
+            lines.add(Component.translatable(station.timeKey(), seconds(station.ticks() * operations)));
         }
-        tooltip.addAll(notes);
-        tooltip.addAll(recipeNotes.apply(recipe.value()));
-        List<FluidCost> fluids = fluidsFor(recipe.value());
-        String times = stations.stream().map(station -> seconds(station.ticks() * operations)).collect(Collectors.joining(" · "));
-        int textX = fluids.size() * 18;  // beside the fluid slots, if there are any
-        builder.addText(Component.literal(times), WIDTH - textX, 10)
-                .setPosition(textX, fluids.isEmpty() ? 28 : FLUID_Y + 4)
-                .setTextAlignment(HorizontalAlignment.CENTER)
-                .setColor(0xFF808080)
-                .setTooltip(tooltip);
-        for (int i = 0; i < fluids.size(); i++) {
-            JeiAmounts.label(builder, 1 + i * 18, FLUID_Y, fluids.get(i).amount());
-        }
-        List<Chance> outputs = secondOutput == null ? List.of() : secondOutput.outputs().apply(recipe.value());
-        if (!outputs.isEmpty()) {
-            builder.addText(shortChanceText(outputs), 24, 10)
-                    .setPosition(SECOND_OUTPUT_X - 3, fluids.isEmpty() ? 28 : FLUID_Y + 4)
-                    .setTextAlignment(HorizontalAlignment.CENTER)
-                    .setColor(0xFFC08A20);
-        }
+        lines.addAll(notes);
+        lines.addAll(recipeNotes.apply(recipe.value()));
+        builder.addText(lines, WIDTH - 2 * TEXT_X, getHeight() - TEXT_Y)
+                .setPosition(TEXT_X, TEXT_Y)
+                .setLineSpacing(LINE_HEIGHT - 9)
+                .setColor(TEXT_COLOR);
     }
 
     /** 150 -> "7.5s", 75 -> "3.75s" */
