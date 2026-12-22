@@ -197,6 +197,7 @@ public final class ModGameTests {
         TEST_FUNCTIONS.register("plasma_granulator_runs_on_fe", () -> ModGameTests::plasmaGranulatorRunsOnFe);
         TEST_FUNCTIONS.register("oxygen_leaves_by_byproduct_face", () -> ModGameTests::oxygenLeavesByByproductFace);
         TEST_FUNCTIONS.register("energy_cable_caps_per_tick", () -> ModGameTests::energyCableCapsPerTick);
+        TEST_FUNCTIONS.register("cable_gives_full_share_to_hungry_machine", () -> ModGameTests::cableGivesFullShareToHungryMachine);
         TEST_FUNCTIONS.register("plasma_cable_carries_only_plasma", () -> ModGameTests::plasmaCableCarriesOnlyPlasma);
         TEST_FUNCTIONS.register("plasma_cable_joins_tank_output", () -> ModGameTests::plasmaCableJoinsTankOutput);
         TEST_FUNCTIONS.register("containment_cell_holds_only_antimatter", () -> ModGameTests::containmentCellHoldsOnlyAntimatter);
@@ -2934,6 +2935,36 @@ public final class ModGameTests {
             ItemStack granulated = granulator.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT);
             helper.assertTrue(granulated.is(ModItems.GRANULATED_IRON.get()) && granulated.getCount() == 2, "Granulator: expected 2 granulated iron, got " + granulated);
             helper.assertTrue(smelter.getItem(ElectricMachineBlockEntity.SLOT_OUTPUT).is(Items.IRON_INGOT), "Smelter: no iron ingot yet");
+        });
+    }
+
+    /**
+     * One machine that needs power sharing a cable with five full batteries gets everything the cable carries, and
+     * every FE that leaves the source arrives.
+     */
+    private static void cableGivesFullShareToHungryMachine(GameTestHelper helper) {
+        BlockPos sourcePos = new BlockPos(0, 1, 2);
+        BlockPos hungryPos = new BlockPos(1, 1, 1);
+        helper.setBlock(sourcePos, ModBlocks.FUSION_ENERGY_BATTERY.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(hungryPos, ModBlocks.PLASMA_GRANULATOR.get());
+        for (BlockPos full : List.of(new BlockPos(1, 1, 3), new BlockPos(2, 1, 1), new BlockPos(2, 1, 3),
+                new BlockPos(3, 1, 1), new BlockPos(3, 1, 3))) {
+            helper.setBlock(full, ModBlocks.ENERGY_BATTERY.get());
+            helper.getBlockEntity(full, EnergyBatteryBlockEntity.class).setEnergy(EnergyBatteryBlockEntity.CAPACITY.get());
+        }
+        EnergyBatteryBlockEntity source = helper.getBlockEntity(sourcePos, EnergyBatteryBlockEntity.class);
+        int start = 1_000_000;
+        source.setEnergy(start);
+        source.getControls().setSide(RelativeSide.LEFT, SideMode.OUTPUT); // facing north, left is east: the cable
+        for (int x = 3; x >= 1; x--) {
+            placeConduit(helper, new BlockPos(x, 1, 2), ModBlocks.ENERGY_CABLE.get());
+        }
+        helper.runAfterDelay(20, () -> {
+            int sent = start - source.getEnergy();
+            int got = helper.getBlockEntity(hungryPos, ElectricMachineBlockEntity.class).getEnergyHandler().getAmountAsInt();
+            helper.assertTrue(sent == got, "The battery lost " + sent + " FE but the granulator got " + got);
+            helper.assertTrue(got >= 15 * EnergyCableBlock.ENERGY_CABLE_RATE.getAsInt(), "The granulator only got " + got + " FE in 20 ticks");
+            helper.succeed();
         });
     }
 
