@@ -32,6 +32,7 @@ import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.renderer.block.dispatch.VariantMutator;
 import net.minecraft.client.renderer.item.properties.select.ComponentContents;
 import net.minecraft.client.renderer.special.ChestSpecialRenderer;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
@@ -216,7 +217,8 @@ public class ModModelProvider extends ModelProvider {
         litCube(blockModels, ModBlocks.REACTOR_CASING.get());
         reactorPort(blockModels, ModBlocks.REACTOR_PORT.get());
         blockModels.createTrivialCube(ModBlocks.REACTOR_GLASS.get());
-        blockModels.createFurnace(ModBlocks.REACTOR_CONTROLLER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        controller(blockModels, ModBlocks.REACTOR_CONTROLLER.get(), TextureMapping.getBlockTexture(ModBlocks.REACTOR_CASING.get(), "_on"),
+                TextureMapping.getBlockTexture(ModBlocks.REACTOR_CASING.get(), "_on"));
         conduit(blockModels, itemModels, ModBlocks.FUSION_CABLE.get(), ModItems.FUSION_CABLE.get());
         energyBattery(blockModels, ModBlocks.FUSION_ENERGY_BATTERY.get());
         blockModels.createFurnace(ModBlocks.ANTIMATTER_GRANULATOR.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
@@ -269,8 +271,10 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.FUSION_FACTORY_KIT.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.ANTIMATTER_FACTORY_KIT.get(), ModelTemplates.FLAT_ITEM);
         acceleratorPort(blockModels, ModBlocks.HORIZON_PORT.get());
-        blockModels.createFurnace(ModBlocks.HORIZON_CONTROLLER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
-        blockModels.createFurnace(ModBlocks.ACCELERATOR_CONTROLLER.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
+        controller(blockModels, ModBlocks.HORIZON_CONTROLLER.get(), TextureMapping.getBlockTexture(ModBlocks.CONTAINMENT_FRAME.get(), "_on"),
+                TextureMapping.getBlockTexture(ModBlocks.CONTAINMENT_FRAME.get(), "_on"));
+        controller(blockModels, ModBlocks.ACCELERATOR_CONTROLLER.get(), TextureMapping.getBlockTexture(ModBlocks.ACCELERATOR_SEGMENT.get(), "_side_on"),
+                TextureMapping.getBlockTexture(ModBlocks.ACCELERATOR_SEGMENT.get(), "_top_on"));
         // Soaryn Chest: drawn by the vanilla ChestRenderer; the block model is particles only, the item a special model
         blockModels.createChest(ModBlocks.SOARYN_CHEST.get(), Blocks.OAK_PLANKS,
                 ChestSpecialRenderer.REGULAR, true);
@@ -369,6 +373,24 @@ public class ModModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
                 .with(BlockModelGenerators.createBooleanModelDispatch(BlockStateProperties.LIT,
                         BlockModelGenerators.plainVariant(on), BlockModelGenerators.plainVariant(off))));
+    }
+
+    /**
+     * A multiblock's controller: a furnace-style front in a block of its casing. Top and bottom don't turn with the front
+     * (uvlock), and while LIT the other faces show the casing's lit textures, so it matches the casing beside it.
+     */
+    private static void controller(BlockModelGenerators blockModels, Block block, Material sideOn, Material topOn) {
+        MultiVariant off = BlockModelGenerators.plainVariant(TexturedModel.ORIENTABLE_ONLY_TOP.create(block, blockModels.modelOutput));
+        MultiVariant on = BlockModelGenerators.plainVariant(TexturedModel.ORIENTABLE_ONLY_TOP.get(block)
+                .updateTextures(t -> t
+                        .put(TextureSlot.FRONT, TextureMapping.getBlockTexture(block, "_front_on"))
+                        .put(TextureSlot.SIDE, sideOn)
+                        .put(TextureSlot.TOP, topOn))
+                .createWithSuffix(block, "_on", blockModels.modelOutput));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block)
+                .with(BlockModelGenerators.createBooleanModelDispatch(BlockStateProperties.LIT, on, off))
+                .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING)
+                .with(BlockModelGenerators.UV_LOCK));
     }
 
     /** The Accelerator Port: Input / Output faces (output = <block>_output_side), each with a lit variant. */
